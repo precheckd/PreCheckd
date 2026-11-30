@@ -189,6 +189,7 @@
 
     .gets { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.25rem; counter-reset: get; }
     .get { background: #2A4750; border: 1px solid #3B5860; border-radius: 12px; padding: 1.5rem 1.5rem 1.5rem 4rem; position: relative; box-shadow: 0 1px 3px rgba(0,0,0,0.2), 0 4px 12px rgba(0,0,0,0.2); }
+    .gets .get:last-child:nth-child(3n+1) { grid-column: 1 / -1; width: 100%; max-width: 460px; margin: 0 auto; }
     .get::before { counter-increment: get; content: counter(get); position: absolute; left: 1.25rem; top: 1.4rem; width: 1.9rem; height: 1.9rem; border-radius: 50%; background: #1F4A37; border: 1px solid #4ADE80; color: #4ADE80; font-weight: 700; display: flex; align-items: center; justify-content: center; }
     .get h3 { font-size: 1.1rem; font-weight: 600; color: #F2F4F3; margin-bottom: 0.35rem; }
     .get p { color: #C7D1CF; line-height: 1.6; font-size: 0.95rem; }
@@ -239,6 +240,7 @@
       <div class="get"><h3>Your own PreCheckd email</h3><p>Your personal inbox stays private, and every message that reaches this address is scanned for spam, scams and malware.</p></div>
       <div class="get"><h3>A job tracker that keeps up with you</h3><p>Emails from employers land in that inbox. We read them and suggest tracker updates, and you confirm with one click.</p></div>
       <div class="get"><h3>Verified recruiters on PreCheckd</h3><p>Every recruiter on PreCheckd is ID-checked before they can contact you. Your contact details are shared only when you apply or accept a connection.</p></div>
+      <div class="get"><h3>Video answers</h3><p>Record a short intro and answers to five common interview questions. Re-record any time. Recruiters see them only when you apply or approve their request.</p></div>
       <div class="get"><h3>Feedback from recruiters on PreCheckd</h3><p>When a recruiter on PreCheckd passes on you or closes a job without choosing you, they pick an area for you to work on, and you see it.</p></div>
     </div>
     <p class="gets-note"><strong style="color:#F2F4F3;">Browsing jobs is free.</strong> Verification, tests and applying are part of the membership.
