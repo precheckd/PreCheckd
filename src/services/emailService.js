@@ -792,6 +792,40 @@ async function sendHireConfirmationEmail({ to, title, company, url }) {
   });
 }
 
+// A candidate the recruiter reported as hired through PreCheckd is asked to confirm it. With `gift`, the email
+// promises the 6 free months (only sent when services/hireGift.js says they qualify).
+async function sendHireAckEmail(candidate, { title, company, url, gift }) {
+  const body = `<p style="margin:0 0 14px;">Congratulations, ${weeklyEscape(properName(candidate.firstName))}!</p>
+    <p style="margin:0 0 14px;">The recruiter at <strong>${weeklyEscape(company)}</strong> reported that you were hired as <strong>${weeklyEscape(title)}</strong>. Please confirm that it is true.</p>
+    ${gift ? `<p style="margin:0 0 6px;">When you confirm, we give you <strong>6 months of PreCheckd free</strong>, so you can keep improving your skills and keep an eye on what is out there. Nothing is charged, and it ends by itself unless you choose to keep your membership.</p>` : ''}
+    ${weeklyButton(url, 'Yes, I got the job')}
+    <p style="margin:14px 0 0;font-size:13px;color:#6B7B80;">If this is not right, the same link lets you say so. The link works for 60 days.</p>`;
+  return sendEmail({
+    from: 'PreCheckd <noreply@precheckd.com>', to: candidate.email,
+    subject: gift ? 'Confirm your new job and get 6 months free' : 'Please confirm your new job',
+    html: brandShell({ bodyHtml: body, preheader: 'Congratulations on the new job', footerHtml: 'You get this email because a recruiter reported a hire on PreCheckd.' })
+  });
+}
+
+// The free months are ending (14 and 3 days before). Nothing is charged unless they choose to keep their membership.
+async function sendHireGiftReminderEmail(candidate, { endsAt, daysLeft }) {
+  const base = process.env.APP_BASE_URL;
+  const plans = require('./billingPlans').PLANS;
+  const price = (c) => '$' + (c / 100).toLocaleString('en-US', { minimumFractionDigits: c % 100 ? 2 : 0 });
+  const date = new Date(endsAt).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'America/New_York' });
+  const url = `${base}/candidate-billing`;
+  const body = `<p style="margin:0 0 14px;">Hi ${weeklyEscape(properName(candidate.firstName))},</p>
+    <p style="margin:0 0 14px;">Your 6 free months on PreCheckd end on <strong>${date}</strong>${daysLeft <= 3 ? ' (just a few days from now)' : ''}.</p>
+    <p style="margin:0 0 6px;"><strong>You do not need to do anything.</strong> Nothing will be charged, and your membership ends on that date. Your profile and skill levels are kept for you to see, and you can rejoin any time.</p>
+    <p style="margin:0 0 6px;">If you want to keep going, tap below. Your card is charged only after ${date}: ${price(plans.candidate_monthly.cents)} a month or ${price(plans.candidate_annual.cents)} a year, the plan you already have.</p>
+    ${weeklyButton(url, 'Keep my membership')}`;
+  return sendEmail({
+    from: 'PreCheckd <noreply@precheckd.com>', to: candidate.email,
+    subject: daysLeft <= 3 ? 'Your free months end in a few days' : `Your free months end on ${date}`,
+    html: brandShell({ bodyHtml: body, footerHtml: 'You get this email because you have a PreCheckd membership. Nothing is charged unless you choose to keep it.' })
+  });
+}
+
 // Reminder to record how a job ended. kind 'upcoming' (applications close soon) or 'overdue' (account paused).
 async function sendOutcomeReminderEmail(recruiter, posting, { kind, daysLeft }) {
   const base = process.env.APP_BASE_URL;
@@ -896,6 +930,8 @@ module.exports = {
   weeklyJobsSection,
   sendApplicantDigestEmail,
   sendHireConfirmationEmail,
+  sendHireAckEmail,
+  sendHireGiftReminderEmail,
   sendOutcomeReminderEmail,
   sendUnreadMessagesEmail,
   sendJobInviteEmail,

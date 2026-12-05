@@ -28,7 +28,15 @@
     <% if (error) { %><div class="bl-banner bl-warn">Something went wrong. Please try again, or contact support.</div><% } %>
     <% if (paid && state.status === 'active') { %><div class="bl-banner bl-ok">Thanks, you're a member.</div><% } %>
 
-    <% if (state.status === 'active') { %>
+    <% if (kept) { %><div class="bl-banner bl-ok">Done. Your free months run to the end date below, and then your card is charged.</div><% } %>
+    <% if (gift && gift.status === 'active') { %>
+      <div class="bl-banner bl-ok"><strong>Your free months from your new job are on.</strong> They run until <%= new Date(gift.endsAt).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'America/New_York' }) %>. Nothing is charged, and your membership ends on that date unless you keep it.
+        <form method="POST" action="/candidate-billing/keep-gift" style="margin-top:.7rem;"><button class="bl-btn" type="submit">Keep my membership after that</button></form></div>
+    <% } else if (gift && gift.status === 'kept') { %>
+      <div class="bl-banner bl-ok">Your free months run until <%= new Date(gift.endsAt).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'America/New_York' }) %>, and then your membership continues and your card is charged.</div>
+    <% } %>
+    <% if (state.status === 'active' && gift && gift.status === 'active') { %>
+    <% } else if (state.status === 'active') { %>
       <p>Your <%= billing.plan === 'annual' ? 'annual' : 'monthly' %> membership is active<% if (billing.currentPeriodEnd) { %> through <%= new Date(billing.currentPeriodEnd).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'America/New_York' }) %><% } %>.
         <% if (billing.cancelAtPeriodEnd) { %>It will end then and won't renew.<% } else { %>It renews automatically.<% } %></p>
       <% if (founding) { %><p class="bl-meta">Founding Candidate: no verification fee.</p><% } %>

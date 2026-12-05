@@ -124,6 +124,14 @@ const jobPostingSchema = new mongoose.Schema({
         status: { type: String, enum: ['confirmed', 'pending', 'denied', 'expired'], default: 'pending' },
         sentAt: { type: Date, default: null },
         respondedAt: { type: Date, default: null },
+        // Hires made through PreCheckd: the recruiter's report counts as the recruiter's yes, and the hired candidate
+        // answers from the emailed link (services/hireGift.js). giftStatus: 'granted' or the reason no gift was given.
+        candidateId: { type: mongoose.Schema.Types.ObjectId, default: null },
+        ackTokenHash: { type: String, default: null },
+        ackSentAt: { type: Date, default: null },
+        candidateAnswer: { type: String, enum: [null, 'yes', 'no'], default: null },
+        candidateAnsweredAt: { type: Date, default: null },
+        giftStatus: { type: String, default: null },
         _id: false,
       }],
       default: [],
@@ -138,6 +146,7 @@ const jobPostingSchema = new mongoose.Schema({
 jobPostingSchema.index({ status: 1, closeDate: 1 });
 jobPostingSchema.index({ hiringCompany: 1 });
 jobPostingSchema.index({ 'outcome.hires.tokenHash': 1 }, { sparse: true });
+jobPostingSchema.index({ 'outcome.hires.ackTokenHash': 1 }, { sparse: true });
 
 // The shape services/applyGate.js reads (see its header comment).
 const EDU_INDEX = Object.fromEntries(EDUCATION_LEVELS.map((l) => [l.code, l.index]));

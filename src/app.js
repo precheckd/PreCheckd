@@ -289,6 +289,7 @@ app.use('/api/schools', require('./routes/schools'));
 app.locals.releaseText = require('./services/releaseAuthorization').TEXT;
 app.use('/jobs', require('./routes/jobs'));
 app.use('/hire-confirm', require('./routes/hire-confirm'));
+app.use('/hire-ack', require('./routes/hire-ack'));
 app.use('/confirm-job', require('./routes/job-confirm'));
 app.use('/candidate-dashboard', candidateDashboardRoutes);
 app.use('/candidate-search', candidateSearchRoutes);

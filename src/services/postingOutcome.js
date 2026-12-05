@@ -102,7 +102,7 @@ async function closeOutApplicant(app, posting, text, now, reason = null) {
 }
 
 // Records the outcome and closes the posting. sendHireEmail({ to, title, company, url }) is injectable for tests.
-async function recordOutcome(posting, value, { now = new Date(), sendHireEmail } = {}) {
+async function recordOutcome(posting, value, { now = new Date(), sendHireEmail, sendAckEmail } = {}) {
   const live = await JobApplication.find({ jobId: posting._id, status: { $in: ACTIVE } });
   const hires = [];
   const hiredSet = new Set(value.hiredIds || []);
@@ -126,6 +126,14 @@ async function recordOutcome(posting, value, { now = new Date(), sendHireEmail }
   posting.status = 'closed';
   posting.closedAt = now;
   await posting.save();
+
+  // A hire through PreCheckd: the recruiter's report counts as their yes; the candidate is asked for theirs (the gift).
+  if (hires.some((h) => h.source === 'precheckd')) {
+    try {
+      const byApp = new Map(live.map((a) => [String(a._id), a.candidateId]));
+      await require('./hireGift').requestAcknowledgements(posting, byApp, { now, sendEmail: sendAckEmail });
+    } catch (e) { console.error('Failed to ask the hired candidate to acknowledge:', e.message); }
+  }
 
   if (rawToken) {
     const send = sendHireEmail || require('./emailService').sendHireConfirmationEmail;

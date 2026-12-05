@@ -44,6 +44,19 @@ const billingSchema = new mongoose.Schema({
     endedAt: { type: Date, default: null },
     endedReason: { type: String, default: null }
   },
+  // Candidates only: the 6 free months given when a hire through PreCheckd is confirmed by both sides (services/hireGift.js).
+  // It is a Stripe trial plus a cancel date, so nothing is charged and the membership ends by itself unless they keep it.
+  // status: active = gift running, kept = they chose to continue (the card is charged when it ends), ended = it ran out.
+  hireGift: {
+    jobId: { type: mongoose.Schema.Types.ObjectId, default: null },
+    status: { type: String, enum: [null, 'active', 'kept', 'ended'], default: null },
+    grantedAt: { type: Date, default: null },
+    endsAt: { type: Date, default: null },
+    keptAt: { type: Date, default: null },
+    endedAt: { type: Date, default: null },
+    remind14At: { type: Date, default: null },
+    remind3At: { type: Date, default: null }
+  },
   // Recruiters only: extra open-posting slots bought as a separate monthly subscription (the plan includes 5).
   slots: {
     subscriptionId: { type: String, default: null },

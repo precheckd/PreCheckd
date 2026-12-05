@@ -7,6 +7,7 @@
 const { runWeeklyRecap, runUnreadMessagesEmail } = require('../services/weeklyEmails');
 const { runSetupReminders } = require('../services/setupReminders');
 const { runJobContactReminders } = require('../services/jobContactReminders');
+const { runGiftReminders } = require('../services/hireGift');
 
 const CHECK_INTERVAL_MS = 60 * 60 * 1000;
 const STARTUP_DELAY_MS = 90 * 1000;
@@ -25,6 +26,8 @@ function startWeeklyEmailJob() {
       console.log(`[jobs] setup reminders: sent=${setup.sent || 0}`);
       const jc = await runJobContactReminders();
       console.log(`[jobs] job contact nudges: bells=${jc.bells}, emails=${jc.emails}`);
+      const gift = await runGiftReminders();
+      console.log(`[jobs] hire gift reminders: sent=${gift.sent}, ended=${gift.ended}`);
       console.log(`[jobs] weekly emails check: recap sent=${recap.sent || 0}, unread email sent=${unread.sent || 0}`);
     } catch (err) {
       console.error('[jobs] weekly emails failed:', err);

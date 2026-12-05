@@ -1,0 +1,73 @@
+<%# The hired candidate confirms the job (and gets the free months), then can share the news. Route: /hire-ack/:token %>
+<style>
+  .ha-wrap { flex: 1; padding: 3rem 1.5rem; background: #1F363C; min-height: 70vh; display: flex; justify-content: center; }
+  .ha-inner { max-width: 600px; width: 100%; color: #F2F4F3; }
+  .ha-card { background: #2A4750; border: 1px solid #3B5860; border-radius: 10px; padding: 1.75rem; margin-bottom: 1rem; }
+  .ha-card h1 { font-size: 1.5rem; margin: 0 0 .5rem; }
+  .ha-card h2 { font-size: 1.15rem; margin: 0 0 .4rem; }
+  .ha-card p { color: #C7D1CF; line-height: 1.6; margin: .5rem 0; }
+  .ha-gift { background: #1F4A37; border: 1px solid #4ADE80; border-radius: 8px; padding: .9rem 1.1rem; margin: 1rem 0; color: #F2F4F3; }
+  .ha-gift strong { color: #4ADE80; }
+  .ha-note { background: #3a3320; border: 1px solid #6b5d2a; border-radius: 8px; padding: .8rem 1rem; margin: 1rem 0; color: #f2e6b8; }
+  .ha-btn { border: 0; border-radius: 6px; padding: .75rem 1.4rem; font-weight: 700; font-size: 1rem; cursor: pointer; margin: .25rem .5rem .25rem 0; font-family: inherit; }
+  .ha-yes { background: #2ECC71; color: #10261C; }
+  .ha-no { background: transparent; color: #FF8A8A; border: 1px solid #FF8A8A; }
+  .ha-share { display: flex; gap: .6rem; flex-wrap: wrap; margin-top: .9rem; }
+  .ha-share button { background: #1F363C; color: #F2F4F3; border: 1px solid #4ADE80; border-radius: 6px; padding: .65rem 1.1rem; font-weight: 600; cursor: pointer; font-family: inherit; font-size: .95rem; }
+  .ha-share button.ha-li { background: #4ADE80; color: #10261C; border-color: #4ADE80; font-weight: 700; }
+  .ha-small { font-size: .85rem; color: #8FA6AC; }
+  .ha-small a { color: #4ADE80; }
+</style>
+<div class="ha-wrap"><div class="ha-inner">
+<% if (state === 'invalid') { %>
+  <div class="ha-card"><h1>Link not found</h1><p>This link is not valid. If you think this is a mistake, you can ignore the message.</p></div>
+<% } else if (state === 'expired') { %>
+  <div class="ha-card"><h1>This link has expired</h1><p>Thank you for opening it. No answer was recorded.</p></div>
+<% } else if (state === 'ask') { %>
+  <div class="ha-card">
+    <h1>Congratulations. Did you get the job?</h1>
+    <p>A recruiter reported that you were hired as <strong><%= info.title %></strong> at <strong><%= info.company %></strong>. Is that right?</p>
+    <% if (giftOffered) { %><div class="ha-gift"><strong>6 months of PreCheckd free</strong> when you confirm. Nothing is charged, and it ends by itself unless you choose to keep your membership.</div><% } %>
+    <form method="POST" action="/hire-ack/<%= token %>">
+      <button class="ha-btn ha-yes" type="submit" name="answer" value="yes">Yes, I got the job</button>
+      <button class="ha-btn ha-no" type="submit" name="answer" value="no">No, this is not right</button>
+    </form>
+  </div>
+<% } else if (state === 'no') { %>
+  <div class="ha-card"><h1>Thank you for telling us</h1><p>We have noted that you were not hired for this job, and our team will look into it.</p></div>
+<% } else { %>
+  <div class="ha-card">
+    <h1>Congratulations on the new job!</h1>
+    <p>You confirmed that you were hired as <strong><%= info.title %></strong> at <strong><%= info.company %></strong>.</p>
+    <% if (gift === 'granted') { %>
+      <div class="ha-gift"><strong>Your 6 free months are on.</strong>
+        <% if (endsAt) { %>They run until <strong><%= new Date(endsAt).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'America/New_York' }) %></strong>.<% } else { %>You can see the end date on your membership page.<% } %>
+        Nothing is charged, and your membership ends on that date unless you choose to keep it. We will remind you first.</div>
+    <% } else if (gift && giftReasonText[gift]) { %>
+      <div class="ha-note"><%= giftReasonText[gift] %></div>
+    <% } %>
+  </div>
+  <% if (share) { %>
+  <div class="ha-card">
+    <h2>Tell people your news</h2>
+    <p>Share that you got hired through PreCheckd. It says "I got a new job, hired through PreCheckd" and does <strong>not</strong> name your employer unless you choose that.</p>
+    <div class="ha-share">
+      <form method="POST" action="/hire-ack/<%= token %>/share"><input type="hidden" name="platform" value="linkedin"><button class="ha-li" type="submit">Share on LinkedIn</button></form>
+      <form method="POST" action="/hire-ack/<%= token %>/share"><input type="hidden" name="platform" value="x"><button type="submit">Share on X</button></form>
+      <form method="POST" action="/hire-ack/<%= token %>/share"><input type="hidden" name="platform" value="facebook"><button type="submit">Share on Facebook</button></form>
+      <button type="button" id="ha-copy">Copy text</button>
+    </div>
+    <p class="ha-small" id="ha-copied" hidden>Copied. Paste it into a post.</p>
+    <p class="ha-small">Want to add your employer's name or a hashtag? <a href="/candidate/<%= share.slug %>/share-hire/<%= share.appId %>">Choose what to include</a> (you will need to log in).</p>
+  </div>
+  <script>
+    document.getElementById('ha-copy').addEventListener('click', function () {
+      fetch('/hire-ack/<%= token %>/share?platform=copy', { method: 'POST' }).then(function (r) { return r.json(); }).then(function (d) {
+        var done = function () { document.getElementById('ha-copied').hidden = false; };
+        if (navigator.clipboard) navigator.clipboard.writeText(d.text).then(done); else { var t = document.createElement('textarea'); t.value = d.text; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); done(); }
+      });
+    });
+  </script>
+  <% } %>
+<% } %>
+</div></div>

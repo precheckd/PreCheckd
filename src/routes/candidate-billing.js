@@ -34,6 +34,7 @@ router.get('/', async (req, res) => {
       founding, spotsLeft: left, feeDue, feeAmount: money(plans.PLANS.candidate_fee.cents),
       monthly: money(plans.PLANS.candidate_monthly.cents), annual: money(plans.PLANS.candidate_annual.cents),
       idVerified: Boolean(candidate.isIdentityVerified),
+      gift: candidate.billing.hireGift && candidate.billing.hireGift.status ? candidate.billing.hireGift : null, kept: req.query.kept === '1',
     });
   } catch (e) {
     console.error('Error loading candidate billing page:', e);
@@ -83,6 +84,19 @@ router.post('/portal', async (req, res) => {
   } catch (e) {
     console.error('Error opening candidate billing portal:', e.message);
     res.redirect('/candidate-billing?error=portal');
+  }
+});
+
+// "Keep my membership" while the free months from a confirmed hire are running: the card is charged only after they end.
+router.post('/keep-gift', async (req, res) => {
+  try {
+    const candidate = await loadCandidate(req, res);
+    if (!candidate) return;
+    await require('../services/hireGift').keep({ candidate, stripe });
+    res.redirect('/candidate-billing?kept=1');
+  } catch (e) {
+    if (e.code !== 'no_gift') console.error('Error keeping the membership:', e.message);
+    res.redirect('/candidate-billing' + (e.code === 'no_gift' ? '' : '?error=keep'));
   }
 });
 
