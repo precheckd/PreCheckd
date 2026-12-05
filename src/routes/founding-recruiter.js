@@ -73,12 +73,15 @@ async function sendVerificationCode(phone, code) {
     return { mock: true };
   }
 
-  return smsClient.send(new SendNotifyTextMessageCommand({
+  const result = await smsClient.send(new SendNotifyTextMessageCommand({
     NotifyConfigurationId: NOTIFY_CONFIGURATION_ID,
     DestinationPhoneNumber: phone,
     TemplateId: NOTIFY_TEMPLATE_ID,
     TemplateVariables: { code },
   }));
+  // What AWS said, so a code that never arrives can be traced (the phone number is shortened in the log).
+  console.log(`SMS handed to AWS for ***${String(phone).slice(-4)}: messageId=${result && result.MessageId}, region=${process.env.AWS_SMS_REGION}, config=${NOTIFY_CONFIGURATION_ID ? 'set' : 'MISSING'}, template=${NOTIFY_TEMPLATE_ID ? 'set' : 'MISSING'}`);
+  return result;
 }
 
 // Step 1: Signup and send real SMS code via AWS Notify
