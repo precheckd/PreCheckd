@@ -26,7 +26,7 @@ let n = 0;
 async function t(name, fn) { await fn(); n++; console.log('ok  ' + name); }
 
 // ---- stubs ----
-let recruiter = { _id: '507f1f77bcf86cd799439011', accountTier: 'standard', isActive: true, isIdentityVerified: true, isPhoneVerified: true, emailVerifiedAt: new Date(), isSuspended: false };
+let recruiter = { _id: '507f1f77bcf86cd799439011', accountTier: 'standard', isActive: true, isIdentityVerified: true, isPhoneVerified: true, emailVerifiedAt: new Date(), facialRecognitionVerifiedAt: new Date(), isSuspended: false };
 Recruiter.findById = async () => recruiter;
 SkillAssessment.find = async () => [{ skills: [{ key: 'linux', label: 'Linux' }, { key: 'cloud', label: 'Cloud' }, { key: 'agile', label: 'Agile' }] }];
 const saved = [];

@@ -67,7 +67,7 @@ JobNotice.create = async (d) => {
 };
 Notification.create = async (d) => { notes.push(d); return d; };
 const recruiterDoc = { _id: '507f1f77bcf86cd799439011', firstName: 'Pat', lastName: 'Lee', slug: 'pat-lee', email: 'pat@acme.test', isActive: true, isSuspended: false,
-  accountTier: 'standard', isIdentityVerified: true, isPhoneVerified: true, emailVerifiedAt: new Date(), applicantDigestOptOut: false, lastApplicantDigestAt: null, save: async function () { return this; } };
+  accountTier: 'standard', isIdentityVerified: true, isPhoneVerified: true, emailVerifiedAt: new Date(), facialRecognitionVerifiedAt: new Date(), applicantDigestOptOut: false, lastApplicantDigestAt: null, save: async function () { return this; } };
 Recruiter.findById = async () => recruiterDoc;
 SkillAssessment.find = async () => [{ skills: [{ key: 'linux', label: 'Linux' }] }];
 SkillResult.find = () => ({ select: async () => [], sort: async () => [] });

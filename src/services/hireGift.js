@@ -32,7 +32,7 @@ const lower = (s) => String(s || '').trim().toLowerCase();
 function addMonths(date, n) { const d = new Date(date); d.setUTCMonth(d.getUTCMonth() + n); return d; }
 
 function recruiterVerified(r, now) {
-  return Boolean(r && r.isActive !== false && !r.isSuspended && r.isPhoneVerified && r.isIdentityVerified && r.emailVerifiedAt && membership.isMember(r, now));
+  return Boolean(r && r.isActive !== false && !r.isSuspended && r.isPhoneVerified && r.isIdentityVerified && r.emailVerifiedAt && r.facialRecognitionVerifiedAt && membership.isMember(r, now));
 }
 function candidateVerified(c) { return Boolean(c && c.isIdentityVerified && c.isPhoneVerified && c.emailVerifiedAt); }
 

@@ -407,8 +407,8 @@
     ? `This recruiter's company domain was verified against public registration records. The domain has been active since ${recruiter.domainRegisteredYear}.`
     : `This recruiter's company domain was verified against public registration records.`;
 
-  // What the status line means: the three checks that are required to post. The company-domain check is shown but never blocks.
-  const postingVerified = Boolean(recruiter.emailVerifiedAt && recruiter.phoneVerifiedAt && recruiter.identityVerifiedAt);
+  // What the status line means: the four checks that are required to post. The company-domain check is shown but never blocks.
+  const postingVerified = Boolean(recruiter.emailVerifiedAt && recruiter.phoneVerifiedAt && recruiter.identityVerifiedAt && recruiter.facialRecognitionVerifiedAt);
 
   const hasSpecialties = recruiter.specialties && recruiter.specialties.length > 0;
 

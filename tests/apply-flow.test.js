@@ -53,7 +53,7 @@ const postings = [], apps = [], conns = [], trackers = [], notes = [], candidate
 fake(JobPosting, postings); fake(JobApplication, apps); fake(ConnectionRequest, conns); require('../src/models/JobInvite').find = async () => []; fake(TrackerApplication, trackers); fake(Candidate, candidates);
 Notification.create = async (d) => { notes.push(d); return d; };
 Recruiter.findById = async () => ({ _id: '507f1f77bcf86cd799439011', firstName: 'Pat', lastName: 'Lee', slug: 'pat-lee', isActive: true, isSuspended: false,
-  accountTier: 'standard', isIdentityVerified: true, isPhoneVerified: true, emailVerifiedAt: new Date() });
+  accountTier: 'standard', isIdentityVerified: true, isPhoneVerified: true, emailVerifiedAt: new Date(), facialRecognitionVerifiedAt: new Date() });
 SkillAssessment.find = async () => [{ skills: [{ key: 'linux', label: 'Linux' }, { key: 'cloud', label: 'Cloud' }] }];
 SkillResult.find = () => ({ select: async () => [], sort: async () => [] });
 let myLevels = {};

@@ -17,7 +17,7 @@ const DAY = 86400000;
 const now = new Date('2026-12-10T15:00:00Z'); // 10:00 ET
 billingConfig.enabled = () => true;
 
-const rec = (x = {}) => ({ email: 'rec@firm.test', isActive: true, isSuspended: false, isPhoneVerified: true, isIdentityVerified: true, emailVerifiedAt: new Date(), membership: { state: 'active' }, billing: { status: 'active' }, ...x });
+const rec = (x = {}) => ({ email: 'rec@firm.test', isActive: true, isSuspended: false, isPhoneVerified: true, isIdentityVerified: true, emailVerifiedAt: new Date(), facialRecognitionVerifiedAt: new Date(), membership: { state: 'active' }, billing: { status: 'active' }, ...x });
 const cand = (x = {}) => ({ _id: 'c1', email: 'ann@home.test', isIdentityVerified: true, isPhoneVerified: true, emailVerifiedAt: new Date(), billing: { status: 'active', subscriptionId: 'sub_1', currentPeriodEnd: new Date(now.getTime() + 10 * DAY), hireGift: {} }, ...x });
 // membership.isMember decides "paid up" for the recruiter; make the stub recruiter pass it the way real ones do.
 const membership = require('../src/services/membership');

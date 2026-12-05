@@ -54,12 +54,13 @@ async function loadPostingRecruiter(req, res) {
   if (!recruiter) { res.redirect('/login'); return null; }
   // Email too: it is the check that ties the person to the company. (The company-domain check stays a visible signal only.)
   const ok = recruiter.accountTier !== 'unverified_claim' && recruiter.isActive && recruiter.isIdentityVerified
-    && recruiter.isPhoneVerified && Boolean(recruiter.emailVerifiedAt) && !recruiter.isSuspended;
+    && recruiter.isPhoneVerified && Boolean(recruiter.emailVerifiedAt) && Boolean(recruiter.facialRecognitionVerifiedAt) && !recruiter.isSuspended;
   if (!ok) {
     const missing = [];
     if (!recruiter.emailVerifiedAt) missing.push('email');
     if (!recruiter.isPhoneVerified) missing.push('phone');
     if (!recruiter.isIdentityVerified) missing.push('government ID');
+    if (!recruiter.facialRecognitionVerifiedAt) missing.push('facial recognition');
     res.status(403).render('recruiter-jobs-locked', { title: 'Post a Job | PreCheckd', missing, slug: recruiter.slug });
     return null;
   }
