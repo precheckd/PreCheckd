@@ -356,6 +356,13 @@
         <label>Verification code<input type="text" name="code" inputmode="numeric" placeholder="000000" required></label>
         <button type="submit" class="btn btn-primary">Verify</button>
       </form>
+      <div id="phone-help" class="hidden" style="margin-top:1rem;">
+        <p style="font-size:0.9rem;opacity:0.85;">No text yet? It can take a minute.</p>
+        <button type="button" id="phone-resend" class="btn btn-secondary">Resend code</button>
+        <button type="button" id="phone-skip" class="btn btn-secondary">Skip for now</button>
+        <p id="phone-help-msg" style="font-size:0.85rem;margin-top:0.5rem;"></p>
+        <p style="font-size:0.8rem;opacity:0.7;">If you skip, you can verify your phone later from your profile. Your profile will show the phone as pending until you do.</p>
+      </div>
     </section>
 
     <!-- New candidate: identity verification -->
@@ -449,6 +456,7 @@
 </script>
 <script src="https://js.stripe.com/v3"></script>
 <script src="/js/school-picker.js"></script>
+<script src="/js/phone-step-help.js"></script>
 <script src="/js/candidate-signup.js"></script>
 
 <%- include('partials/outside-us', { page: 'candidate-signup' }) %>

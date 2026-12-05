@@ -213,11 +213,20 @@ router.post('/signup', async (req, res) => {
 // Resend OTP (real)
 router.post('/resend-code', async (req, res) => {
   try {
-    const phone = req.session.phone;
+    // At signup the phone is in the session; from the profile page (skipped at signup) it is the account's own number.
+    let phone = req.session.phone;
+    if (!phone && req.session.recruiterId) {
+      const r = await Recruiter.findById(req.session.recruiterId).select('phone isPhoneVerified');
+      if (r && !r.isPhoneVerified) phone = r.phone;
+    }
 
     if (!phone) {
       return res.status(400).json({ error: 'No phone on file' });
     }
+    if (req.session.lastCodeSentAt && Date.now() - req.session.lastCodeSentAt < 25 * 1000) {
+      return res.status(429).json({ error: 'Please wait a few seconds before asking for another code.' });
+    }
+    req.session.lastCodeSentAt = Date.now();
 
     const code = generateSixDigitCode();
     req.session.phoneVerificationCode = code;
@@ -234,6 +243,21 @@ router.post('/resend-code', async (req, res) => {
   } catch (error) {
     console.error('Error resending code:', error);
     res.status(500).json({ error: 'Failed to resend code' });
+  }
+});
+
+// "Skip for now" on the text-code step: the phone stays unverified (they cannot post jobs until it is) and they can
+// verify it later from their profile. Says where the signup goes next, like a successful verification does.
+router.post('/skip-phone', async (req, res) => {
+  try {
+    if (!req.session.recruiterId) return res.status(400).json({ error: 'No active recruiter session' });
+    const recruiter = await Recruiter.findById(req.session.recruiterId);
+    if (!recruiter) return res.status(400).json({ error: 'No active recruiter session' });
+    const membership = require('../services/membership');
+    res.json({ success: true, paymentRequired: !membership.isMember(recruiter) });
+  } catch (error) {
+    console.error('Error skipping phone step:', error);
+    res.status(500).json({ error: 'Something went wrong' });
   }
 });
 

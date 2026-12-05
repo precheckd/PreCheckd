@@ -341,11 +341,20 @@ router.post('/signup', upload.single('resume'), async (req, res) => {
 
 router.post('/resend-code', async (req, res) => {
   try {
-    const phone = req.session.candidatePhone;
+    // At signup the phone is in the session; from the profile page (skipped at signup) it is the account's own number.
+    let phone = req.session.candidatePhone;
+    if (!phone && req.session.candidateId) {
+      const c = await Candidate.findById(req.session.candidateId).select('phone isPhoneVerified');
+      if (c && !c.isPhoneVerified) phone = c.phone;
+    }
 
     if (!phone) {
       return res.status(400).json({ error: 'No phone on file' });
     }
+    if (req.session.lastCodeSentAt && Date.now() - req.session.lastCodeSentAt < 25 * 1000) {
+      return res.status(429).json({ error: 'Please wait a few seconds before asking for another code.' });
+    }
+    req.session.lastCodeSentAt = Date.now();
 
     const code = generateSixDigitCode();
     req.session.candidatePhoneVerificationCode = code;

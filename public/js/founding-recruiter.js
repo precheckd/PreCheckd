@@ -125,11 +125,28 @@
       const [, response] = await Promise.all([animationDone, signupDone]);
       recruiterId = response.recruiterId;
       showStep('step-phone');
+      startPhoneHelp();
     } catch (err) {
       showStep('step-signup');
       showError(err.message);
     }
   });
+
+  // After 30 seconds without a text: Resend code and Skip for now (the phone can be verified later from the profile).
+  function startPhoneHelp() {
+    window.startPhoneStepHelp({
+      resendUrl: '/api/founding-recruiter/resend-code',
+      onSkip: async () => {
+        const result = await postJson('/api/founding-recruiter/skip-phone', {});
+        if (result && result.paymentRequired) {
+          window.location.href = '/billing?needed=1&signup=1';
+          return;
+        }
+        showStep('step-payment');
+        await prepareIdentitySession();
+      },
+    });
+  }
 
   phoneForm.addEventListener('submit', async (e) => {
     e.preventDefault();

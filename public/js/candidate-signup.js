@@ -274,6 +274,13 @@
         throw new Error(data.error || 'Something went wrong');
       }
       showStep('step-phone');
+      window.startPhoneStepHelp({
+        resendUrl: '/api/candidate/resend-code',
+        onSkip: async () => {
+          showStep('step-identity');
+          await prepareIdentitySession();
+        },
+      });
     } catch (err) {
       showError(err.message);
     }

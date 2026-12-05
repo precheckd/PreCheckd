@@ -481,28 +481,6 @@
   <% if (isOwner && typeof feed !== 'undefined' && feed) { %><%- include('partials/updates-list', { feed: feed, full: false, isCandidate: false }) %><% } %>
   </div>
 
-  <% if (isOwner && !allVerified) {
-       const checks = [
-         ['Company domain', recruiter.domainVerifiedAt], ['Email ownership', recruiter.emailVerifiedAt],
-         ['Phone number', recruiter.phoneVerifiedAt], ['Government ID', recruiter.identityVerifiedAt],
-         ['Facial recognition', recruiter.facialRecognitionVerifiedAt]
-       ];
-       const open = checks.filter((c) => !c[1]);
-       const done = checks.length - open.length; %>
-  <div class="profile-section" style="max-width: 1200px; margin: 0 auto 1.5rem; border-color: #8A7A3A;">
-    <h3 style="margin-bottom:0.4rem;">Finish your verification (<%= done %> of <%= checks.length %> done)</h3>
-    <p style="color:#C7D1CF;font-size:0.9rem;margin-bottom:0.6rem;">Still open: <strong><%= open.map((c) => c[0]).join(', ') %></strong>. You need a verified phone and ID to post jobs.</p>
-    <% if (!recruiter.emailVerifiedAt) { %>
-      <% if (typeof emailSent !== 'undefined' && emailSent === '1') { %><div style="color:#4ADE80;font-size:0.88rem;margin-bottom:0.5rem;">Verification email sent. Check your inbox and spam; the link works for 48 hours.</div>
-      <% } else if (typeof emailSent !== 'undefined' && emailSent === 'wait') { %><div style="color:#F3C97A;font-size:0.88rem;margin-bottom:0.5rem;">Just sent one. Give it a minute before asking again.</div><% } %>
-      <form method="POST" action="/api/founding-recruiter/resend-email" style="display:inline-block;margin-right:0.75rem;"><button type="submit" style="background:#4CC2A6;color:#12292F;border:0;border-radius:6px;padding:0.5rem 0.9rem;font-weight:700;cursor:pointer;font-size:0.88rem;">Resend verification email</button></form>
-    <% } %>
-    <% if (open.some((c) => ['Phone number', 'Government ID', 'Facial recognition'].includes(c[0]))) { %>
-      <span style="color:#8FA6AC;font-size:0.85rem;">Phone and ID checks stuck? Email <a href="mailto:hello@precheckd.com" style="color:#4ADE80;">hello@precheckd.com</a> and we'll sort it out.</span>
-    <% } %>
-  </div>
-  <% } %>
-
   <% if (recruiter.introVideoUrl) { %>
   <div class="profile-section" style="max-width: 1200px; margin: 0 auto 2rem;">
     <h3>Video Introduction</h3>
@@ -599,6 +577,11 @@
                 <% } else { %>
                   <span class="verification-date" style="color: <%= PENDING_COLOR %>; font-weight: 600;">PENDING VERIFICATION</span>
                 <% } %>
+                <% if (isOwner && !recruiter.emailVerifiedAt) { %>
+                  <% if (typeof emailSent !== 'undefined' && emailSent === '1') { %><div style="color:#4ADE80;font-size:0.85rem;margin-top:0.4rem;">Verification email sent. Check your inbox and spam; the link works for 48 hours.</div>
+                  <% } else if (typeof emailSent !== 'undefined' && emailSent === 'wait') { %><div style="color:#F3C97A;font-size:0.85rem;margin-top:0.4rem;">Just sent one. Give it a minute before asking again.</div><% } %>
+                  <form method="POST" action="/api/founding-recruiter/resend-email" style="margin-top:0.5rem;"><button type="submit" style="background:#4CC2A6;color:#12292F;border:0;border-radius:6px;padding:0.4rem 0.8rem;font-weight:700;cursor:pointer;font-size:0.85rem;">Resend verification email</button></form>
+                <% } %>
               </div>
             </div>
             <div class="verification-checkmark" style="color: <%= recruiter.emailVerifiedAt ? VERIFIED_COLOR : PENDING_COLOR %>;"><%= recruiter.emailVerifiedAt ? '✓' : '✗' %></div>
@@ -618,6 +601,17 @@
                   <span class="verification-date">Verified <%= recruiter.phoneVerifiedAt.toLocaleDateString('en-US', dateOpts) %></span>
                 <% } else { %>
                   <span class="verification-date" style="color: <%= PENDING_COLOR %>; font-weight: 600;">PENDING VERIFICATION</span>
+                <% } %>
+                <% if (isOwner && !recruiter.phoneVerifiedAt) { %>
+                  <div style="color:#C7D1CF;font-size:0.82rem;margin-top:0.3rem;">Required to post jobs.</div>
+                  <div id="pv-box" style="margin-top:0.5rem;">
+                    <button type="button" id="pv-send" style="background:#4CC2A6;color:#12292F;border:0;border-radius:6px;padding:0.4rem 0.8rem;font-weight:700;cursor:pointer;font-size:0.85rem;">Verify my phone</button>
+                    <form id="pv-form" hidden style="margin-top:0.4rem;display:none;gap:0.5rem;align-items:center;">
+                      <input id="pv-code" type="text" inputmode="numeric" maxlength="6" placeholder="6-digit code" required style="width:9rem;padding:0.4rem 0.6rem;border-radius:6px;border:1px solid #3B5860;background:#1F363C;color:#F2F4F3;">
+                      <button type="submit" style="background:#4CC2A6;color:#12292F;border:0;border-radius:6px;padding:0.4rem 0.8rem;font-weight:700;cursor:pointer;font-size:0.85rem;">Confirm</button>
+                    </form>
+                    <div id="pv-msg" style="font-size:0.85rem;margin-top:0.4rem;"></div>
+                  </div>
                 <% } %>
               </div>
             </div>
@@ -666,6 +660,10 @@
         </div>
       </div>
 
+      <% if (isOwner && !(recruiter.identityVerifiedAt && recruiter.facialRecognitionVerifiedAt)) { %>
+      <p style="color:#8FA6AC;font-size:0.85rem;margin:0.75rem 0 1.25rem;">ID check stuck? Email <a href="mailto:hello@precheckd.com" style="color:#4ADE80;">hello@precheckd.com</a> and we'll sort it out.</p>
+      <% } %>
+
       <% if (!isOwner && !(typeof loggedInRecruiterSlug !== 'undefined' && loggedInRecruiterSlug) && !(typeof loggedInCandidateSlug !== 'undefined' && loggedInCandidateSlug)) { %>
       <div class="profile-section cta-section">
         <p class="cta-text"><strong>Ready to become a trusted, verified recruiter?</strong> Join PreCheckd today.</p>
@@ -685,4 +683,26 @@
 
 <% if (showSaveButton) { %>
 <script src="/js/save-recruiter.js"></script>
+<% } %>
+
+<% if (isOwner && !recruiter.phoneVerifiedAt) { %>
+<script>
+(function () {
+  var send = document.getElementById('pv-send'), form = document.getElementById('pv-form'), msg = document.getElementById('pv-msg');
+  function say(t, ok) { msg.textContent = t; msg.style.color = ok ? '#4ADE80' : '#F87171'; }
+  function post(url, body) { return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) }).then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d.error || d.message || 'Something went wrong.'); return d; }); }); }
+  send.addEventListener('click', function () {
+    send.disabled = true; say('Sending...', true);
+    post('/api/founding-recruiter/resend-code').then(function () {
+      say('Code sent. It works for 10 minutes.', true); form.style.display = 'flex'; document.getElementById('pv-code').focus();
+      setTimeout(function () { send.disabled = false; send.textContent = 'Send a new code'; }, 30000);
+    }).catch(function (e) { say(e.message, false); send.disabled = false; });
+  });
+  form.addEventListener('submit', function (e) {
+    e.preventDefault(); say('Checking...', true);
+    post('/api/founding-recruiter/verify-phone', { code: document.getElementById('pv-code').value.trim() })
+      .then(function () { window.location.reload(); }).catch(function (e2) { say(e2.message, false); });
+  });
+})();
+</script>
 <% } %>

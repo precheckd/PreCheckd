@@ -554,9 +554,19 @@
             <% if (candidate.phoneVerifiedAt) { %>
               <span class="verification-status status-verified">✓ Verified <%= candidate.phoneVerifiedAt.toLocaleDateString('en-US', dateOpts) %></span>
             <% } else { %>
-              <span class="verification-status status-pending">Verification Pending</span>
+              <div class="verification-pending-group">
+                <span class="verification-status status-pending">Verification Pending</span>
+                <button type="button" id="pv-send" class="resend-email-btn">Verify my phone</button>
+              </div>
             <% } %>
           </div>
+          <% if (!candidate.phoneVerifiedAt) { %>
+            <form id="pv-form" style="display:none;gap:0.5rem;align-items:center;margin-top:0.5rem;">
+              <input id="pv-code" type="text" inputmode="numeric" maxlength="6" placeholder="6-digit code" required style="width:9rem;padding:0.4rem 0.6rem;border-radius:6px;border:1px solid #3B5860;background:#1F363C;color:#F2F4F3;">
+              <button type="submit" class="resend-email-btn">Confirm</button>
+            </form>
+            <p class="resend-email-status visible" id="pv-msg"></p>
+          <% } %>
         </div>
 
         <div class="verification-item">
@@ -689,6 +699,25 @@
       row.closest('.verification-item').classList.toggle('expanded');
     });
   });
+
+  (function () {
+    var send = document.getElementById('pv-send'), form = document.getElementById('pv-form'), msg = document.getElementById('pv-msg');
+    if (!send || !form) return;
+    function say(t, ok) { msg.textContent = t; msg.style.color = ok ? '#4ADE80' : '#F87171'; }
+    function post(url, body) { return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) }).then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d.error || d.message || 'Something went wrong.'); return d; }); }); }
+    send.addEventListener('click', function () {
+      send.disabled = true; say('Sending...', true);
+      post('/api/candidate/resend-code').then(function () {
+        say('Code sent. It works for 10 minutes.', true); form.style.display = 'flex'; document.getElementById('pv-code').focus();
+        setTimeout(function () { send.disabled = false; send.textContent = 'Send a new code'; }, 30000);
+      }).catch(function (e) { say(e.message, false); send.disabled = false; });
+    });
+    form.addEventListener('submit', function (e) {
+      e.preventDefault(); say('Checking...', true);
+      post('/api/candidate/verify-phone', { code: document.getElementById('pv-code').value.trim() })
+        .then(function () { window.location.reload(); }).catch(function (e2) { say(e2.message, false); });
+    });
+  })();
 
   const resendBtn = document.getElementById('resend-email-btn');
   if (resendBtn) {
