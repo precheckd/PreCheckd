@@ -407,6 +407,9 @@
     ? `This recruiter's company domain was verified against public registration records. The domain has been active since ${recruiter.domainRegisteredYear}.`
     : `This recruiter's company domain was verified against public registration records.`;
 
+  // What the status line means: the three checks that are required to post. The company-domain check is shown but never blocks.
+  const postingVerified = Boolean(recruiter.emailVerifiedAt && recruiter.phoneVerifiedAt && recruiter.identityVerifiedAt);
+
   const hasSpecialties = recruiter.specialties && recruiter.specialties.length > 0;
 
   const showSaveButton = typeof loggedInCandidateSlug !== 'undefined' && loggedInCandidateSlug;
@@ -454,7 +457,7 @@
       <% if (hasBio) { %>
         <p class="intro-bio"><%= recruiter.bio %></p>
       <% } %>
-      <% if (allVerified) { %>
+      <% if (postingVerified) { %>
       <p class="intro-text">This recruiter has completed PreCheckd's rigorous verification process. This ensures they are a legitimate, vetted recruiting professional. Verification details are re-checked every three months to maintain trust and accuracy.</p>
       <% } else { %>
       <p class="intro-text">This recruiter's verification is in progress.</p>
@@ -481,6 +484,12 @@
   <% if (isOwner && typeof feed !== 'undefined' && feed) { %><%- include('partials/updates-list', { feed: feed, full: false, isCandidate: false }) %><% } %>
   </div>
 
+  <% if (isOwner && !postingVerified) { %>
+  <div style="max-width: 1200px; margin: 0 auto 1.5rem; padding: 0.9rem 1.2rem; border: 1px solid #8A7A3A; border-radius: 8px; background: rgba(243, 201, 122, 0.08);">
+    <strong style="color:#F3C97A;font-size:1rem;">Recruiters are not permitted to post jobs until their profile is fully verified.</strong>
+  </div>
+  <% } %>
+
   <% if (recruiter.introVideoUrl) { %>
   <div class="profile-section" style="max-width: 1200px; margin: 0 auto 2rem;">
     <h3>Video Introduction</h3>
@@ -494,7 +503,7 @@
       <div class="profile-sidebar-card">
         <div class="sidebar-stat">
           <div class="stat-label">Verification Status</div>
-          <div class="stat-value" style="color: <%= allVerified ? VERIFIED_COLOR : PENDING_COLOR %>;"><%= allVerified ? '✓ Verified' : '✗ PENDING VERIFICATION' %></div>
+          <div class="stat-value" style="color: <%= postingVerified ? VERIFIED_COLOR : PENDING_COLOR %>;"><%= postingVerified ? '✓ Verified' : '✗ PENDING VERIFICATION' %></div>
         </div>
 
         <div class="sidebar-stat">
@@ -603,7 +612,6 @@
                   <span class="verification-date" style="color: <%= PENDING_COLOR %>; font-weight: 600;">PENDING VERIFICATION</span>
                 <% } %>
                 <% if (isOwner && !recruiter.phoneVerifiedAt) { %>
-                  <div style="color:#C7D1CF;font-size:0.82rem;margin-top:0.3rem;">Required to post jobs.</div>
                   <div id="pv-box" style="margin-top:0.5rem;">
                     <button type="button" id="pv-send" style="background:#4CC2A6;color:#12292F;border:0;border-radius:6px;padding:0.4rem 0.8rem;font-weight:700;cursor:pointer;font-size:0.85rem;">Verify my phone</button>
                     <form id="pv-form" hidden style="margin-top:0.4rem;display:none;gap:0.5rem;align-items:center;">

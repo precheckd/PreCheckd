@@ -26,7 +26,7 @@ let n = 0;
 async function t(name, fn) { await fn(); n++; console.log('ok  ' + name); }
 
 // ---- stubs ----
-let recruiter = { _id: '507f1f77bcf86cd799439011', accountTier: 'standard', isActive: true, isIdentityVerified: true, isPhoneVerified: true, isSuspended: false };
+let recruiter = { _id: '507f1f77bcf86cd799439011', accountTier: 'standard', isActive: true, isIdentityVerified: true, isPhoneVerified: true, emailVerifiedAt: new Date(), isSuspended: false };
 Recruiter.findById = async () => recruiter;
 SkillAssessment.find = async () => [{ skills: [{ key: 'linux', label: 'Linux' }, { key: 'cloud', label: 'Cloud' }, { key: 'agile', label: 'Agile' }] }];
 const saved = [];
@@ -95,6 +95,15 @@ const validForm = (over = {}) => ({
     method: 'POST', redirect: 'manual',
     headers: { 'Content-Type': json ? 'application/json' : 'application/x-www-form-urlencoded' },
     body: json ? JSON.stringify(body) : qs.stringify(body),
+  });
+
+  await t('an unverified email blocks posting, and the page says which check is missing', async () => {
+    const saved = recruiter.emailVerifiedAt; recruiter.emailVerifiedAt = null;
+    const res = await get('/recruiter-jobs/new');
+    const html = await res.text();
+    recruiter.emailVerifiedAt = saved;
+    assert.strictEqual(res.status, 403);
+    assert.ok(html.includes('not permitted to post jobs until their profile is fully verified') && html.includes('email'));
   });
 
   await t('GET /new shows the form with the skills we can test', async () => {

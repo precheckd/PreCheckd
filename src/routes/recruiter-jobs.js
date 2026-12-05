@@ -52,10 +52,15 @@ router.use(membership.requireRecruiterMember);
 async function loadPostingRecruiter(req, res) {
   const recruiter = await Recruiter.findById(req.session.recruiterId);
   if (!recruiter) { res.redirect('/login'); return null; }
+  // Email too: it is the check that ties the person to the company. (The company-domain check stays a visible signal only.)
   const ok = recruiter.accountTier !== 'unverified_claim' && recruiter.isActive && recruiter.isIdentityVerified
-    && recruiter.isPhoneVerified && !recruiter.isSuspended;
+    && recruiter.isPhoneVerified && Boolean(recruiter.emailVerifiedAt) && !recruiter.isSuspended;
   if (!ok) {
-    res.status(403).render('recruiter-jobs-locked', { title: 'Post a Job | PreCheckd' });
+    const missing = [];
+    if (!recruiter.emailVerifiedAt) missing.push('email');
+    if (!recruiter.isPhoneVerified) missing.push('phone');
+    if (!recruiter.isIdentityVerified) missing.push('government ID');
+    res.status(403).render('recruiter-jobs-locked', { title: 'Post a Job | PreCheckd', missing, slug: recruiter.slug });
     return null;
   }
   return recruiter;
