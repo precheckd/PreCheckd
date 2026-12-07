@@ -238,7 +238,7 @@ router.get('/:id/:slug?', async (req, res) => {
       metaDescription: open ? meta.description : `${j.title} at ${j.hiringCompany} is no longer taking applications.`,
       canonicalUrl: meta.canonical,
       robotsMeta: open ? '' : 'noindex',
-      headExtra: open ? pub.jsonLdScript(pub.jobPostingJsonLd(j)) : '',
+      headExtra: open ? pub.jsonLdScript(pub.jobPostingJsonLd(j)) + `<meta property="og:image" content="${pub.BASE_URL()}/img/share/job.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">` : '',
       j, open, viewer, gate, application, notice: req.query.applied ? 'applied' : (req.query.withdrew ? 'withdrew' : (req.query.disputed ? 'disputed' : '')), disputeKinds: DISPUTE_KINDS, standard, ...helpers,
       poster: poster && poster.isActive !== false && !poster.isSuspended
         ? { name: [poster.firstName, poster.lastName].filter(Boolean).join(' '), slug: poster.slug, record } : null,

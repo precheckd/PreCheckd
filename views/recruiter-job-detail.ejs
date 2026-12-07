@@ -88,6 +88,8 @@
     <% if (sendError) { %><p style="color:#FF8A8A;"><%= sendError %></p><% } %>
     <p>Anyone can open this link. Only candidates who meet every requirement can apply.</p>
     <input readonly value="<%= shareUrl %>" onclick="this.select()" style="width:100%;box-sizing:border-box;background:#1F363C;color:#F2F4F3;border:1px solid #3B5860;border-radius:6px;padding:0.55rem;">
+    <p style="margin-top:0.8rem;"><a class="jd-edit" href="https://www.linkedin.com/sharing/share-offsite/?url=<%= encodeURIComponent(shareUrl) %>" target="_blank" rel="noopener noreferrer" style="display:inline-block;">Share on LinkedIn</a></p>
+    <p class="jd-std">Opens LinkedIn with a ready-to-post card. You write the text and choose whether to post.</p>
     <form method="POST" action="/recruiter-jobs/<%= posting._id %>/email" style="margin-top:0.8rem;">
       <% if (emailed === '1') { %><div class="jd-ok">Email sent.</div><% } %>
       <% if (emailError) { %><p style="color:#FF8A8A;"><%= emailError %></p><% } %>

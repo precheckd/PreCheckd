@@ -98,6 +98,15 @@ app.use((err, req, res, next) => { console.error(err); res.status(500).send('err
     assert.ok(html.includes('<meta name="twitter:card"') && !html.includes('noindex'));
   });
 
+  await t('an open posting carries the large preview image, once, and a closed one does not', async () => {
+    const html = await (await get(pub.pathOf(open))).text();
+    assert.ok(html.includes('<meta property="og:image" content="https://precheckd.com/img/share/job.png">'));
+    assert.strictEqual((html.match(/name="twitter:card"/g) || []).length, 1);
+    assert.ok(html.includes('content="summary_large_image"'));
+    const closed = await (await get(pub.pathOf(closedByStatus))).text();
+    assert.ok(!closed.includes('og:image'));
+  });
+
   await t('search-engine job markup is present, parses, and has no street address', async () => {
     const html = await (await get(pub.pathOf(open))).text();
     const m = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);

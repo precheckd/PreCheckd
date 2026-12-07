@@ -233,6 +233,10 @@ const validForm = (over = {}) => ({
     assert.ok(html.includes('Your job is posted') && html.includes('1 Main St, Boston, MA') && html.includes('CompTIA Security+, CISSP'));
     assert.ok(html.includes('equal opportunity employer') && html.includes('End this posting early'));
     assert.ok(html.includes('Starts ') && html.includes('(firm)'));
+    const li = html.match(/href="(https:\/\/www\.linkedin\.com\/sharing\/share-offsite\/\?url=[^"]+)"[^>]*>Share on LinkedIn/);
+    assert.ok(li, 'Share on LinkedIn button is there');
+    assert.ok(li[1].includes(encodeURIComponent('https://precheckd.com/jobs/')) && !li[1].includes('1 Main St'));
+    assert.ok(html.includes('target="_blank" rel="noopener noreferrer"'));
   });
 
   await t('someone else\'s posting and made-up ids are not found', async () => {

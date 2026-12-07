@@ -9,7 +9,7 @@
   <meta name="description" content="<%= metaDesc %>">
   <% if (typeof robotsMeta !== 'undefined' && robotsMeta) { %><meta name="robots" content="<%= robotsMeta %>"><% } %>
   <% if (typeof canonicalUrl !== 'undefined' && canonicalUrl) { %><link rel="canonical" href="<%= canonicalUrl %>"><% } %>
-  <meta name="twitter:card" content="summary">
+  <% if (!(typeof headExtra !== 'undefined' && headExtra && String(headExtra).includes('twitter:card'))) { %><meta name="twitter:card" content="summary"><% } %>
   <% if (typeof headExtra !== 'undefined' && headExtra) { %><%- headExtra %><% } %>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <meta property="og:title" content="<%= pageTitleResolved %>">
