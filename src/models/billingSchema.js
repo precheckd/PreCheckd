@@ -57,16 +57,23 @@ const billingSchema = new mongoose.Schema({
     remind14At: { type: Date, default: null },
     remind3At: { type: Date, default: null }
   },
-  // Recruiters only: extra open-posting slots bought as a separate monthly subscription (the plan includes 5).
+  // Recruiters only: the step-up posting tier (10 or 25 open postings, monthly or yearly) as a separate subscription; the
+  // plan includes 5. `quantity` is how many postings it adds beyond the 5 (the old per-slot plan used it directly).
   slots: {
     subscriptionId: { type: String, default: null },
     itemId: { type: String, default: null },
     quantity: { type: Number, default: 0 },
-    status: { type: String, default: 'none' }
+    status: { type: String, default: 'none' },
+    tier: { type: Number, default: null },
+    interval: { type: String, default: null },
+    cancelAtPeriodEnd: { type: Boolean, default: false },
+    currentPeriodEnd: { type: Date, default: null }
   },
-  // Recruiters only: job-title test credits bought in packs. They do not expire. Spent ones are counted from
-  // TestRequest rows (see services/testRequests.js), so this is the lifetime total bought.
+  // Recruiters only: job-title test credits bought in packs before Dec 7 (no longer sold). They do not expire. Spent ones are
+  // counted from TestRequest rows (see services/testRequests.js), so this is the lifetime total bought.
   testCreditsPurchased: { type: Number, default: 0 },
+  // Recruiters only: extra test credits Kent granted by hand after a request. They never expire either.
+  testCreditsGranted: { type: Number, default: 0 },
   // Checkout sessions already turned into credits or slots, so a page reload plus a webhook cannot do it twice.
   fulfilledSessions: { type: [String], default: [] }
 }, { _id: false });

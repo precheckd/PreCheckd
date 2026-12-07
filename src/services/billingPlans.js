@@ -8,10 +8,12 @@ const PLANS = {
   recruiter_annual: { key: 'precheckd_recruiter_annual', name: 'PreCheckd Recruiter (annual)', cents: 199900, interval: 'year' },
   // The one Founders price ($349/year, locked while subscribed). The first 100 get it after a free year (invite only).
   founding_2: { key: 'precheckd_recruiter_founding_2', name: 'PreCheckd Founding Recruiter (annual)', cents: 34900, interval: 'year' },
-  // Add-ons for recruiters. The slot price is graduated: slots 1-5 are $10 each, 6-10 $8 each, 11 and up $6 each, per month.
-  recruiter_slot: { key: 'precheckd_recruiter_slot', name: 'PreCheckd extra open job posting slot (monthly)', interval: 'month', cents: 1000,
-    tiers: [{ up_to: 5, unit_amount: 1000 }, { up_to: 10, unit_amount: 800 }, { up_to: 'inf', unit_amount: 600 }] },
-  recruiter_credit_pack: { key: 'precheckd_recruiter_credit_pack', name: 'PreCheckd job title test credits (pack of 3)', cents: 3900, interval: null },
+  // Posting tiers (Dec 7, Kent): the plan includes 5 open postings; a recruiter can step up to 10 or 25 for a flat add-on, monthly
+  // or yearly, on any plan (founders included). The yearly prices keep the same 33% discount as the base plan ($249 x 12 -> $1,999).
+  recruiter_tier10_monthly: { key: 'precheckd_recruiter_tier10_monthly', name: 'PreCheckd 10 open job postings (monthly add-on)', cents: 7900, interval: 'month' },
+  recruiter_tier10_annual: { key: 'precheckd_recruiter_tier10_annual', name: 'PreCheckd 10 open job postings (yearly add-on)', cents: 60000, interval: 'year' },
+  recruiter_tier25_monthly: { key: 'precheckd_recruiter_tier25_monthly', name: 'PreCheckd 25 open job postings (monthly add-on)', cents: 19900, interval: 'month' },
+  recruiter_tier25_annual: { key: 'precheckd_recruiter_tier25_annual', name: 'PreCheckd 25 open job postings (yearly add-on)', cents: 159900, interval: 'year' },
   // Candidates. `interval: null` is a one-time charge (the verification fee).
   candidate_monthly: { key: 'precheckd_candidate_monthly', name: 'PreCheckd Membership (monthly)', cents: 1500, interval: 'month' },
   candidate_annual: { key: 'precheckd_candidate_annual', name: 'PreCheckd Membership (annual)', cents: 12000, interval: 'year' },
@@ -37,21 +39,21 @@ const waveCents = (w) => (w.introCents != null ? w.introCents : PLANS[w.plan].ce
 
 const RESERVE_MINUTES = 35;
 const BASE_OPEN_POSTINGS = 5;
+// Test-credit packs are no longer sold (Dec 7: extra credits are granted by hand on request). These two stay only so a pack
+// bought earlier can still be turned into credits (see recruiterAddons.fulfillPack).
 const CREDITS_PER_PACK = 3;
 const MAX_PACKS_AT_ONCE = 5;
-const MAX_EXTRA_SLOTS = 50;
-
-// Pure: monthly cost in cents of `qty` extra slots on the graduated price.
-function slotMonthlyCents(qty) {
-  let left = Math.max(0, Math.floor(Number(qty) || 0)), from = 0, total = 0;
-  for (const tier of PLANS.recruiter_slot.tiers) {
-    const upTo = tier.up_to === 'inf' ? Infinity : tier.up_to;
-    const inTier = Math.min(left, upTo - from);
-    if (inTier > 0) { total += inTier * tier.unit_amount; left -= inTier; }
-    from = upTo;
-    if (left <= 0) break;
+// The step-up tiers: how many postings can be open, how many that is beyond the plan's 5, and the price for each interval.
+const SLOT_TIERS = [
+  { tier: 10, extra: 10 - BASE_OPEN_POSTINGS, month: 'recruiter_tier10_monthly', year: 'recruiter_tier10_annual' },
+  { tier: 25, extra: 25 - BASE_OPEN_POSTINGS, month: 'recruiter_tier25_monthly', year: 'recruiter_tier25_annual' },
+];
+// Pure: which tier and interval a Stripe price lookup key belongs to, or null (a price from the old per-slot plan).
+function tierOfPriceKey(lookupKey) {
+  for (const t of SLOT_TIERS) {
+    for (const interval of ['month', 'year']) if (PLANS[t[interval]].key === lookupKey) return { tier: t.tier, extra: t.extra, interval };
   }
-  return total;
+  return null;
 }
 
 // Pure: given how many spots are taken in each wave ({1: n, 2: n}), which wave is open and what is left.
@@ -132,4 +134,4 @@ function chooseCandidatePlan({ interval, foundingSpotsLeft, alreadyFounding, had
   return { plan, founding, feeDue };
 }
 
-module.exports = { FREE_YEAR_DAYS, CREDITS_PER_PACK, MAX_PACKS_AT_ONCE, MAX_EXTRA_SLOTS, slotMonthlyCents, PLANS, WAVES, FOUNDING_CANDIDATES, chooseCandidatePlan, RESERVE_MINUTES, BASE_OPEN_POSTINGS, waveStatus, choosePlan, ensurePrice, ensureCoupon, clearCache, waveCents };
+module.exports = { FREE_YEAR_DAYS, CREDITS_PER_PACK, MAX_PACKS_AT_ONCE, SLOT_TIERS, tierOfPriceKey, PLANS, WAVES, FOUNDING_CANDIDATES, chooseCandidatePlan, RESERVE_MINUTES, BASE_OPEN_POSTINGS, waveStatus, choosePlan, ensurePrice, ensureCoupon, clearCache, waveCents };

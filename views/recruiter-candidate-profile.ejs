@@ -274,7 +274,7 @@
       <h3>Request a job title test</h3>
       <% const tn = testPanel.notice; %>
       <% if (tn === 'sent') { %><p style="color:#4ADE80;">Sent. <%= candidate.firstName %> has <%= testPanel.hours %> hours to respond.</p><% } %>
-      <% if (tn === 'no_credits') { %><p style="color:#F3C97A;">You're out of test credits this month. They reset on the 1st.</p><% } %>
+      <% if (tn === 'no_credits') { %><p style="color:#F3C97A;">You're out of test credits this month. They reset on the 1st, or you can <a href="/billing#credits" style="color:#8FE3B1;">ask for more</a>.</p><% } %>
       <% if (tn === 'connection_cap') { %><p style="color:#F3C97A;">You can send up to <%= testPanel.max %> test requests per connection each month.</p><% } %>
       <% if (tn === 'open') { %><p style="color:#F3C97A;">That test is already out to this candidate.</p><% } %>
       <% if (tn === 'recent') { %><p style="color:#F3C97A;">This candidate took that test recently and can't retake it yet. No credit was used.</p><% } %>

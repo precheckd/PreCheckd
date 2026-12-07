@@ -39,7 +39,7 @@ async function expireOverdue(scope = {}, now = new Date()) {
   }
 }
 
-// Monthly allowance (plus any staff bonus) first; bought pack credits, which never expire, cover what is left.
+// Monthly allowance (plus any staff bonus) first; credits that never expire (granted on request, or bought in a pack before Dec 7) cover what is left.
 // Nothing is decremented anywhere: used is counted from TestRequest rows, so a declined or expired request
 // gives its credit back automatically, whichever kind it was.
 async function credits(recruiter) {
@@ -48,7 +48,7 @@ async function credits(recruiter) {
   const bonus = recruiter.testCreditBonus && recruiter.testCreditBonus.month === month ? (recruiter.testCreditBonus.amount || 0) : 0;
   const monthlyTotal = monthlyCredits() + bonus;
   const monthlyUsed = await TestRequest.countDocuments({ recruiterId: recruiter._id, month, status: { $in: HOLDING }, paidCredit: { $ne: true } });
-  const bought = (recruiter.billing && recruiter.billing.testCreditsPurchased) || 0;
+  const bought = ((recruiter.billing && recruiter.billing.testCreditsPurchased) || 0) + ((recruiter.billing && recruiter.billing.testCreditsGranted) || 0);
   const boughtUsed = bought ? await TestRequest.countDocuments({ recruiterId: recruiter._id, status: { $in: HOLDING }, paidCredit: true }) : 0;
   const paidThisMonth = bought ? await TestRequest.countDocuments({ recruiterId: recruiter._id, month, status: { $in: HOLDING }, paidCredit: true }) : 0;
   const monthlyLeft = Math.max(0, monthlyTotal - monthlyUsed);

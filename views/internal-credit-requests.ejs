@@ -10,13 +10,13 @@
 </style>
 <div class="sr-wrap">
   <a class="sr-back" href="/">&larr; Dashboard</a>
-  <h1>Candidate Credit Requests</h1>
-  <p class="cr-meta">Approving adds bonus credits that never expire. The candidate gets a bell notice with your note.</p>
+  <h1>Credit Requests</h1>
+  <p class="cr-meta">Candidates ask for skill-test credits; recruiters ask for job-title test credits (recruiter packs are no longer sold, you grant them here). Approving adds credits that never expire. They get a bell notice with your note.</p>
   <% if (notice === 'done') { %><div class="cr-note">Saved.</div><% } %>
   <% if (notice === 'closed') { %><div class="cr-note" style="color:#B42318;">That one was already decided.</div><% } %>
   <% list.forEach((r) => { %>
     <div class="cr-card">
-      <strong><%= r.who %></strong> asked for <%= r.amount %> <span class="cr-meta">· <%= r.createdAt.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) %> · <%= r.status %><% if (r.status === 'approved') { %> (<%= r.grantedAmount %> granted)<% } %></span>
+      <strong><%= r.who %></strong> <span class="cr-meta">(<%= r.kind %>)</span> asked for <%= r.amount %> <span class="cr-meta">· <%= r.createdAt.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) %> · <%= r.status %><% if (r.status === 'approved') { %> (<%= r.grantedAmount %> granted)<% } %></span>
       <div>"<%= r.reason %>"</div>
       <% if (r.staffNote) { %><div class="cr-meta">Your note: <%= r.staffNote %></div><% } %>
       <% if (r.status === 'open') { %>

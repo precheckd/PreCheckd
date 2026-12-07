@@ -117,24 +117,43 @@
     <% } %>
 
     <% if (state.status === 'active' || state.status === 'grace') { %>
-      <% const msgs = { slots: 'Your extra slots are updated.', packs_done: 'Thanks, your test credits are added.', not_member: 'Start your membership first.', bad_quantity: 'Please choose a valid number.', in_use: 'Close some postings first: you have more open than that.' }; %>
-      <% if (notice && msgs[notice]) { %><div class="bl-banner <%= (notice === 'slots' || notice === 'packs_done') ? 'bl-ok' : 'bl-warn' %>"><%= msgs[notice] %></div><% } %>
+      <% const msgs = { slots: 'Your open-posting tier is updated.', packs_done: 'Thanks, your test credits are added.', not_member: 'Start your membership first.', bad_quantity: 'Please choose a valid option.', in_use: 'Close some postings first: you have more open than that.',
+        credit_requested: 'Thanks, your request is in. We will look at it personally and get back to you.', credit_open: 'You already have a request waiting.', credit_no_reason: 'Please tell us briefly why you need more.', credit_bad_amount: 'Ask for 1 to ' + addons.maxRequest + ' credits.' }; %>
+      <% if (notice && msgs[notice]) { %><div class="bl-banner <%= (notice === 'slots' || notice === 'packs_done' || notice === 'credit_requested') ? 'bl-ok' : 'bl-warn' %>"><%= msgs[notice] %></div><% } %>
       <div class="bl-plans" style="margin-top:1.5rem;">
         <div class="bl-plan">
-          <h2>Extra open postings</h2>
-          <p class="bl-meta">Your plan includes 5. Add more by the month: $10 each for slots 1-5, $8 for 6-10, $6 from 11. Billed separately and prorated. You have <%= addons.slotQty %> extra now (<%= addons.slotCost %>/month).</p>
+          <h2>Open postings</h2>
+          <p class="bl-meta">Your plan includes 5 open postings at a time. <strong>You can have <%= addons.limit %> open now.</strong>
+            <% if (addons.tier === null) { %> You are on an older per-slot add-on; pick a tier below to switch to the new plans.<% } %>
+            <% if (addons.endsOn) { %> Your extra postings end on <%= new Date(addons.endsOn).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) %>.<% } %></p>
           <form method="POST" action="/billing/slots">
-            <input type="number" name="quantity" min="0" max="<%= addons.maxSlots %>" value="<%= addons.slotQty %>" style="width:5rem;padding:.4rem;border-radius:6px;border:1px solid #5b7a82;background:#1F363C;color:#F2F4F3;">
-            <button class="bl-btn bl-ghost" type="submit"><%= addons.slotQty ? 'Update slots' : 'Add slots' %></button>
+            <select name="tier" style="padding:.4rem;border-radius:6px;border:1px solid #5b7a82;background:#1F363C;color:#F2F4F3;">
+              <option value="5" <%= addons.tier === 5 ? 'selected' : '' %>>5 open postings (included)</option>
+              <% addons.tiers.forEach(function(t) { %><option value="<%= t.tier %>" <%= addons.tier === t.tier ? 'selected' : '' %>><%= t.tier %> open postings: <%= t.monthly %>/month or <%= t.yearly %>/year</option><% }); %>
+            </select>
+            <select name="interval" style="padding:.4rem;border-radius:6px;border:1px solid #5b7a82;background:#1F363C;color:#F2F4F3;">
+              <option value="month" <%= addons.interval !== 'year' ? 'selected' : '' %>>Billed monthly</option>
+              <option value="year" <%= addons.interval === 'year' ? 'selected' : '' %>>Billed yearly</option>
+            </select>
+            <button class="bl-btn bl-ghost" type="submit">Update</button>
           </form>
+          <p class="bl-meta" style="margin-top:.6rem;">Billed separately from your plan and prorated. Choosing 5 ends the add-on at the end of the period you paid for. You cannot pick fewer than the postings you have open now.</p>
         </div>
-        <div class="bl-plan">
+        <div class="bl-plan" id="credits">
           <h2>Job title test credits</h2>
-          <p class="bl-meta">You get a monthly allowance. Need more? A pack of <%= addons.perPack %> is <%= addons.packCost %> and the credits never expire. You have <%= addons.credits.left %> left now.</p>
-          <form method="POST" action="/billing/packs">
-            <input type="number" name="packs" min="1" max="<%= addons.maxPacks %>" value="1" style="width:5rem;padding:.4rem;border-radius:6px;border:1px solid #5b7a82;background:#1F363C;color:#F2F4F3;">
-            <button class="bl-btn bl-ghost" type="submit">Buy packs</button>
-          </form>
+          <p class="bl-meta">You get a monthly allowance, and you have <strong><%= addons.credits.left %></strong> left now. Need more? Just ask. We handle these personally.</p>
+          <% if (addons.request.open) { %>
+            <p class="bl-meta">Your request for <%= addons.request.open.amount %> is waiting for us to look at it.</p>
+          <% } else { %>
+            <% if (addons.request.lastDecided) { const d = addons.request.lastDecided; %>
+              <p class="bl-meta">Last request: <%= d.status === 'approved' ? d.grantedAmount + ' added' : 'not added this time' %><%= d.staffNote ? ' (' + d.staffNote + ')' : '' %>.</p>
+            <% } %>
+            <form method="POST" action="/billing/credit-request" style="display:flex;gap:.5rem;flex-wrap:wrap;">
+              <input type="number" name="amount" min="1" max="<%= addons.maxRequest %>" value="3" aria-label="How many credits" style="width:5rem;padding:.4rem;border-radius:6px;border:1px solid #5b7a82;background:#1F363C;color:#F2F4F3;">
+              <input type="text" name="reason" maxlength="500" required placeholder="What do you need them for?" style="flex:1;min-width:12rem;padding:.4rem;border-radius:6px;border:1px solid #5b7a82;background:#1F363C;color:#F2F4F3;">
+              <button class="bl-btn" type="submit">Request more test credits</button>
+            </form>
+          <% } %>
         </div>
       </div>
     <% } %>

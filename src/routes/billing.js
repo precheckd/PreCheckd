@@ -8,6 +8,7 @@ const membership = require('../services/membership');
 const recruiterBilling = require('../services/recruiterBilling');
 const plans = require('../services/billingPlans');
 const addons = require('../services/recruiterAddons');
+const recruiterCredits = require('../services/recruiterCredits');
 const JobPosting = require('../models/JobPosting');
 const publicJob = require('../services/publicJob');
 const testRequests = require('../services/testRequests');
@@ -27,12 +28,17 @@ const money = (c) => '$' + (c / 100).toLocaleString('en-US', { minimumFractionDi
 
 async function addonView(recruiter) {
   const slots = recruiter.billing.slots || {};
+  const live = slots.status === 'active' || slots.status === 'past_due';
   const credits = await testRequests.credits(recruiter);
+  const extra = live ? Number(slots.quantity) || 0 : 0;
   return {
-    slotQty: (slots.status === 'active' || slots.status === 'past_due') ? slots.quantity || 0 : 0,
-    slotCost: money(plans.slotMonthlyCents((slots.status === 'active' || slots.status === 'past_due') ? slots.quantity || 0 : 0)),
-    maxSlots: plans.MAX_EXTRA_SLOTS, packCost: money(plans.PLANS.recruiter_credit_pack.cents), perPack: plans.CREDITS_PER_PACK,
-    maxPacks: plans.MAX_PACKS_AT_ONCE, credits,
+    // How many postings can be open now, and which tier that is (null = an old per-slot subscription, test accounts only).
+    limit: plans.BASE_OPEN_POSTINGS + extra,
+    tier: !live || !extra ? plans.BASE_OPEN_POSTINGS : (slots.tier || null),
+    interval: live ? slots.interval || null : null,
+    endsOn: live && slots.cancelAtPeriodEnd ? slots.currentPeriodEnd : null,
+    tiers: plans.SLOT_TIERS.map((t) => ({ tier: t.tier, monthly: money(plans.PLANS[t.month].cents), yearly: money(plans.PLANS[t.year].cents) })),
+    credits, request: await recruiterCredits.summary(recruiter), maxRequest: recruiterCredits.MAX_REQUEST,
   };
 }
 
@@ -148,33 +154,32 @@ router.post('/portal', async (req, res) => {
   }
 });
 
-// POST /billing/slots  quantity=N — set the number of extra open-posting slots
+// POST /billing/slots  tier=5|10|25, interval=month|year — choose how many postings can be open at once
 router.post('/slots', async (req, res) => {
   try {
     const recruiter = await loadRecruiter(req, res);
     if (!recruiter) return;
     if (!billingConfig.enabled()) return res.redirect('/billing');
-    const out = await addons.setSlots({ stripe, recruiter, quantity: req.body.quantity, openCount: await openCount(recruiter), baseUrl: base() });
+    const out = await addons.setTier({ stripe, recruiter, tier: req.body.tier, interval: req.body.interval, openCount: await openCount(recruiter), baseUrl: base() });
     if (out.url) return res.redirect(303, out.url);
     res.redirect('/billing?notice=slots');
   } catch (e) {
     if (['not_member', 'bad_quantity', 'in_use'].includes(e.code)) return res.redirect('/billing?notice=' + e.code);
-    console.error('Error changing slots:', e);
+    console.error('Error changing posting tier:', e);
     res.redirect('/billing?error=checkout');
   }
 });
 
-// POST /billing/packs  packs=N — buy job-title test credits
-router.post('/packs', async (req, res) => {
+// POST /billing/credit-request  amount, reason — ask for more job-title test credits (staff grant them by hand)
+router.post('/credit-request', async (req, res) => {
   try {
     const recruiter = await loadRecruiter(req, res);
     if (!recruiter) return;
-    if (!billingConfig.enabled()) return res.redirect('/billing');
-    const out = await addons.startPackCheckout({ stripe, recruiter, packs: req.body.packs, baseUrl: base() });
-    res.redirect(303, out.url);
+    await recruiterCredits.requestMore(recruiter, req.body.amount, req.body.reason);
+    res.redirect('/billing?notice=credit_requested#credits');
   } catch (e) {
-    if (['not_member', 'bad_quantity'].includes(e.code)) return res.redirect('/billing?notice=' + e.code);
-    console.error('Error starting pack checkout:', e);
+    if (['bad_amount', 'no_reason', 'open'].includes(e.code)) return res.redirect('/billing?notice=credit_' + e.code + '#credits');
+    console.error('Error saving credit request:', e);
     res.redirect('/billing?error=checkout');
   }
 });

@@ -656,10 +656,13 @@ router.get('/credit-requests', async (req, res) => {
     const CreditRequest = require('../models/CreditRequest');
     const Candidate = require('../models/Candidate');
     const list = await CreditRequest.find({}).sort({ status: 1, createdAt: -1 }).limit(60);
-    const cands = new Map((await Candidate.find({ _id: { $in: list.map((r) => r.candidateId) } })).map((c) => [String(c._id), c]));
+    const Recruiter = require('../models/Recruiter');
+    const cands = new Map((await Candidate.find({ _id: { $in: list.map((r) => r.candidateId).filter(Boolean) } })).map((c) => [String(c._id), c]));
+    const recs = new Map((await Recruiter.find({ _id: { $in: list.map((r) => r.recruiterId).filter(Boolean) } })).map((c) => [String(c._id), c]));
     res.render('internal-credit-requests', {
       notice: req.query.notice || null,
-      list: list.map((r) => { const c = cands.get(String(r.candidateId)); return { id: String(r._id), amount: r.amount, reason: r.reason, status: r.status,
+      list: list.map((r) => { const c = r.recruiterId ? recs.get(String(r.recruiterId)) : cands.get(String(r.candidateId)); return { id: String(r._id), amount: r.amount, reason: r.reason, status: r.status,
+        kind: r.recruiterId ? 'Recruiter' : 'Candidate',
         grantedAmount: r.grantedAmount, staffNote: r.staffNote, createdAt: r.createdAt, who: c ? `${c.firstName} ${c.lastName || ''}`.trim() + ' · ' + c.email : '?' }; })
     });
   } catch (error) {

@@ -1,5 +1,6 @@
-// Recruiter add-ons: extra open-posting slots (a separate monthly subscription, graduated price) and job-title
-// test-credit packs (one-time payment). Both need an active membership.
+// Recruiter add-ons: a step-up posting tier (10 or 25 open postings, a separate subscription, monthly or yearly), and the
+// credits left over from test-credit packs sold before Dec 7 (packs are no longer sold; extra credits are granted by hand,
+// see recruiterCredits.js). The tier needs an active membership.
 const plans = require('./billingPlans');
 const membership = require('./membership');
 const sync = require('./billingSync');
@@ -11,66 +12,63 @@ function needMember(recruiter) {
   if (!membership.isMember(recruiter)) throw err('not_member', 'Start your membership first.');
 }
 
-// Stripe subscription -> our slots block. Only the quantity on the slot price counts.
+const dateOf = (sec) => (sec ? new Date(Number(sec) * 1000) : null);
+
+// Stripe subscription -> our slots block. The price says which tier it is; a subscription on the old per-slot price
+// (test accounts only) keeps counting by its quantity.
 function applySlotSubscription(billing, sub) {
   const item = sub.items && sub.items.data && sub.items.data[0];
+  const known = plans.tierOfPriceKey(item && item.price && item.price.lookup_key);
+  const gone = sub.status === 'canceled' || sub.status === 'incomplete_expired';
   billing.slots = {
     subscriptionId: sub.id,
     itemId: item ? item.id : (billing.slots && billing.slots.itemId) || null,
-    quantity: sub.status === 'canceled' || sub.status === 'incomplete_expired' ? 0 : (item && Number(item.quantity)) || 0,
+    quantity: gone ? 0 : known ? known.extra : (item && Number(item.quantity)) || 0,
+    tier: gone || !known ? null : known.tier,
+    interval: gone || !known ? null : known.interval,
     status: sync.mapStatus(sub.status),
+    cancelAtPeriodEnd: !gone && Boolean(sub.cancel_at_period_end),
+    currentPeriodEnd: dateOf(sub.current_period_end || (item && item.current_period_end)),
   };
   return billing.slots;
 }
 
-// ---- slots -----------------------------------------------------------------------------------------------
-// First purchase goes through Checkout. Later changes update the subscription directly. `openCount` is how many
-// postings are open now: nobody can drop below what they are using.
-async function setSlots({ stripe, recruiter, quantity, openCount = 0, baseUrl, now = new Date() }) {
+// ---- posting tiers ---------------------------------------------------------------------------------------
+// `tier` is how many postings can be open: 5 (the plan alone, which ends a paid tier at the end of its period), 10 or 25.
+// `interval` is 'month' or 'year' for a paid tier. First purchase goes through Checkout; later changes update the
+// subscription directly. `openCount` is how many postings are open now: nobody can pick a tier smaller than what they use.
+async function setTier({ stripe, recruiter, tier, interval, openCount = 0, baseUrl }) {
   needMember(recruiter);
-  const qty = whole(quantity);
-  if (!(qty >= 0 && qty <= plans.MAX_EXTRA_SLOTS)) throw err('bad_quantity', `Choose 0 to ${plans.MAX_EXTRA_SLOTS} extra slots.`);
-  if (plans.BASE_OPEN_POSTINGS + qty < openCount) throw err('in_use', 'Close some postings first: you have more open than that.');
+  const t = whole(tier);
+  const spec = plans.SLOT_TIERS.find((x) => x.tier === t);
+  if (t !== plans.BASE_OPEN_POSTINGS && !spec) throw err('bad_quantity', 'Choose 5, 10 or 25 open postings.');
+  if (spec && !['month', 'year'].includes(interval)) throw err('bad_quantity', 'Choose monthly or yearly.');
+  if (t < openCount) throw err('in_use', 'Close some postings first: you have more open than that.');
   const slots = recruiter.billing.slots || {};
   const live = slots.subscriptionId && (slots.status === 'active' || slots.status === 'past_due');
 
+  if (!spec) { // back to the 5 in the plan: the paid tier stops at the end of what was paid for
+    if (!live) throw err('bad_quantity', 'You are already on the plan\'s 5 postings.');
+    const sub = await stripe.subscriptions.update(slots.subscriptionId, { cancel_at_period_end: true });
+    applySlotSubscription(recruiter.billing, sub);
+    await recruiter.save();
+    return { updated: true, sub };
+  }
+  const priceId = await plans.ensurePrice(stripe, spec[interval]);
   if (live) {
-    if (qty === 0) {
-      const sub = await stripe.subscriptions.update(slots.subscriptionId, { cancel_at_period_end: true });
-      return { updated: true, sub };
-    }
     const sub = await stripe.subscriptions.update(slots.subscriptionId, {
-      items: [{ id: slots.itemId, quantity: qty }], proration_behavior: 'create_prorations', cancel_at_period_end: false,
+      items: [{ id: slots.itemId, price: priceId, quantity: 1 }], proration_behavior: 'create_prorations', cancel_at_period_end: false,
     });
     applySlotSubscription(recruiter.billing, sub);
     await recruiter.save();
     return { updated: true, sub };
   }
-  if (qty === 0) throw err('bad_quantity', 'Choose at least 1 slot.');
-  const priceId = await plans.ensurePrice(stripe, 'recruiter_slot');
-  const owner = { ownerType: 'recruiter', ownerId: String(recruiter._id), kind: 'slots' };
+  const owner = { ownerType: 'recruiter', ownerId: String(recruiter._id), kind: 'slots', tier: String(t) };
   const session = await stripe.checkout.sessions.create({
     mode: 'subscription', customer: recruiter.billing.customerId, client_reference_id: String(recruiter._id),
-    line_items: [{ price: priceId, quantity: qty }],
+    line_items: [{ price: priceId, quantity: 1 }],
     automatic_tax: { enabled: true }, billing_address_collection: 'required', customer_update: { address: 'auto', name: 'auto' },
     metadata: owner, subscription_data: { metadata: owner },
-    success_url: `${baseUrl}/billing/addon-return?session_id={CHECKOUT_SESSION_ID}`, cancel_url: `${baseUrl}/billing?canceled=1`,
-  });
-  return { url: session.url };
-}
-
-// ---- credit packs ----------------------------------------------------------------------------------------
-async function startPackCheckout({ stripe, recruiter, packs, baseUrl }) {
-  needMember(recruiter);
-  const n = whole(packs);
-  if (!(n >= 1 && n <= plans.MAX_PACKS_AT_ONCE)) throw err('bad_quantity', `Choose 1 to ${plans.MAX_PACKS_AT_ONCE} packs.`);
-  const priceId = await plans.ensurePrice(stripe, 'recruiter_credit_pack');
-  const meta = { ownerType: 'recruiter', ownerId: String(recruiter._id), kind: 'credit_pack', packs: String(n) };
-  const session = await stripe.checkout.sessions.create({
-    mode: 'payment', customer: recruiter.billing.customerId, client_reference_id: String(recruiter._id),
-    line_items: [{ price: priceId, quantity: n }],
-    automatic_tax: { enabled: true }, billing_address_collection: 'required', customer_update: { address: 'auto', name: 'auto' },
-    metadata: meta,
     success_url: `${baseUrl}/billing/addon-return?session_id={CHECKOUT_SESSION_ID}`, cancel_url: `${baseUrl}/billing?canceled=1`,
   });
   return { url: session.url };
@@ -106,4 +104,4 @@ async function confirmReturn({ stripe, recruiter, sessionId }) {
   return { kind, done: false };
 }
 
-module.exports = { applySlotSubscription, setSlots, startPackCheckout, fulfillPack, confirmReturn };
+module.exports = { applySlotSubscription, setTier, fulfillPack, confirmReturn };

@@ -92,6 +92,7 @@ async function decide(requestId, { grant, note }) {
   const Candidate = require('../models/Candidate');
   const r = await CreditRequest.findById(requestId);
   if (!r || r.status !== 'open') throw fail('closed', 'That request is already decided.');
+  if (r.recruiterId) return require('./recruiterCredits').decide(r, { grant, note }); // a recruiter's request
   const g = Math.max(0, Math.min(MAX_REQUEST, Math.floor(Number(grant) || 0)));
   r.status = g > 0 ? 'approved' : 'declined';
   r.grantedAmount = g;
