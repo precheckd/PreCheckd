@@ -1,7 +1,9 @@
 // Verification cases: a fixed, one-person-friendly routine for verifying an employment or education entry.
 //
-//   day 0   case started: candidate gets a "we're checking" message in their PreCheckd inbox
-//   day 1   email the employer/school (automatic, if a contact email is saved)
+//   day 0   case started: candidate gets a "we're checking" message in their PreCheckd inbox, and the first email
+//           goes to the employer/school right away (automatic, if a contact email is saved). The one exception is
+//           an address that is only a guess (a school directory guess): that first email waits until day 1 so
+//           staff can check it before anything goes out
 //   day 3   email (automatic) + phone call (staff, logged)
 //   day 5   email (automatic) + phone call (staff, logged)
 //   day 7   still unconfirmed: the case opens to the candidate with a request for help
@@ -18,7 +20,7 @@ const { checkOutgoing } = require('../utils/messageSafety');
 
 const OPEN_DAY = 7;
 const SCHEDULE = [
-  { key: 'email1', type: 'email', day: 1 },
+  { key: 'email0', type: 'email', day: 0 },
   { key: 'email3', type: 'email', day: 3 },
   { key: 'call3', type: 'call', day: 3 },
   { key: 'email5', type: 'email', day: 5 },
@@ -125,6 +127,7 @@ async function start(candidate, category, index, contact = {}) {
     if (c.wantsReference) logLine(c, 'Candidate also asked us to ask whether this contact would be a reference');
   }
   await toCandidate(c, TEXT.start(c));
+  await sendDueEmails(c, Date.now(), candidate); // the first email goes out now, not tomorrow
   await c.save();
   return c;
 }
@@ -147,7 +150,9 @@ async function saveContact(c, contact) {
 // ---- the routine -------------------------------------------------------
 
 const dayOf = (c, now = Date.now()) => businessDaysSince(c.startedAt, now);
-const dueSteps = (c, now) => (c.status === 'outreach' ? c.steps.filter((s) => !s.doneAt && s.day <= dayOf(c, now)) : []);
+// The first email is due at once, except to a guessed address, which waits a business day for staff to check it.
+const heldGuess = (c, s, now) => s.key === 'email0' && c.contactStatus === 'guessed' && dayOf(c, now) < 1;
+const dueSteps = (c, now) => (c.status === 'outreach' ? c.steps.filter((s) => !s.doneAt && s.day <= dayOf(c, now) && !heldGuess(c, s, now)) : []);
 
 // What staff should do next on a case.
 function nextAction(c, now = Date.now()) {
@@ -160,42 +165,50 @@ function nextAction(c, now = Date.now()) {
   if (call) return { label: `Call today (day ${call.day} call)`, kind: 'call' };
   const email = due.find((s) => s.type === 'email');
   if (email && !c.contact.email) return { label: 'Add an employer email so the day ' + email.day + ' email can go out', kind: 'contact' };
+  const held = c.steps.find((s) => !s.doneAt && heldGuess(c, s, now));
+  if (held && c.contact.email) return { label: 'Check the guessed address: the first email goes out on the next business day', kind: 'contact' };
   const next = c.steps.filter((s) => !s.doneAt).sort((a, b) => a.day - b.day)[0];
   return { label: next ? `Next: day ${next.day} ${next.type === 'open' ? 'opens to the candidate' : next.type}` : 'Waiting', kind: 'wait' };
 }
 
 // Hourly: send due emails (one per case per run, earlier ones marked skipped), open cases that hit day 7.
+// Sends whatever employer/school email is due on a case (one per run; earlier missed ones are marked skipped).
+// Returns true when one went out. A failure leaves the step open so the hourly run tries again.
+async function sendDueEmails(c, now = Date.now(), cand = null) {
+  const emails = dueSteps(c, now).filter((s) => s.type === 'email');
+  if (!emails.length || !c.contact.email) return false;
+  const latest = emails[emails.length - 1];
+  for (const s of emails) { s.doneAt = new Date(now); if (s !== latest) s.note = 'skipped'; }
+  cand = cand || await Candidate.findById(c.candidateId);
+  try {
+    const sendsDob = c.category === 'educationHistory' && c.contactStatus === 'confirmed' && cand && cand.verificationDob;
+    let pdf = null;
+    if (cand && c.authorization && c.authorization.acceptedAt) {
+      try { pdf = await require('./releaseAuthorization').pdfFor({ candidate: cand, kind: c.category, subject: c.subject, detail: c.detail, dates: c.dates, caseId: c._id }); } catch (e) { console.error('[verification] authorization PDF failed:', e.message); }
+    }
+    await require('./emailService').sendEmployerVerificationEmail({
+      to: c.contact.email, contactName: c.contact.name, kind: c.category, candidateName: cand ? `${cand.firstName} ${cand.lastName || ''}`.trim() : 'A PreCheckd member',
+      subject: c.subject, detail: c.detail, dates: c.dates, attempt: c.steps.filter((x) => x.type === 'email' && x.doneAt).length,
+      authorizedOn: c.authorization && c.authorization.acceptedAt, pdf,
+      dob: sendsDob ? cand.verificationDob : null, priorNames: sendsDob ? cand.verificationPriorNames : null,
+      dobPending: c.category === 'educationHistory' && !sendsDob,
+      confirmUrl: c.category === 'workHistory' ? confirmUrlFor(c) : null
+    });
+    logLine(c, `Emailed ${c.contact.email} (day ${latest.day})`);
+    return true;
+  } catch (e) {
+    latest.doneAt = null; // try again next hour
+    console.error('[verification] employer email failed:', e.message);
+    return false;
+  }
+}
+
 async function runDue(now = Date.now()) {
   const counts = { emails: 0, opened: 0 };
   const cases = await VerificationCase.find({ status: 'outreach' });
   for (const c of cases) {
     const due = dueSteps(c, now);
-    const emails = due.filter((s) => s.type === 'email');
-    if (emails.length && c.contact.email) {
-      const latest = emails[emails.length - 1];
-      for (const s of emails) { s.doneAt = new Date(now); if (s !== latest) s.note = 'skipped'; }
-      const cand = await Candidate.findById(c.candidateId);
-      try {
-        const sendsDob = c.category === 'educationHistory' && c.contactStatus === 'confirmed' && cand && cand.verificationDob;
-        let pdf = null;
-        if (cand && c.authorization && c.authorization.acceptedAt) {
-          try { pdf = await require('./releaseAuthorization').pdfFor({ candidate: cand, kind: c.category, subject: c.subject, detail: c.detail, dates: c.dates, caseId: c._id }); } catch (e) { console.error('[verification] authorization PDF failed:', e.message); }
-        }
-        await require('./emailService').sendEmployerVerificationEmail({
-          to: c.contact.email, contactName: c.contact.name, kind: c.category, candidateName: cand ? `${cand.firstName} ${cand.lastName || ''}`.trim() : 'A PreCheckd member',
-          subject: c.subject, detail: c.detail, dates: c.dates, attempt: c.steps.filter((s) => s.type === 'email' && s.doneAt).length,
-          authorizedOn: c.authorization && c.authorization.acceptedAt, pdf,
-          dob: sendsDob ? cand.verificationDob : null, priorNames: sendsDob ? cand.verificationPriorNames : null,
-          dobPending: c.category === 'educationHistory' && !sendsDob,
-          confirmUrl: c.category === 'workHistory' ? confirmUrlFor(c) : null
-        });
-        logLine(c, `Emailed ${c.contact.email} (day ${latest.day})`);
-        counts.emails++;
-      } catch (e) {
-        latest.doneAt = null; // try again next hour
-        console.error('[verification] employer email failed:', e.message);
-      }
-    }
+    if (await sendDueEmails(c, now)) counts.emails++;
     const open = due.find((s) => s.type === 'open');
     if (open && !open.doneAt) {
       open.doneAt = new Date(now);
@@ -491,4 +504,4 @@ async function sendDigest() {
 
 module.exports = {
   confirmToken, confirmUrlFor, caseIdFromToken, answerManager,
-  confirmContact, addressBounced, MAX_FILES_PER_MESSAGE, MAX_FILES_PER_CASE, keepFilesDays, retentionPhrase, setLegalHold, sniff, fileFor, deleteFile, purgeOldFiles, OPEN_DAY, SCHEDULE, OUTCOMES, TEXT, start, saveContact, dayOf, dueSteps, nextAction, runDue, logCall, note, openNow, staffReply, resolve, thread, candidateReply, inboxRows, digestSummary, sendDigest };
+  confirmContact, addressBounced, MAX_FILES_PER_MESSAGE, MAX_FILES_PER_CASE, keepFilesDays, retentionPhrase, setLegalHold, sniff, fileFor, deleteFile, purgeOldFiles, OPEN_DAY, SCHEDULE, OUTCOMES, TEXT, start, saveContact, dayOf, dueSteps, nextAction, sendDueEmails, runDue, logCall, note, openNow, staffReply, resolve, thread, candidateReply, inboxRows, digestSummary, sendDigest };

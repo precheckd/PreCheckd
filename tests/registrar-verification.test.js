@@ -63,6 +63,7 @@ const t = async (n, f) => { try { await f(); console.log('ok -', n); } catch (e)
   const schoolWrites = []; School.updateOne = async (q, u) => { schoolWrites.push({ q, u }); }; School.updateMany = async (q, u) => { schoolWrites.push({ q, u }); };
   Message.create = async () => ({}); Notification.create = async () => ({});
   emailService.sendVerificationNoticeEmail = async () => {};
+  emailService.sendEmployerVerificationEmail = async () => {}; // the first email now goes out when a case starts
   let created = null;
   VerificationCase.create = async (d) => { created = { log: [], ...d, _id: new mongoose.Types.ObjectId(), save: async function () {} }; return created; };
   VerificationCase.findOne = async () => null;

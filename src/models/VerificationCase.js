@@ -5,7 +5,7 @@ const mongoose = require('mongoose');
 // services/verificationCases.js): the candidate is told on day 0, the employer is emailed on business days
 // 1, 3 and 5 and phoned on 3 and 5, and on day 7 the case opens to the candidate with a request for help.
 const stepSchema = new mongoose.Schema({
-  key: { type: String, required: true },                         // email1, call3, email3, call5, email5, open7
+  key: { type: String, required: true },                         // email0 (older cases: email1), call3, email3, call5, email5, open7
   type: { type: String, enum: ['email', 'call', 'open'], required: true },
   day: { type: Number, required: true },                         // business days after the case started
   doneAt: { type: Date, default: null },
