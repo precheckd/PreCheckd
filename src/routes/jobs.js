@@ -24,7 +24,7 @@ const pub = require('../services/publicJob');
 const opt = require('../content/postingOptions');
 const standard = require('../content/postingStandardLines');
 
-const helpers = { label: pub.label, money: pub.money, options: {
+const helpers = { label: pub.label, money: pub.money, range: pub.range, options: {
   arrangements: opt.ARRANGEMENTS, employmentTypes: opt.EMPLOYMENT_TYPES, travel: opt.TRAVEL, shifts: opt.SHIFT_OPTIONS,
   payBasis: opt.PAY_BASIS, benefits: opt.BENEFITS, education: opt.EDUCATION_LEVELS, clearance: opt.CLEARANCE_OPTIONS } };
 

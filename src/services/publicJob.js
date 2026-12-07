@@ -37,10 +37,15 @@ function locationText(p) {
   return `${place}${p.arrangement === 'hybrid' ? ' (hybrid)' : ''}`;
 }
 
+// "$100,000 to $120,000", or just "$110,000" when the minimum and maximum are the same.
+function range(min, max) {
+  return Number(min) === Number(max) ? money(min) : `${money(min)} to ${money(max)}`;
+}
+
 function payText(p) {
   const per = p.basePayType === 'hourly' ? ' an hour' : ' a year';
   if (p.commissionOnly) return 'Commission only';
-  return `${money(p.baseMin)} to ${money(p.baseMax)}${per}`;
+  return `${range(p.baseMin, p.baseMax)}${per}`;
 }
 
 // The only shape the public templates ever see.
@@ -110,4 +115,4 @@ function jsonLdScript(ld) {
   return '<script type="application/ld+json">' + json + '</script>';
 }
 
-module.exports = { BLUR_MILES, blurredCircle, publicShape, metaFor, jobPostingJsonLd, jsonLdScript, isOpenNow, slugOf, pathOf, slugify, locationText, payText, label, money, BASE_URL };
+module.exports = { BLUR_MILES, blurredCircle, publicShape, metaFor, jobPostingJsonLd, jsonLdScript, isOpenNow, slugOf, pathOf, slugify, locationText, payText, range, label, money, BASE_URL };

@@ -98,6 +98,13 @@ app.use((err, req, res, next) => { console.error(err); res.status(500).send('err
     assert.ok(html.includes('<meta name="twitter:card"') && !html.includes('noindex'));
   });
 
+  await t('pay shows as a range, or as one figure when the minimum and maximum match', async () => {
+    assert.strictEqual(pub.payText({ basePayType: 'salary', baseMin: 100000, baseMax: 120000 }), '$100,000 to $120,000 a year');
+    assert.strictEqual(pub.payText({ basePayType: 'salary', baseMin: 110000, baseMax: 110000 }), '$110,000 a year');
+    assert.strictEqual(pub.payText({ basePayType: 'hourly', baseMin: 50, baseMax: 50 }), '$50 an hour');
+    assert.strictEqual(pub.range(1, 2), '$1 to $2');
+  });
+
   await t('an open posting carries the large preview image, once, and a closed one does not', async () => {
     const html = await (await get(pub.pathOf(open))).text();
     assert.ok(html.includes('<meta property="og:image" content="https://precheckd.com/img/share/job.png">'));
