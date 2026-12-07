@@ -108,4 +108,16 @@ t('editing mode close date: may stay today, may extend up to 60 days from the fi
   assert.ok(validatePosting(base({ closeDate: '2026-10-22' }), ctx).errors.closeDate);
 });
 
+t('the LinkedIn share choice is saved, comes back ticked on edit, and is not an edit-log part', () => {
+  const on = saveAs(base({ shareOnLinkedIn: 'on' }));
+  assert.ok(on.shareConsentAt instanceof Date);
+  assert.strictEqual(formFromPosting(on).shareOnLinkedIn, 'on');
+  const off = saveAs(base());
+  assert.strictEqual(off.shareConsentAt, null);
+  assert.strictEqual(formFromPosting(off).shareOnLinkedIn, undefined);
+  const flipped = validatePosting({ ...formFromPosting(off), shareOnLinkedIn: 'on', commissionAck: 'on' }, { ...ctx, editing: { createdAt: off.createdAt } });
+  assert.deepStrictEqual(flipped.errors, {});
+  assert.deepStrictEqual(changedParts(off, docFromValue(flipped.value, location)), []);
+});
+
 console.log(`\n${n} tests passed`);

@@ -1,0 +1,41 @@
+<style>
+  .sr-wrap { max-width: 980px; margin: 0 auto; padding: 2rem 1.5rem 4rem; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  .sr-wrap h1 { color: #1F363C; font-size: 1.6rem; margin-bottom: 0.4rem; }
+  .sr-wrap h2 { color: #1F363C; font-size: 1.15rem; margin: 1.8rem 0 .6rem; }
+  .sr-back { color: #1F7A4C; font-size: 0.9rem; text-decoration: none; display: inline-block; margin-bottom: 1rem; }
+  .cr-card { background: #F7F9F8; border: 1px solid #DCE4E2; border-radius: 8px; padding: .9rem 1.2rem; margin-bottom: .8rem; color: #1F363C; }
+  .cr-card form { display: inline-block; margin-top: .5rem; margin-right: .4rem; }
+  .cr-card textarea { width: 100%; box-sizing: border-box; margin-top: .5rem; padding: .5rem; font: inherit; font-size: .9rem; }
+  .cr-note { color: #1F7A4C; font-weight: 600; margin-bottom: 1rem; }
+  .cr-meta { color: #7A8B91; font-size: .85rem; }
+  .ls-btn { display: inline-block; margin-top: .5rem; margin-right: .4rem; padding: .35rem .8rem; border: 1px solid #1F7A4C; border-radius: 6px; color: #1F7A4C; text-decoration: none; font-size: .9rem; background: #fff; cursor: pointer; }
+</style>
+<div class="sr-wrap">
+  <a class="sr-back" href="/">&larr; Dashboard</a>
+  <h1>LinkedIn Shares</h1>
+  <p class="cr-meta">Open jobs whose recruiter ticked "let PreCheckd share this job on its LinkedIn". Nothing posts by itself: click Share on LinkedIn, write the post (a starter is below), post it, then click Mark shared. Marking it emails the recruiter. Skip any job you would not put your name on.</p>
+  <% if (notice === 'done') { %><div class="cr-note">Marked shared. The recruiter was told.</div><% } %>
+  <% if (notice === 'gone') { %><div class="cr-note">That job is closed, already marked, or no longer opted in.</div><% } %>
+
+  <h2>Waiting (<%= waiting.length %>)</h2>
+  <% waiting.forEach((r) => { %>
+    <div class="cr-card">
+      <strong><%= r.title %></strong> at <%= r.company %>
+      <div class="cr-meta">Recruiter: <%= r.recruiter %> (<%= r.recruiterEmail %>) &middot; opted in <%= new Date(r.consentAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'America/New_York' }) %> &middot; applications close <%= new Date(r.closeDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'America/New_York' }) %></div>
+      <div class="cr-meta"><a href="<%= r.url %>" target="_blank" rel="noopener noreferrer"><%= r.url %></a></div>
+      <textarea readonly rows="3" onclick="this.select()"><%= r.text %></textarea>
+      <a class="ls-btn" href="<%= r.shareUrl %>" target="_blank" rel="noopener noreferrer">Share on LinkedIn</a>
+      <form method="POST" action="/linkedin-shares/<%= r.id %>/shared"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="ls-btn" type="submit">Mark shared</button></form>
+    </div>
+  <% }) %>
+  <% if (!waiting.length) { %><p class="cr-meta">Nothing waiting.</p><% } %>
+
+  <h2>Already shared (<%= done.length %>)</h2>
+  <% done.forEach((r) => { %>
+    <div class="cr-card">
+      <strong><%= r.title %></strong> at <%= r.company %>
+      <div class="cr-meta">Shared <%= new Date(r.sharedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'America/New_York' }) %> &middot; <%= r.recruiter %></div>
+    </div>
+  <% }) %>
+  <% if (!done.length) { %><p class="cr-meta">None yet.</p><% } %>
+</div>

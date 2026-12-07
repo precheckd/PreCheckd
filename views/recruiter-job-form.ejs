@@ -411,6 +411,8 @@
         <p><%= standard.ACCOMMODATION %></p>
         <p><%= standard.BACKGROUND %></p>
       </div>
+      <label class="jp-check" style="display:block;margin:1rem 0 0.2rem;"><input type="checkbox" name="shareOnLinkedIn" value="on" <%= on('shareOnLinkedIn') ? 'checked' : '' %>> Let PreCheckd share this job on its LinkedIn (optional).</label>
+      <p class="jp-hint" style="margin:0 0 1rem;">We may post the job's public link, title and company. We choose which jobs to share and write the post, so sharing is not guaranteed. A post we have already made stays up if you later close the job.</p>
       <div class="jp-attest">
         <div class="jp-attest-title">Confirm before posting</div>
         <label class="jp-check"><input type="checkbox" name="attest" value="on" <%= (on('attest') || (on('goodFaith') && on('requirementsAttested') && on('outcomeAck') && on('authorizedToRecruit'))) ? 'checked' : '' %>> I confirm everything in this posting is accurate, including the pay and requirements, that I am authorized by this company to recruit for this role, and that I must record how the job ended when applications close. Inaccurate postings are removed and posting privileges may be suspended.</label>

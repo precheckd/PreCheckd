@@ -274,6 +274,7 @@ router.get('/', async (req, res) => {
 
     const creditRequestCount = await require('../models/CreditRequest').countDocuments({ status: 'open' });
     const inviteRequestCount = await require('../models/FoundingInvite').countDocuments({ status: 'requested' });
+    const linkedInShareCount = await require('../services/linkedInShares').waitingCount();
     const customTestCount = (await require('../services/roleTests').customQueue()).length;
 
     const outsideUsCount = await require('../models/OutsideInterest').countDocuments({});
@@ -287,7 +288,7 @@ router.get('/', async (req, res) => {
       outsideUsCount,
       hireReviewCount,
       skillRequestCount,
-      customTestCount, creditRequestCount, inviteRequestCount,
+      customTestCount, creditRequestCount, inviteRequestCount, linkedInShareCount,
       catalogRequestCount,
       verificationCount,
       verificationOpen: vcDigest.open,
@@ -625,6 +626,27 @@ router.post('/invites/:id/:action(approve|decline|revoke)', async (req, res) => 
   } catch (error) {
     if (error.code === 'closed') return res.redirect('/invites?notice=closed');
     console.error('Error deciding invite:', error);
+    res.status(500).send('Server error');
+  }
+});
+
+// Jobs whose recruiter ticked "let PreCheckd share this on LinkedIn".
+router.get('/linkedin-shares', async (req, res) => {
+  try {
+    const q = await require('../services/linkedInShares').queue();
+    res.render('internal-linkedin-shares', { notice: req.query.notice || null, waiting: q.waiting, done: q.done });
+  } catch (error) {
+    console.error('Error loading LinkedIn shares:', error);
+    res.status(500).send('Server error');
+  }
+});
+
+router.post('/linkedin-shares/:id/shared', async (req, res) => {
+  try {
+    const r = await require('../services/linkedInShares').markShared(req.params.id, require('../services/emailService'));
+    res.redirect(`/linkedin-shares?notice=${r.ok ? 'done' : 'gone'}`);
+  } catch (error) {
+    console.error('Error marking LinkedIn share:', error);
     res.status(500).send('Server error');
   }
 });

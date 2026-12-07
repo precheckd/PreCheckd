@@ -278,6 +278,7 @@ function validatePosting(body, ctx) {
   v.requirementsAttestedAt = ok('requirementsAttested') ? new Date(now) : null;
   if (!ok('outcomeAck')) missingAttest = true;
   v.outcomeAckAt = ok('outcomeAck') ? new Date(now) : null;
+  v.shareConsentAt = flag(b.shareOnLinkedIn) ? new Date(now) : null;
   if (missingAttest) err('attest', 'Tick the confirmation at the bottom of the last page.');
 
   // Description

@@ -864,6 +864,19 @@ async function sendJobPostedEmail(recruiter, posting, { publicUrl }) {
   });
 }
 
+// Tells a recruiter PreCheckd shared their job on its LinkedIn (they opted in on the posting form).
+async function sendJobSharedEmail(recruiter, posting, { publicUrl }) {
+  const bodyHtml = `<p style="margin:0 0 14px;">Hi ${weeklyEscape(properName(recruiter.firstName))},</p>
+    <p style="margin:0 0 14px;">PreCheckd just shared your job on our LinkedIn: <strong>${weeklyEscape(posting.title)}</strong>${posting.hiringCompany ? ` at ${weeklyEscape(posting.hiringCompany)}` : ''}.</p>
+    ${weeklyButton(publicUrl, 'See the posting')}
+    <p style="margin:14px 0 0;color:#6B7B80;font-size:13px;">You get this because you ticked the box to let us share it. You can untick it any time by editing the posting, which stops any future sharing.</p>`;
+  return sendEmail({
+    from: 'PreCheckd <noreply@precheckd.com>', to: recruiter.email,
+    subject: `We shared your job on LinkedIn: ${posting.title}`,
+    html: brandShell({ bodyHtml, preheader: 'Your posting is on our LinkedIn', footerHtml: 'You get this because you posted a job on PreCheckd.' }),
+  });
+}
+
 const jobDay = (d) => new Date(d).toLocaleDateString('en-US', { timeZone: 'America/New_York', weekday: 'short', month: 'long', day: 'numeric', year: 'numeric' });
 const jobHead = (posting) => `<strong>${weeklyEscape(posting.title)}</strong>${posting.hiringCompany ? ` at ${weeklyEscape(posting.hiringCompany)}` : ''}`;
 
@@ -907,6 +920,7 @@ module.exports = {
   sendJobEditedEmail,
   sendJobClosedEmail,
   sendJobPostedEmail,
+  sendJobSharedEmail,
   sendVerificationEmail,
   sendFraudClaimInviteEmail,
   sendFraudReportNoticeEmail,

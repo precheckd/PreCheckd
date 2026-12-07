@@ -21,6 +21,7 @@ function docFromValue(value, location) {
     education: value.education, certGroups: value.certGroups, clearance: value.clearance,
     startDate: value.startDate, startFirm: value.startFirm, closeDate: value.closeDate, requirementsAttestedAt: value.requirementsAttestedAt, outcomeAckAt: value.outcomeAckAt,
     summary: value.summary, responsibilities: value.responsibilities,
+    shareConsentAt: value.shareConsentAt || null,
   };
 }
 
@@ -59,6 +60,7 @@ function formFromPosting(p) {
     closeDate: nyDay(o.closeDate), startDate: new Date(o.startDate).toISOString().slice(0, 10), startFirm: yes(o.startFirm),
     requirementsAttested: yes(o.requirementsAttestedAt), outcomeAck: yes(o.outcomeAckAt),
     summary: o.summary, responsibilities: (o.responsibilities || []).join('\n'),
+    shareOnLinkedIn: yes(o.shareConsentAt),
   };
   if (o.finalistTopics && o.finalistTopics.length) f.finalistTopics = Array.from(o.finalistTopics);
   Object.keys(f).forEach((k) => { if (f[k] === undefined) delete f[k]; });

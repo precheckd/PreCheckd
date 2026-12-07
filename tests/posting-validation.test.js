@@ -289,4 +289,11 @@ t('finalist topics are optional: none, or exactly 3 of the 5', () => {
   only({ finalistTopics: ['logic', 'time', 'juggling'] }, 'finalistTopics');
 });
 
+t('the LinkedIn share box is optional, off unless ticked, and stamped when ticked', () => {
+  assert.strictEqual(run({}).value.shareConsentAt, null);
+  assert.deepStrictEqual(run({}).errors, {});
+  assert.strictEqual(run({ shareOnLinkedIn: 'on' }).value.shareConsentAt.getTime(), NOW);
+  assert.strictEqual(run({ shareOnLinkedIn: 'off' }).value.shareConsentAt, null);
+});
+
 console.log(`\n${n} tests passed`);

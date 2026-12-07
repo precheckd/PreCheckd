@@ -215,6 +215,12 @@
       <span class="id-card-stat <%= inviteRequestCount > 0 ? 'id-stat-alert' : '' %>"><%= inviteRequestCount %> waiting</span>
     </a>
 
+    <a class="id-card" href="/linkedin-shares">
+      <div class="id-card-title">LinkedIn Shares</div>
+      <div class="id-card-desc">Open jobs whose recruiter ticked "let PreCheckd share this on LinkedIn": open the share box, post it, then mark it shared.</div>
+      <span class="id-card-stat <%= linkedInShareCount > 0 ? 'id-stat-alert' : '' %>"><%= linkedInShareCount %> waiting</span>
+    </a>
+
     <a class="id-card" href="/credit-requests">
       <div class="id-card-title">Candidate Credit Requests</div>
       <div class="id-card-desc">Candidates who ran out of monthly skill-test credits and asked for more. Approve by hand, with an optional kind note.</div>

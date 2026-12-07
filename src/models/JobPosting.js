@@ -102,6 +102,11 @@ const jobPostingSchema = new mongoose.Schema({
 
   closedAt: { type: Date, default: null },
 
+  // Optional: the recruiter lets PreCheckd share this job on its own LinkedIn. Staff pick which jobs to share
+  // (admin /linkedin-shares) and mark them shared; nothing posts automatically.
+  shareConsentAt: { type: Date, default: null },
+  linkedInSharedAt: { type: Date, default: null },
+
   // How it ended (step 7). The close date moves an open posting to awaiting_outcome; the recruiter is gated until
   // an outcome is recorded (see services/postingOutcome.js and middleware/outcomeGate.js).
   awaitingOutcomeAt: { type: Date, default: null },
