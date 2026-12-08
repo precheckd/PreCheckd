@@ -4,6 +4,7 @@ const { checkDomainAge } = require('../utils/domainAgeCheck');
 const Recruiter = require('../models/Recruiter');
 const FraudReport = require('../models/FraudReport');
 const { sendLookupNudgeEmail } = require('../services/emailService');
+const senderReports = require('../services/senderReports');
 
 function requireCandidateLogin(req, res, next) {
   if (!req.session.candidateId) {
@@ -82,7 +83,11 @@ router.post('/check', async (req, res) => {
       });
     }
 
-    res.json({ email: normalizedEmail, domain, domainCheck, domainCheckError, contactCount });
+    // Reports from other candidates about this address or its company domain
+    // (anyone, not only PreCheckd members). Counts of distinct people only.
+    const reports = await senderReports.lookup(normalizedEmail);
+
+    res.json({ email: normalizedEmail, domain, domainCheck, domainCheckError, contactCount, reports });
   } catch (error) {
     console.error('Error running email check:', error);
     res.status(500).json({ error: 'Something went wrong running this check. Please try again.' });

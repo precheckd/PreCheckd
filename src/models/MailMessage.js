@@ -29,6 +29,10 @@ const mailMessageSchema = new mongoose.Schema({
   // mail passed authentication. Anything else is unverified.
   senderCheck: { type: String, enum: ['verified_recruiter', 'verified_candidate', 'member_candidate', 'unverified'], default: 'unverified' },
   recruiterName: { type: String, default: null },
+  // How many different people have reported this sender to PreCheckd (set when
+  // the mail arrives; only candidate mail). The message is still delivered.
+  senderReportCount: { type: Number, default: 0 },
+  senderReported: { type: Boolean, default: false },
   // Flagged mail (the mail provider's spam verdict) is kept out of the main
   // list and shown in a collapsed group.
   flagged: { type: Boolean, default: false },

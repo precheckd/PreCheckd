@@ -56,6 +56,18 @@
         html += `<div class="sc-result-row"><strong>PreCheckd contact history:</strong> we've contacted this account ${data.contactCount} ${times} in the past 90 days regarding a candidate report.</div>`;
       }
 
+      const rep = data.reports || {};
+      if (rep.reported) {
+        const who = rep.people === 1 ? 'a person' : `${rep.people} people`;
+        html += `<div class="sc-result-row"><strong>Reported to PreCheckd:</strong> <span class="sc-flag">${rep.confirmed ? 'reports about this address were reviewed and confirmed by our team' : `this address has been reported by ${who}`}</span>. Reports are not proof, but take care with links, attachments and requests for money or personal information.</div>`;
+      }
+      if (rep.domainReported) {
+        html += `<div class="sc-result-row"><strong>Reported domain:</strong> <span class="sc-flag">${rep.domainPeople} people have reported emails from ${domain}</span>. Reports are not proof, but be careful.</div>`;
+      }
+      if (!rep.reported && !rep.domainReported) {
+        html += `<div class="sc-result-row"><strong>Reported to PreCheckd:</strong> no reports on this address. That does not prove it is safe.</div>`;
+      }
+
       const searchQuery = `"${data.email}" scam OR fraud`;
       const searchUrl = `https://www.google.com/search?q=${encodeURIComponent(searchQuery)}`;
       html += `<a class="sc-search-link" href="${searchUrl}" target="_blank" rel="noopener noreferrer">Search the web for this email →</a>`;

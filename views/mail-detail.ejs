@@ -357,6 +357,10 @@
               <% } %>
             <% } %>
 
+            <% if (m.senderReported && viewer !== 'recruiter') { %>
+              <div class="sender-badge flagged"><strong>Reported by others.</strong> <%= m.senderReportCount > 1 ? m.senderReportCount + ' people have' : 'People have' %> reported this sender to PreCheckd. A report is not proof, but be very careful with links, attachments and any request for money or personal information.</div>
+            <% } %>
+
             <% if (m.flagged) { %>
               <div class="sender-badge flagged">Our mail checks flagged this message as likely spam.</div>
             <% } %>

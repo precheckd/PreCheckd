@@ -98,12 +98,14 @@ const SENDER_BADGES = {
   member_candidate: { text: 'PreCheckd member', cls: 'member' }
 };
 
+const REPORTED_BADGE = { text: 'Reported by others', cls: 'note' };
+
 function mailRow(m) {
   return {
     href: `/mail/${m._id}`,
     id: m._id.toString(),
     deletable: true,
-    badge: SENDER_BADGES[m.senderCheck] || null,
+    badge: m.senderReported ? REPORTED_BADGE : (SENDER_BADGES[m.senderCheck] || null),
     name: m.fromName || m.fromAddress || 'Unknown sender',
     address: m.fromAddress,
     subject: m.subject || '(no subject)',

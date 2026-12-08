@@ -29,6 +29,7 @@ const { notify } = require('./notifications');
 const { parseAddress } = require('../utils/mailAlias');
 const { unwrapForwarded } = require('../utils/forwardedMail');
 const OutreachMessage = require('../models/OutreachMessage');
+const senderReports = require('./senderReports');
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 // Most messages delivered to one address per rolling 24 hours; the rest are
@@ -177,7 +178,7 @@ function messageIdOf(full) {
 
 // Stores the plain-text message in the owner's PreCheckd Mail. This is the
 // delivery, so a failure throws (the webhook answers 500 and Resend retries).
-async function storeMessage({ emailId, full, aliasRow, sender, senderCheck, recruiterName, textBody, owner, authenticated }) {
+async function storeMessage({ emailId, full, aliasRow, sender, senderCheck, recruiterName, textBody, owner, authenticated, reports }) {
   const spam = spamSuspected(full.headers);
   const body = String(textBody || '');
   const subject = String(full.subject || '').slice(0, 300);
@@ -233,6 +234,8 @@ async function storeMessage({ emailId, full, aliasRow, sender, senderCheck, recr
         ...(suggestion ? { suggestion } : {}),
         senderCheck,
         recruiterName,
+        senderReportCount: reports ? reports.people : 0,
+        senderReported: Boolean(reports && (reports.reported || reports.domainReported)),
         flagged: spam,
         flagReason: spam ? 'spam_verdict' : null,
         receivedAt: new Date()
@@ -299,7 +302,9 @@ async function processRecipient({ emailId, full, aliasRow, sender }) {
 
   const textBody = (full.text && full.text.trim()) || htmlToText(full.html);
   try {
-    await storeMessage({ emailId, full, aliasRow, sender, senderCheck, recruiterName, textBody, owner, authenticated: senderAuthenticated(full.headers) });
+    // Candidate mail only: has anyone reported this sender? (Delivered either way; the member sees a warning.)
+    const reports = aliasRow.namespace === 'candidate' && sender.address ? await senderReports.lookup(sender.address) : null;
+    await storeMessage({ emailId, full, aliasRow, sender, senderCheck, recruiterName, textBody, owner, authenticated: senderAuthenticated(full.headers), reports });
   } catch (err) {
     await settle(row, 'failed', { reason: String(err.message || 'store_error').slice(0, 200) });
     throw new Error(`Could not store message: ${err.message}`);
