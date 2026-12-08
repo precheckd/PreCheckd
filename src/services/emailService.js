@@ -659,13 +659,16 @@ async function sendFraudClaimInviteEmail(toEmail, token) {
   return sendEmail({
     from: 'PreCheckd <noreply@precheckd.com>',
     to: toEmail,
-    subject: 'Someone left feedback about you on PreCheckd',
+    subject: 'A report was filed about this email address on PreCheckd',
     html: `
       <p>Hi,</p>
-      <p>A candidate submitted feedback on PreCheckd about an experience with a recruiter at this email address.</p>
-      <p>Create an account to see what was reported:</p>
-      <p><a href="${claimUrl}">${claimUrl}</a></p>
-      <p>This link expires in 14 days and can only be used once. If you believe this was sent in error, you can safely ignore it.</p>
+      <p>PreCheckd is a hiring site that verifies recruiters and candidates. A job seeker filed a report that mentions this email address.</p>
+      <p>We haven't reviewed or confirmed the report, and it doesn't say anything about you yet. We're telling you right away so you can see it and respond.</p>
+      <p><strong>See the report and reply:</strong><br><a href="${claimUrl}">${claimUrl}</a></p>
+      <p>This link expires in 14 days and works once.</p>
+      <p><strong>If you're a real recruiter,</strong> the quickest way to put this behind you is to get verified. PreCheckd checks your identity, phone, email and company, and shows candidates a verified badge, so they know who you are before they reply. Setting up an account takes a few minutes, and you can start verifying right after.</p>
+      <p>If you got this by mistake, you can ignore it.</p>
+      <p>PreCheckd<br>precheckd.com</p>
     `,
   });
 }
