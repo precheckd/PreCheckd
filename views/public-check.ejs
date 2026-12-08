@@ -13,6 +13,8 @@
   .pc-error { color: #F87171; }
   .pc-note { font-size: 0.85rem; color: #8FA6AC; font-style: italic; }
   @media (max-width: 640px) { .pc-form { flex-direction: column; } }
+  .pc-report { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+  .pc-report-hint { color: #9FB4BA; font-size: 0.85rem; }
 </style>
 <div class="legal-page">
   <h1 class="page-title">Is this recruiter real?</h1>
@@ -26,7 +28,7 @@
       <button type="submit" id="public-check-btn" class="btn btn-primary">Check</button>
     </form>
     <div class="pc-results" id="public-check-results" aria-live="polite"></div>
-    <p class="pc-note">These are signals, not a verdict. A new domain or a free email address doesn't prove a scam, and an established one doesn't prove a recruiter is honest. We don't save the address you check.</p>
+    <p class="pc-note">These are signals, not a verdict. Report counts come from other job seekers and are not proof. A new domain or a free email address doesn't prove a scam, and an established one doesn't prove a recruiter is honest. We don't save the address you check.</p>
   </div>
 
   <div class="content-card">

@@ -60,6 +60,20 @@
       }
     }
 
+    var rep = d.reports || {};
+    if (rep.reported) {
+      var people = rep.people === 1 ? 'a person' : rep.people + ' people';
+      html += '<div class="pc-row"><strong>Reported to PreCheckd:</strong> <span class="pc-warn">' + (rep.confirmed ? 'reports about this address were reviewed and confirmed by our team' : 'this address has been reported by ' + people) + '.</span> Reports are not proof, but take care with links, attachments and any request for money or personal information.</div>';
+    }
+    if (rep.domainReported) {
+      html += '<div class="pc-row"><strong>Reported domain:</strong> <span class="pc-warn">' + esc(rep.domainPeople) + ' people have reported emails from ' + dom + '.</span> Reports are not proof, but be careful.</div>';
+    }
+    if (!rep.reported && !rep.domainReported) {
+      html += '<div class="pc-row"><strong>Reported to PreCheckd:</strong> no reports on this address yet. That does not prove it is safe.</div>';
+    }
+
+    html += '<div class="pc-row pc-report"><a class="btn btn-primary" href="/fraud?reported=' + encodeURIComponent(d.email) + '">Report this sender</a> <span class="pc-report-hint">Got a suspicious message from them? Tell us. Reports from different people are what warn the next job seeker.</span></div>';
+
     var q = '"' + d.email + '" scam OR fraud';
     html += '<div class="pc-row"><a href="https://www.google.com/search?q=' + encodeURIComponent(q) + '" target="_blank" rel="noopener noreferrer">Search the web for this email &rarr;</a></div>';
     show(html);

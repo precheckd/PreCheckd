@@ -1,12 +1,14 @@
 // The public "Is this recruiter real?" check. Anyone can use it without an account, so it is deliberately narrower
-// than the signed-in checker: it only looks at the domain's age and whether the exact address belongs to a fully
-// verified PreCheckd recruiter. It never reveals fraud reports, and it never emails anyone.
+// than the signed-in checker: it looks at the domain, whether the exact address belongs to a fully verified PreCheckd
+// recruiter, and how many different people have reported the address (a count only, never who, never what they said).
+// It never emails anyone.
 // The domain-age lookup is a paid service, so lookups are limited per visitor and per day, and answers are cached.
 const { checkDomainAge } = require('../utils/domainAgeCheck');
 const Recruiter = require('../models/Recruiter');
 const seo = require('./seo');
 const domainDns = require('./domainDns');
 const lookalike = require('./lookalike');
+const senderReports = require('./senderReports');
 
 const FREE_PROVIDERS = new Set([
   'gmail.com', 'googlemail.com', 'yahoo.com', 'ymail.com', 'outlook.com', 'hotmail.com', 'live.com', 'msn.com',
@@ -101,7 +103,9 @@ async function run(email, domain) {
       profileUrl: '/recruiter/' + encodeURIComponent(account.slug),
     };
   }
-  return { email, domain, freeProvider, age, dns, similar, verified };
+  // Reports are looked up fresh every time (never cached): a new report or a staff dismissal should show at once.
+  const reports = await senderReports.lookup(email);
+  return { email, domain, freeProvider, age, dns, similar, verified, reports };
 }
 
 module.exports = { parseEmail, allow, reset, run, ageText, ageBand, FREE_PROVIDERS };

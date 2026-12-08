@@ -68,6 +68,8 @@
         html += `<div class="sc-result-row"><strong>Reported to PreCheckd:</strong> no reports on this address. That does not prove it is safe.</div>`;
       }
 
+      html += `<div class="sc-result-row"><a href="/fraud?reported=${encodeURIComponent(data.email)}">Report this sender</a></div>`;
+
       const searchQuery = `"${data.email}" scam OR fraud`;
       const searchUrl = `https://www.google.com/search?q=${encodeURIComponent(searchQuery)}`;
       html += `<a class="sc-search-link" href="${searchUrl}" target="_blank" rel="noopener noreferrer">Search the web for this email →</a>`;

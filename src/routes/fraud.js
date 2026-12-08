@@ -174,7 +174,10 @@ const THANKYOU_DISCOUNT_VALUE = 20;
 const THANKYOU_EXPIRES_IN_DAYS = 90;
 
 router.get('/', (req, res) => {
-  res.render('fraud', { error: null, success: false, couponCode: null, step: 'gate', formValues: {} });
+  // "Report this sender" from the checker pre-fills the reported address (only if it looks like an email).
+  const asked = typeof req.query.reported === 'string' ? req.query.reported.trim().toLowerCase() : '';
+  const formValues = asked.length <= 254 && EMAIL_REGEX.test(asked) ? { reportedEmail: asked } : {};
+  res.render('fraud', { error: null, success: false, couponCode: null, step: 'gate', formValues });
 });
 
 // --- Step 1: email a code to prove the reporter owns the address they typed ---
