@@ -35,7 +35,7 @@
     background: #F7F9F8;
     border: 1px solid #DCE4E2;
     border-radius: 10px;
-    padding: 1.75rem;
+    padding: 1.1rem 1.25rem;
     text-decoration: none;
     transition: border-color 0.2s, transform 0.2s;
   }
@@ -47,17 +47,38 @@
 
   .id-card-title {
     color: #1F363C;
-    font-size: 1.15rem;
+    font-size: 1.05rem;
     font-weight: 700;
-    margin-bottom: 0.5rem;
+    margin-bottom: 0.35rem;
   }
 
   .id-card-desc {
     color: #7A8B91;
-    font-size: 0.88rem;
-    line-height: 1.5;
-    margin-bottom: 1rem;
+    font-size: 0.85rem;
+    line-height: 1.45;
+    margin-bottom: 0.7rem;
   }
+
+  .id-section {
+    color: #1F363C;
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin: 2rem 0 0.8rem;
+  }
+
+  .id-allclear { color: #7A8B91; font-size: 0.9rem; margin: 0 0 0.8rem; }
+
+  .id-quiet { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.5rem; margin-top: 0.9rem; }
+
+  .id-quiet-row {
+    display: flex; justify-content: space-between; gap: 0.5rem;
+    padding: 0.5rem 0.8rem; border: 1px solid #E6ECEA; border-radius: 8px;
+    color: #7A8B91; font-size: 0.85rem; text-decoration: none; background: #fff;
+  }
+  .id-quiet-row:hover { border-color: #2ECC71; color: #1F363C; }
+  .id-quiet-n { font-variant-numeric: tabular-nums; }
+  .id-card-extra { color: #7A8B91; font-size: 0.8rem; margin-left: 0.4rem; }
 
   .id-card-stat {
     display: inline-block;
@@ -128,113 +149,72 @@
     </div>
   </div>
 
-  <div class="id-cards">
-    <a class="id-card" href="/verify">
-      <div class="id-card-title">Candidate Verification</div>
-      <div class="id-card-desc">Review and toggle verified status on candidate work history, education, and certifications.</div>
-      <span class="id-card-stat"><%= candidateCount %> candidates with entries</span>
-    </a>
+  <%
+    const queues = [
+      { href: '/invites', title: 'Founding Invites', desc: 'Approve invite requests, make codes, see who meets the free-year bar.', n: inviteRequestCount, unit: 'waiting' },
+      { href: '/verification-cases', title: 'Verification Cases', desc: 'Employment and education checks that need a call, a contact or a reply.', n: verificationCount, unit: 'need you', extra: verificationOpen + ' open' },
+      { href: '/credit-requests', title: 'Credit Requests', desc: 'Candidates and recruiters asking for more test credits. Approve by hand.', n: creditRequestCount, unit: 'waiting' },
+      { href: '/linkedin-shares', title: 'LinkedIn Shares', desc: 'Jobs whose recruiter asked PreCheckd to share them. Post, then mark shared.', n: linkedInShareCount, unit: 'waiting' },
+      { href: '/custom-tests', title: 'Custom Tests', desc: 'Postings that need a test built in CoderByte. Copy, paste, save the test id.', n: customTestCount, unit: 'waiting' },
+      { href: '/integrity-review', title: 'Integrity Review', desc: 'Test attempts CoderByte flagged. Approve to publish or reject to keep private.', n: integrityCount, unit: 'waiting' },
+      { href: '/hire-review', title: 'Hire Review', desc: 'Denied hires, reposts after a cancellation, unanswered hire confirmations.', n: hireReviewCount, unit: 'to review' },
+      { href: '/disputes', title: 'Dispute Inbox', desc: 'Recruiters replying to the "a report was filed" notice.', n: disputeAttentionCount, unit: 'awaiting reply' },
+      { href: '/fraud', title: 'Fraud Dashboard', desc: 'Reported emails and domains, worst first, with report review.', n: flaggedCount, unit: 'flagged' },
+    ];
+    const people = [
+      { href: '/verify', title: 'Candidate Verification', desc: 'Review and toggle verified status on work history, education and certifications.', stat: candidateCount + ' candidates with entries' },
+      { href: '/notes', title: 'Notes', desc: 'Staff notes on candidates, recruiters and cases. Search by name, company or text.' },
+      { href: '/test-credits', title: 'Test Credits', desc: "Recruiter job title tests. Top up a recruiter's monthly credits." },
+    ];
+    const growth = [
+      { href: '/billing-overview', title: 'Billing', desc: 'Members by status, founding spots left, failed payments, ending memberships.' },
+      { href: '/sources', title: 'Link Sources', desc: 'Visits and signups by tagged link. Shows how to make one.' },
+      { href: '/chat-logs', title: 'Assistant Chats', desc: 'What visitors asked /ask, today\'s spend, and questions it could not answer.', stat: chatGapCount + ' unanswered this week' },
+      { href: '/outside-us', title: 'Outside the US', desc: 'People outside the US who asked to hear if we open there, by country.', stat: outsideUsCount + ' signed up' },
+    ];
+    const build = [
+      { href: '/skill-requests', title: 'Skill Requests', desc: 'Skills candidates want tested, most-requested first.', stat: skillRequestCount + ' skill' + (skillRequestCount === 1 ? '' : 's') + ' waiting' },
+      { href: '/catalog-requests', title: 'Catalog Requests', desc: 'Certifications and job titles people could not find. Add them to the catalog.', n: catalogRequestCount, unit: 'waiting' },
+    ];
+    const active = queues.filter((q) => q.n > 0);
+    const quiet = queues.filter((q) => !(q.n > 0));
+  %>
 
-    <a class="id-card" href="/notes">
-      <div class="id-card-title">Notes</div>
-      <div class="id-card-desc">Running staff notes on candidates, recruiters and cases, including calls and possible improper behavior. Search by name, company or note text.</div>
-    </a>
+  <h2 class="id-section">Needs you</h2>
+  <% if (active.length) { %>
+    <div class="id-cards">
+      <% active.forEach((q) => { %>
+        <a class="id-card" href="<%= q.href %>">
+          <div class="id-card-title"><%= q.title %></div>
+          <div class="id-card-desc"><%= q.desc %></div>
+          <span class="id-card-stat id-stat-alert"><%= q.n %> <%= q.unit %></span><% if (q.extra) { %> <span class="id-card-extra"><%= q.extra %></span><% } %>
+        </a>
+      <% }) %>
+    </div>
+  <% } else { %>
+    <p class="id-allclear">Nothing waiting on you right now.</p>
+  <% } %>
+  <% if (quiet.length) { %>
+    <div class="id-quiet">
+      <% quiet.forEach((q) => { %>
+        <a class="id-quiet-row" href="<%= q.href %>"><span><%= q.title %></span><span class="id-quiet-n">0<% if (q.extra) { %> · <%= q.extra %><% } %></span></a>
+      <% }) %>
+    </div>
+  <% } %>
 
-    <a class="id-card" href="/fraud">
-      <div class="id-card-title">Fraud Dashboard</div>
-      <div class="id-card-desc">Every reported email and domain, sorted worst-first, with individual report review and status tracking.</div>
-      <span class="id-card-stat <%= flaggedCount > 0 ? 'id-stat-alert' : '' %>"><%= flaggedCount %> flagged</span>
-    </a>
-
-    <a class="id-card" href="/integrity-review">
-      <div class="id-card-title">Integrity Review</div>
-      <div class="id-card-desc">Skill-test attempts CoderByte flagged for cheating or AI use. Approve to publish the results or reject to keep them private.</div>
-      <span class="id-card-stat <%= integrityCount > 0 ? 'id-stat-alert' : '' %>"><%= integrityCount %> waiting</span>
-    </a>
-
-    <a class="id-card" href="/custom-tests">
-      <div class="id-card-title">Custom Tests</div>
-      <div class="id-card-desc">New postings that need a test generated in CoderByte from their job description. Copy, paste, save the test id.</div>
-      <span class="id-card-stat <%= customTestCount > 0 ? 'id-stat-alert' : '' %>"><%= customTestCount %> waiting</span>
-    </a>
-
-    <a class="id-card" href="/skill-requests">
-      <div class="id-card-title">Skill Requests</div>
-      <div class="id-card-desc">Skills candidates want to be tested on, most-requested first. This is the list of tests to build next.</div>
-      <span class="id-card-stat"><%= skillRequestCount %> skill<%= skillRequestCount === 1 ? '' : 's' %> waiting</span>
-    </a>
-
-    <a class="id-card" href="/catalog-requests">
-      <div class="id-card-title">Catalog Requests</div>
-      <div class="id-card-desc">Certifications candidates entered that are not in our catalog, and job titles recruiters could not find. Add them to the catalog files, most-requested first.</div>
-      <span class="id-card-stat <%= catalogRequestCount > 0 ? 'id-stat-alert' : '' %>"><%= catalogRequestCount %> waiting</span>
-    </a>
-
-    <a class="id-card" href="/chat-logs">
-      <div class="id-card-title">Assistant Chats</div>
-      <div class="id-card-desc">What visitors asked the /ask assistant, today's spend against the daily cap, and questions it could not answer (gaps in the facts file).</div>
-      <span class="id-card-stat"><%= chatGapCount %> unanswered this week</span>
-    </a>
-
-    <a class="id-card" href="/outside-us">
-      <div class="id-card-title">Outside the US</div>
-      <div class="id-card-desc">People outside the US who asked to hear if PreCheckd opens in their country, grouped by country. Use it to decide where to expand and when.</div>
-      <span class="id-card-stat"><%= outsideUsCount %> signed up</span>
-    </a>
-
-    <a class="id-card" href="/hire-review">
-      <div class="id-card-title">Hire Review</div>
-      <div class="id-card-desc">Jobs where a reported hire was denied, a job was reposted after a cancellation, or a hire confirmation went unanswered.</div>
-      <span class="id-card-stat <%= hireReviewCount > 0 ? 'id-stat-alert' : '' %>"><%= hireReviewCount %> to review</span>
-    </a>
-
-    <a class="id-card" href="/verification-cases">
-      <div class="id-card-title">Verification Cases</div>
-      <div class="id-card-desc">Employment and education checks that need a call, a contact or a reply. Open a case from a candidate's verify screen.</div>
-      <span class="id-card-stat <%= verificationCount > 0 ? 'id-stat-alert' : '' %>"><%= verificationCount %> need you · <%= verificationOpen %> open</span>
-    </a>
-
-    <a class="id-card" href="/billing-overview">
-      <div class="id-card-title">Billing</div>
-      <div class="id-card-desc">Members by status, founding spots left, payments that failed and memberships that are ending.</div>
-    </a>
-
-    <a class="id-card" href="/sources">
-      <div class="id-card-title">Link Sources</div>
-      <div class="id-card-desc">Visits and signups by tagged link, such as LinkedIn messages and posts. Shows how to make a tagged link.</div>
-    </a>
-
-    <a class="id-card" href="/test-credits">
-      <div class="id-card-title">Test Credits</div>
-      <div class="id-card-desc">Recruiter-requested job title tests. Top up a recruiter's monthly credits and see the latest requests.</div>
-    </a>
-
-    <a class="id-card" href="/invites">
-      <div class="id-card-title">Founding Invites</div>
-      <div class="id-card-desc">The invite-only free year for the first 100 recruiters: make codes, approve requests, and see who is meeting the bar.</div>
-      <span class="id-card-stat <%= inviteRequestCount > 0 ? 'id-stat-alert' : '' %>"><%= inviteRequestCount %> waiting</span>
-    </a>
-
-    <a class="id-card" href="/linkedin-shares">
-      <div class="id-card-title">LinkedIn Shares</div>
-      <div class="id-card-desc">Open jobs whose recruiter ticked "let PreCheckd share this on LinkedIn": open the share box, post it, then mark it shared.</div>
-      <span class="id-card-stat <%= linkedInShareCount > 0 ? 'id-stat-alert' : '' %>"><%= linkedInShareCount %> waiting</span>
-    </a>
-
-    <a class="id-card" href="/credit-requests">
-      <div class="id-card-title">Credit Requests</div>
-      <div class="id-card-desc">Candidates and recruiters who ran out of monthly test credits and asked for more. Approve by hand, with an optional kind note.</div>
-      <span class="id-card-stat <%= creditRequestCount > 0 ? 'id-stat-alert' : '' %>"><%= creditRequestCount %> waiting</span>
-    </a>
-
-    <a class="id-card" href="/disputes">
-      <div class="id-card-title">Dispute Inbox</div>
-      <div class="id-card-desc">Recruiters replying to the automated "a report was filed" notice — your morning check for anything that needs a response.</div>
-      <span class="id-card-stat <%= disputeAttentionCount > 0 ? 'id-stat-alert' : '' %>"><%= disputeAttentionCount %> awaiting reply</span>
-    </a>
-  </div>
+  <% [['People and records', people], ['Money and growth', growth], ['What to build next', build]].forEach(([heading, items]) => { %>
+    <h2 class="id-section"><%= heading %></h2>
+    <div class="id-cards">
+      <% items.forEach((c) => { %>
+        <a class="id-card" href="<%= c.href %>">
+          <div class="id-card-title"><%= c.title %></div>
+          <div class="id-card-desc"><%= c.desc %></div>
+          <% if (c.stat) { %><span class="id-card-stat"><%= c.stat %></span><% } else if (c.n !== undefined) { %><span class="id-card-stat <%= c.n > 0 ? 'id-stat-alert' : '' %>"><%= c.n %> <%= c.unit %></span><% } %>
+        </a>
+      <% }) %>
+    </div>
+  <% }) %>
 </div>
-
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
 <script>
   const signupLabels = <%- JSON.stringify(signupChart.labels) %>;

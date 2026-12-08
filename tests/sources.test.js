@@ -127,7 +127,7 @@ function appWith(mount) {
     const empty = await ejs.renderFile(path.join(root, 'views/internal-sources.ejs'), { data: { days: 30, rows: [], total: {} } });
     assert(/Nothing yet/.test(empty));
     assert(/router\.get\('\/sources'/.test(read('src/routes/internal.js')));
-    assert(/href="\/sources"/.test(read('views/internal-dashboard.ejs')));
+    assert(/href: '\/sources'/.test(read('views/internal-dashboard.ejs')));
   });
 
   console.log(fail ? 'fail=' + fail : 'fail=0'); process.exit(fail ? 1 : 0);
