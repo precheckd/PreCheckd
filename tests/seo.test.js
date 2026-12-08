@@ -26,6 +26,9 @@ let recruiters = [];
 Recruiter.find = () => ({ select: () => ({ lean: async () => recruiters }) });
 let account = null;
 Recruiter.findOne = () => ({ select: async () => account });
+// The public checker also counts reports from other people; none here.
+const FraudReport = require('../src/models/FraudReport');
+FraudReport.find = () => { const p = Promise.resolve([]); p.select = () => p; p.lean = () => p; return p; };
 
 const request = (port, method, p, body, headers = {}) => new Promise((resolve, reject) => {
   const data = body ? JSON.stringify(body) : null;
