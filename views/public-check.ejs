@@ -4,18 +4,17 @@
   .pc-wide .updated-date { margin-bottom: 1.25rem; }
   .pc-wide .content-card { padding: 1.75rem 2rem; }
   @media (min-width: 980px) {
-    .pc-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-areas: "h r" "p r" "f r" "n r"; grid-template-rows: auto auto auto 1fr; column-gap: 2.5rem; align-content: start; }
+    .pc-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-areas: "h r" "p r" "f r" "n r" "l r"; grid-template-rows: auto auto auto auto 1fr; column-gap: 2.5rem; align-content: start; }
     .pc-grid > h2 { grid-area: h; }
     .pc-grid > p:not(.pc-note) { grid-area: p; }
     .pc-grid > .pc-form { grid-area: f; margin-top: 0; }
     .pc-grid > .pc-form input[type="email"] { flex: 1 1 100%; }
     .pc-grid > .pc-form input[type="text"] { flex: 1 1 0; }
     .pc-grid > .pc-note { grid-area: n; }
+    .pc-grid > .lk-btns { grid-area: l; align-self: start; }
     .pc-grid > .pc-results { grid-area: r; display: block; margin-top: 0; padding: 0 0 0 2rem; border-top: none; border-left: 1px solid #3B5860; }
     .pc-grid > .pc-results:empty::before { content: "Your results will show here."; color: #7A9096; font-style: italic; }
     .pc-grid .pc-row { padding: 0.3rem 0; line-height: 1.5; font-size: 0.93rem; }
-    .pc-grid .lk-box { margin: 0 0 0.6rem; padding: 0.8rem 1rem; }
-    .pc-grid .lk-sub { margin-bottom: 0.6rem; font-size: 0.88rem; }
   }
   .pc-form { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 1rem 0 0.5rem; }
   .pc-form input { flex: 1 1 200px; min-width: 0; padding: 0.8rem 0.9rem; border: 1px solid #4A6F7B; border-radius: 8px; font-size: 1rem; background: #24404A; color: #F2F4F3; }
@@ -28,11 +27,8 @@
   .pc-good { color: #4ADE80; font-weight: 600; }
   .pc-warn { color: #FBBF24; font-weight: 600; }
   .pc-stack { border-left: 3px solid #F87171; padding-left: 0.75rem; }
-  .lk-box { margin: 1rem 0; padding: 1rem 1.1rem; border: 1px solid #4A6F7B; border-left: 4px solid #2ECC71; border-radius: 10px; background: rgba(46, 204, 113, 0.07); }
-  .lk-title { font-size: 1.05rem; font-weight: 700; color: #F2F4F3; margin-bottom: 0.25rem; }
-  .lk-sub { color: #C7D1CF; font-size: 0.92rem; line-height: 1.5; margin-bottom: 0.75rem; }
-  .lk-empty .lk-sub { margin-bottom: 0; color: #9FB4BA; }
   .lk-btns { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .lk-btns:not(:empty) { margin-top: 0.5rem; }
   .pc-error { color: #F87171; }
   .pc-note { font-size: 0.85rem; color: #8FA6AC; font-style: italic; }
   @media (max-width: 640px) { .pc-form { flex-direction: column; } .pc-form input { flex: none; } }
@@ -45,14 +41,15 @@
 
   <div class="content-card pc-grid">
     <h2>Check a recruiter's email</h2>
-    <p>Paste the email address the recruiter used. We'll look at how long their email domain has existed, whether it imitates a well-known company, whether it can receive email, whether it has a real website, and whether the address belongs to a verified recruiter on PreCheckd.</p>
+    <p>Paste the email address the recruiter used. We check how old the domain is, whether it imitates a known company, whether it has working email and a real website, and whether it belongs to a verified PreCheckd recruiter.</p>
     <form class="pc-form" id="public-check-form">
       <input type="email" id="public-check-input" placeholder="name@company.com" autocomplete="off" required>
       <input type="text" id="public-check-name" placeholder="Their name (optional)" autocomplete="off" maxlength="80">
       <button type="submit" id="public-check-btn" class="btn btn-primary">Check</button>
     </form>
     <div class="pc-results" id="public-check-results" aria-live="polite"></div>
-    <p class="pc-note">These are signals, not a verdict. Report counts come from other job seekers and are not proof. A new domain or a free email address doesn't prove a scam, and an established one doesn't prove a recruiter is honest. We don't save the address you check. The name is only used to build the lookup links and never leaves your browser.</p>
+    <p class="pc-note">Signals, not a verdict. Report counts come from other job seekers and are not proof. We don't save the address you check, and the name never leaves your browser.</p>
+    <div class="lk-btns" id="public-check-lookup"></div>
   </div>
 
   <div class="content-card">

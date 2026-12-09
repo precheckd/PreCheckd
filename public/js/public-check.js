@@ -14,8 +14,10 @@
 
   function show(html) { box.innerHTML = html; box.classList.add('visible'); }
 
+  var lookup = document.getElementById('public-check-lookup');
   function lookupRow(d, rawName) {
-    return window.SenderLookup ? window.SenderLookup.box(rawName, d.domain, d.freeProvider) : '';
+    if (lookup) lookup.innerHTML = window.SenderLookup ? window.SenderLookup.box(rawName, d.domain, d.freeProvider) : '';
+    return '';
   }
 
   function render(d, rawName) {
@@ -112,6 +114,7 @@
     button.textContent = 'Checking...';
     box.classList.remove('visible');
     box.innerHTML = '';
+    if (lookup) lookup.innerHTML = '';
 
     fetch('/api/public-check', {
       method: 'POST',

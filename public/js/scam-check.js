@@ -6,6 +6,7 @@
   const button = document.getElementById('email-checker-btn');
   const nameInput = document.getElementById('email-checker-name');
   const resultsBox = document.getElementById('email-checker-results');
+  const lookupBox = document.getElementById('email-checker-lookup');
 
   function escapeHtml(str) {
     const div = document.createElement('div');
@@ -23,6 +24,7 @@
     button.textContent = 'Checking...';
     resultsBox.classList.remove('visible');
     resultsBox.innerHTML = '';
+    if (lookupBox) lookupBox.innerHTML = '';
 
     try {
       const response = await fetch('/api/email-checker/check', {
@@ -39,7 +41,8 @@
         return;
       }
 
-      let html = window.SenderLookup ? window.SenderLookup.box(nameInput ? nameInput.value : '', data.domain, data.freeProvider) : '';
+      let html = '';
+      if (lookupBox) lookupBox.innerHTML = window.SenderLookup ? window.SenderLookup.box(nameInput ? nameInput.value : '', data.domain, data.freeProvider) : '';
       const domain = escapeHtml(data.domain);
 
       if (data.domainCheck) {
