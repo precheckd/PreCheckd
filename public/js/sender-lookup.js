@@ -44,8 +44,8 @@
   function box(rawName, domain, freeProvider) {
     var ls = links(rawName, domain, freeProvider);
     if (!ls.length) return '';
-    return ls.map(function (l, i) {
-      return '<a class="btn ' + (i === 0 ? 'btn-primary' : 'btn-secondary') + '" href="' + esc(l.url) + '" target="_blank" rel="noopener noreferrer">' + esc(l.label) + ' &rarr;</a>';
+    return ls.map(function (l) {
+      return '<a class="btn btn-primary" href="' + esc(l.url) + '" target="_blank" rel="noopener noreferrer">' + esc(l.label) + ' &rarr;</a>';
     }).join('');
   }
 

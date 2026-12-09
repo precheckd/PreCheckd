@@ -131,13 +131,13 @@ const pub = (ip = '93.184.216.34') => async () => [{ address: ip, family: 4 }];
     assert.ok(!/body: JSON\.stringify\(\{[^}]*name/.test(rd('public/js/public-check.js')) && !/body: JSON\.stringify\(\{[^}]*name/.test(rd('public/js/scam-check.js')));
     assert.ok(rd('public/js/public-check.js').includes('SenderLookup.box') && rd('public/js/scam-check.js').includes('SenderLookup.box'));
   });
-  await t('name lookup: the box is just buttons with a name (LinkedIn first), empty without one, and escapes everything', () => {
+  await t('name lookup: the box is just buttons with a name (LinkedIn first, same style), empty without one, and escapes everything', () => {
     const L = require('../public/js/sender-lookup');
     const b = L.box('Kellen Donovan', 'anchorcold.co', false);
     assert.ok(!b.includes('lk-box') && !b.includes('Check the person'));
-    assert.ok(b.indexOf('btn-primary') < b.indexOf('btn-secondary'));
+    assert.ok(b.indexOf('Find them on LinkedIn') < b.indexOf('Search the web'));
     assert.ok(b.includes('linkedin.com/search/results/people/?keywords=Kellen%20Donovan%20anchorcold'));
-    assert.ok((b.match(/btn-secondary/g) || []).length === 1 && b.includes('target="_blank" rel="noopener noreferrer"'));
+    assert.ok((b.match(/btn-primary/g) || []).length === 2 && !b.includes('btn-secondary') && b.includes('target="_blank" rel="noopener noreferrer"'));
     assert.strictEqual(L.box('', 'anchorcold.co', false), '');
     const x = L.box('<img src=x onerror=1>', 'a.com', false);
     assert.ok(!x.includes('<img'));
