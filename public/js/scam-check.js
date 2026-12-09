@@ -92,7 +92,8 @@
 
       const searchQuery = `"${data.email}" scam OR fraud`;
       const searchUrl = `https://www.google.com/search?q=${encodeURIComponent(searchQuery)}`;
-      html += `<a class="sc-search-link" href="${searchUrl}" target="_blank" rel="noopener noreferrer">Search the web for this email →</a>`;
+      const hasName = window.SenderLookup && window.SenderLookup.links(nameInput ? nameInput.value : '', data.domain, data.freeProvider).length;
+      if (!hasName) html += `<a class="sc-search-link" href="${searchUrl}" target="_blank" rel="noopener noreferrer">Search the web for this email →</a>`;
 
       resultsBox.innerHTML = html;
       resultsBox.classList.add('visible');

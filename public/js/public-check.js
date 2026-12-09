@@ -99,7 +99,8 @@
 
 
     var q = '"' + d.email + '" scam OR fraud';
-    html += '<div class="pc-row"><a href="https://www.google.com/search?q=' + encodeURIComponent(q) + '" target="_blank" rel="noopener noreferrer">Search the web for this email &rarr;</a></div>';
+    var hasName = window.SenderLookup && window.SenderLookup.links(rawName, d.domain, d.freeProvider).length;
+    if (!hasName) html += '<div class="pc-row"><a href="https://www.google.com/search?q=' + encodeURIComponent(q) + '" target="_blank" rel="noopener noreferrer">Search the web for this email &rarr;</a></div>';
     show(html);
   }
 
