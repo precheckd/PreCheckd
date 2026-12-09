@@ -72,6 +72,9 @@
     line-height: 1.55;
   }
 
+  .sc-results .sc-result-row { margin-bottom: 0.5rem; padding: 0.6rem 0.9rem; border-radius: 8px; border-left: 4px solid #5B7A84; background: rgba(255, 255, 255, 0.04); }
+  .sc-results .sc-result-row:has(.sc-flag) { border-left-color: #FBBF24; background: rgba(251, 191, 36, 0.10); }
+
   .sc-result-row strong {
     color: #E8EBEA;
   }
@@ -142,7 +145,7 @@
     .sc-card > .lk-btns { grid-area: l; align-self: start; }
     .sc-card > .sc-results { grid-area: r; display: block; margin-top: 0; padding: 0 0 0 2.5rem; border-top: none; border-left: 1px solid #3B5860; }
     .sc-card > .sc-results:empty::before { content: "Your results will show here."; color: #7A9096; font-style: italic; }
-    .sc-card .sc-result-row { padding: 0.3rem 0; line-height: 1.5; }
+    .sc-card .sc-result-row { line-height: 1.45; }
   }
 </style>
 
