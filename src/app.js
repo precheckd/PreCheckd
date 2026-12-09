@@ -43,6 +43,7 @@ assertEnv();
 const app = express();
 
 app.set('trust proxy', 1);
+app.use(require('./middleware/redirectHosts').redirectHosts());
 
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, '..', 'views'));
