@@ -10,6 +10,7 @@
   .pc-row { padding: 0.45rem 0; line-height: 1.6; }
   .pc-good { color: #4ADE80; font-weight: 600; }
   .pc-warn { color: #FBBF24; font-weight: 600; }
+  .pc-stack { border-left: 3px solid #F87171; padding-left: 0.75rem; }
   .pc-error { color: #F87171; }
   .pc-note { font-size: 0.85rem; color: #8FA6AC; font-style: italic; }
   @media (max-width: 640px) { .pc-form { flex-direction: column; } }
@@ -22,7 +23,7 @@
 
   <div class="content-card">
     <h2>Check a recruiter's email</h2>
-    <p>Paste the email address the recruiter used. We'll look at how long their email domain has existed, whether it imitates a well-known company, whether it can receive email, and whether the address belongs to a verified recruiter on PreCheckd.</p>
+    <p>Paste the email address the recruiter used. We'll look at how long their email domain has existed, whether it imitates a well-known company, whether it can receive email, whether it has a real website, and whether the address belongs to a verified recruiter on PreCheckd.</p>
     <form class="pc-form" id="public-check-form">
       <input type="email" id="public-check-input" placeholder="name@company.com" autocomplete="off" required>
       <button type="submit" id="public-check-btn" class="btn btn-primary">Check</button>

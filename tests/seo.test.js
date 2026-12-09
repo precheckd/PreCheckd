@@ -15,6 +15,7 @@ const Recruiter = require('../src/models/Recruiter');
 const seo = require('../src/services/seo');
 const publicCheck = require('../src/services/publicCheck');
 require('../src/services/domainDns').check = async () => ({ mail: 'yes', web: 'yes' }); // no real DNS in tests
+require('../src/services/domainSite').check = async () => ({ status: 'live', host: 'x.com' }); // no real website loads in tests
 
 // A tiny stand-in for the paid domain lookup, so nothing here touches the network.
 const axios = require('axios');

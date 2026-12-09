@@ -11,6 +11,7 @@ const FraudReport = require('../src/models/FraudReport');
 const Recruiter = require('../src/models/Recruiter');
 require.cache[require.resolve('../src/utils/domainAgeCheck')] = { id: 'x', filename: 'x', loaded: true, exports: { checkDomainAge: async () => ({ verified: true, ageInDays: 900, registeredYear: 2022 }) } };
 require.cache[require.resolve('../src/services/domainDns')] = { id: 'y', filename: 'y', loaded: true, exports: { check: async () => ({ mail: 'yes', web: 'yes' }) } };
+require.cache[require.resolve('../src/services/domainSite')] = { id: 'z', filename: 'z', loaded: true, exports: Object.assign({}, require('../src/services/domainSite'), { check: async () => ({ status: 'live', host: 'x.com' }) }) };
 
 let n = 0;
 async function t(name, fn) { await fn(); n++; console.log('ok  ' + name); }

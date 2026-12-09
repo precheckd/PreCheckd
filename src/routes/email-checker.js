@@ -5,6 +5,8 @@ const Recruiter = require('../models/Recruiter');
 const FraudReport = require('../models/FraudReport');
 const { sendLookupNudgeEmail } = require('../services/emailService');
 const senderReports = require('../services/senderReports');
+const domainSite = require('../services/domainSite');
+const { FREE_PROVIDERS } = require('../services/publicCheck');
 
 function requireCandidateLogin(req, res, next) {
   if (!req.session.candidateId) {
@@ -64,6 +66,13 @@ router.post('/check', async (req, res) => {
       domainCheckError = 'Could not check domain registration info right now.';
     }
 
+    // Does the domain show a real website? Free mail providers have nothing to check. Never fails the whole check.
+    let site = null;
+    if (!FREE_PROVIDERS.has(domain)) site = await domainSite.check(domain).catch(() => ({ status: 'unknown' }));
+    // A domain under about six months old with no real website behind it is a much stronger warning than either alone.
+    const young = domainCheck && typeof domainCheck.ageInDays === 'number' && domainCheck.ageInDays < 180;
+    const stacked = Boolean(young && domainSite.isNoSite(site));
+
     // Exact-email match only — this is "have we contacted this specific
     // address," not a domain-wide signal, so it stays narrow on purpose.
     let contactCount = 0;
@@ -87,7 +96,7 @@ router.post('/check', async (req, res) => {
     // (anyone, not only PreCheckd members). Counts of distinct people only.
     const reports = await senderReports.lookup(normalizedEmail);
 
-    res.json({ email: normalizedEmail, domain, domainCheck, domainCheckError, contactCount, reports });
+    res.json({ email: normalizedEmail, domain, domainCheck, domainCheckError, contactCount, reports, site, stacked });
   } catch (error) {
     console.error('Error running email check:', error);
     res.status(500).json({ error: 'Something went wrong running this check. Please try again.' });

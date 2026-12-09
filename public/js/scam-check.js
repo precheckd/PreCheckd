@@ -51,6 +51,24 @@
         html += `<div class="sc-error">${escapeHtml(data.domainCheckError)}</div>`;
       }
 
+      if (data.stacked) {
+        html += `<div class="sc-result-row"><strong>Be careful:</strong> <span class="sc-flag">this is a new domain with no working website behind it.</span> That combination is common with scam and throwaway senders. Don't click links or share personal details until you've confirmed this person another way.</div>`;
+      }
+
+      if (data.site) {
+        const st = data.site.status;
+        if (st === 'placeholder') {
+          html += `<div class="sc-result-row"><strong>Website:</strong> <span class="sc-flag">the domain has no real website. It shows an empty or placeholder page.</span> Real companies almost always have one, so be careful.</div>`;
+        } else if (st === 'unreachable') {
+          html += `<div class="sc-result-row"><strong>Website:</strong> <span class="sc-flag">we couldn't load a working website at this domain.</span> Real companies almost always have one, so be careful.</div>`;
+        } else if (st === 'blocked') {
+          html += `<div class="sc-result-row"><strong>Website:</strong> the site wouldn't let our checker look at it, so we can't say either way.</div>`;
+        } else if (st === 'live') {
+          const fwd = data.site.host && data.site.host !== data.domain && data.site.host !== `www.${data.domain}` ? ` It forwards to ${escapeHtml(data.site.host)}.` : '';
+          html += `<div class="sc-result-row"><strong>Website:</strong> a website loads at this domain.${fwd} That is a good sign, but anyone can put one up, so check the company name matches who you were told.</div>`;
+        }
+      }
+
       if (data.contactCount > 0) {
         const times = data.contactCount === 1 ? 'time' : 'times';
         html += `<div class="sc-result-row"><strong>PreCheckd contact history:</strong> we've contacted this account ${data.contactCount} ${times} in the past 90 days regarding a candidate report.</div>`;

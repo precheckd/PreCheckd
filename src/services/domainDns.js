@@ -1,5 +1,5 @@
 // Free DNS checks for the public recruiter checker: can this domain receive email, and does it point at a website?
-// DNS only. We never connect to the domain itself, so a made-up address can't make our server fetch anything.
+// DNS only in this file: nothing here connects to the domain. (Loading the home page is domainSite.js, which is careful about it.)
 // A clear "no such record" answer is reported as 'no'; timeouts and other errors are 'unknown' so a flaky lookup
 // never makes a real company look bad.
 const dns = require('dns').promises;

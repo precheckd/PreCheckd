@@ -17,6 +17,10 @@
     var html = '';
     var dom = esc(d.domain);
 
+    if (d.stacked) {
+      html += '<div class="pc-row pc-stack"><strong>Be careful:</strong> <span class="pc-warn">this is a new domain with no working website behind it.</span> That combination is common with scam and throwaway senders. Don\'t click links or share personal details until you\'ve confirmed this person another way.</div>';
+    }
+
     if (d.verified) {
       var who = esc(d.verified.name) + (d.verified.company ? ' at ' + esc(d.verified.company) : '');
       html += '<div class="pc-row"><span class="pc-good">Verified on PreCheckd.</span> This address belongs to ' + who + '. <a href="' + esc(d.verified.profileUrl) + '">See their profile</a>.</div>';
@@ -57,6 +61,20 @@
       }
       if (d.dns.web === 'no') {
         html += '<div class="pc-row"><strong>Website:</strong> <span class="pc-warn">no website address is set up for this domain.</span> Most real companies have one.</div>';
+      }
+    }
+
+    if (!d.freeProvider && d.site) {
+      var st = d.site.status;
+      if (st === 'placeholder') {
+        html += '<div class="pc-row"><strong>Website:</strong> <span class="pc-warn">the domain has no real website. It shows an empty or placeholder page.</span> Real companies almost always have one, so be careful.</div>';
+      } else if (st === 'unreachable') {
+        html += '<div class="pc-row"><strong>Website:</strong> <span class="pc-warn">we couldn\'t load a working website at this domain.</span> Real companies almost always have one, so be careful.</div>';
+      } else if (st === 'blocked') {
+        html += '<div class="pc-row"><strong>Website:</strong> the site wouldn\'t let our checker look at it, so we can\'t say either way.</div>';
+      } else if (st === 'live') {
+        var fwd = d.site.host && d.site.host !== d.domain && d.site.host !== 'www.' + d.domain ? ' It forwards to ' + esc(d.site.host) + '.' : '';
+        html += '<div class="pc-row"><strong>Website:</strong> a website loads at this domain.' + fwd + ' That is a good sign, but anyone can put one up, so check the company name matches who you were told.</div>';
       }
     }
 

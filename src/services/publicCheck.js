@@ -2,11 +2,14 @@
 // than the signed-in checker: it looks at the domain, whether the exact address belongs to a fully verified PreCheckd
 // recruiter, and how many different people have reported the address (a count only, never who, never what they said).
 // It never emails anyone.
+// It does load the domain's home page once (see services/domainSite.js, which refuses private addresses and caps time and size)
+// to tell a real website from an empty or placeholder one.
 // The domain-age lookup is a paid service, so lookups are limited per visitor and per day, and answers are cached.
 const { checkDomainAge } = require('../utils/domainAgeCheck');
 const Recruiter = require('../models/Recruiter');
 const seo = require('./seo');
 const domainDns = require('./domainDns');
+const domainSite = require('./domainSite');
 const lookalike = require('./lookalike');
 const senderReports = require('./senderReports');
 
@@ -79,9 +82,15 @@ async function run(email, domain) {
   let age = null;
   let dns = null;
   let similar = null;
+  let site = null;
   if (!freeProvider) {
-    const [r, d] = await Promise.all([domainAge(domain), domainDns.check(domain).catch(() => ({ mail: 'unknown', web: 'unknown' }))]);
+    const [r, d, s] = await Promise.all([
+      domainAge(domain),
+      domainDns.check(domain).catch(() => ({ mail: 'unknown', web: 'unknown' })),
+      domainSite.check(domain).catch(() => ({ status: 'unknown' })),
+    ]);
     dns = d;
+    site = s;
     similar = lookalike.check(domain);
     if (r && (r.verified || r.reason === 'too_new') && typeof r.ageInDays === 'number') {
       age = { status: r.verified ? 'established' : 'new', days: r.ageInDays, text: ageText(r.ageInDays), band: ageBand(r.ageInDays) };
@@ -105,7 +114,10 @@ async function run(email, domain) {
   }
   // Reports are looked up fresh every time (never cached): a new report or a staff dismissal should show at once.
   const reports = await senderReports.lookup(email);
-  return { email, domain, freeProvider, age, dns, similar, verified, reports };
+  // A young domain with no real website behind it is a much stronger warning than either alone.
+  const noSite = (dns && dns.web === 'no') || domainSite.isNoSite(site);
+  const stacked = Boolean(age && (age.band === 'very_new' || age.band === 'recent') && noSite);
+  return { email, domain, freeProvider, age, dns, site, stacked, similar, verified, reports };
 }
 
 module.exports = { parseEmail, allow, reset, run, ageText, ageBand, FREE_PROVIDERS };
