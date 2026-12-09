@@ -132,6 +132,20 @@
     .sc-form {
       flex-direction: column;
     }
+
+    .sc-form input {
+      flex: none;
+    }
+  }
+  @media (min-width: 1300px) {
+    .sc-container { max-width: 1150px; }
+    .sc-card { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-areas: "f r" "d r"; column-gap: 2.5rem; align-content: start; }
+    .sc-card > .sc-form { grid-area: f; flex-wrap: wrap; align-self: start; }
+    .sc-card > .sc-disclaimer { grid-area: d; align-self: start; }
+    .sc-card > .sc-results { grid-area: r; display: block; margin-top: 0; padding: 0 0 0 2.5rem; border-top: none; border-left: 1px solid #3B5860; }
+    .sc-card > .sc-results:empty::before { content: "Your results will show here."; color: #7A9096; font-style: italic; }
+    .sc-card .sc-result-row { padding: 0.3rem 0; line-height: 1.5; }
+    .sc-card .lk-box { margin-top: 0; }
   }
 </style>
 

@@ -1,5 +1,22 @@
 <%# page title: Is This Recruiter Real? %>
 <style>
+  .pc-wide.legal-page { max-width: 1200px; padding-top: 1.5rem; }
+  .pc-wide .updated-date { margin-bottom: 1.25rem; }
+  .pc-wide .content-card { padding: 1.75rem 2rem; }
+  @media (min-width: 980px) {
+    .pc-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-areas: "h r" "p r" "f r" "n r"; grid-template-rows: auto auto auto 1fr; column-gap: 2.5rem; align-content: start; }
+    .pc-grid > h2 { grid-area: h; }
+    .pc-grid > p:not(.pc-note) { grid-area: p; }
+    .pc-grid > .pc-form { grid-area: f; margin-top: 0; }
+    .pc-grid > .pc-form input[type="email"] { flex: 1 1 100%; }
+    .pc-grid > .pc-form input[type="text"] { flex: 1 1 0; }
+    .pc-grid > .pc-note { grid-area: n; }
+    .pc-grid > .pc-results { grid-area: r; display: block; margin-top: 0; padding: 0 0 0 2rem; border-top: none; border-left: 1px solid #3B5860; }
+    .pc-grid > .pc-results:empty::before { content: "Your results will show here."; color: #7A9096; font-style: italic; }
+    .pc-grid .pc-row { padding: 0.3rem 0; line-height: 1.5; font-size: 0.93rem; }
+    .pc-grid .lk-box { margin: 0 0 0.6rem; padding: 0.8rem 1rem; }
+    .pc-grid .lk-sub { margin-bottom: 0.6rem; font-size: 0.88rem; }
+  }
   .pc-form { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 1rem 0 0.5rem; }
   .pc-form input { flex: 1 1 200px; min-width: 0; padding: 0.8rem 0.9rem; border: 1px solid #4A6F7B; border-radius: 8px; font-size: 1rem; background: #24404A; color: #F2F4F3; }
   .pc-form input::placeholder { color: #7A9096; }
@@ -18,15 +35,15 @@
   .lk-btns { display: flex; flex-wrap: wrap; gap: 0.6rem; }
   .pc-error { color: #F87171; }
   .pc-note { font-size: 0.85rem; color: #8FA6AC; font-style: italic; }
-  @media (max-width: 640px) { .pc-form { flex-direction: column; } }
+  @media (max-width: 640px) { .pc-form { flex-direction: column; } .pc-form input { flex: none; } }
   .pc-report { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
   .pc-report-hint { color: #9FB4BA; font-size: 0.85rem; }
 </style>
-<div class="legal-page">
+<div class="legal-page pc-wide">
   <h1 class="page-title">Is this recruiter real?</h1>
   <p class="updated-date">Check an email address before you reply, click or share anything.</p>
 
-  <div class="content-card">
+  <div class="content-card pc-grid">
     <h2>Check a recruiter's email</h2>
     <p>Paste the email address the recruiter used. We'll look at how long their email domain has existed, whether it imitates a well-known company, whether it can receive email, whether it has a real website, and whether the address belongs to a verified recruiter on PreCheckd.</p>
     <form class="pc-form" id="public-check-form">

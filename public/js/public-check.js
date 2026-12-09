@@ -19,7 +19,7 @@
   }
 
   function render(d, rawName) {
-    var html = '';
+    var html = lookupRow(d, rawName);
     var dom = esc(d.domain);
 
     if (d.stacked) {
@@ -94,8 +94,6 @@
     if (!rep.reported && !rep.domainReported) {
       html += '<div class="pc-row"><strong>Reported to PreCheckd:</strong> no reports on this address yet. That does not prove it is safe.</div>';
     }
-
-    html += lookupRow(d, rawName);
 
     html += '<div class="pc-row pc-report"><a class="btn btn-primary" href="/fraud?reported=' + encodeURIComponent(d.email) + '">Report this sender</a> <span class="pc-report-hint">Got a suspicious message from them? Tell us. Reports from different people are what warn the next job seeker.</span></div>';
 

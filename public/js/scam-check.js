@@ -39,7 +39,7 @@
         return;
       }
 
-      let html = '';
+      let html = window.SenderLookup ? window.SenderLookup.box(nameInput ? nameInput.value : '', data.domain, data.freeProvider) : '';
       const domain = escapeHtml(data.domain);
 
       if (data.domainCheck) {
@@ -87,7 +87,6 @@
         html += `<div class="sc-result-row"><strong>Reported to PreCheckd:</strong> no reports on this address. That does not prove it is safe.</div>`;
       }
 
-      if (window.SenderLookup) html += window.SenderLookup.box(nameInput ? nameInput.value : '', data.domain, data.freeProvider);
 
       html += `<div class="sc-result-row"><a href="/fraud?reported=${encodeURIComponent(data.email)}">Report this sender</a></div>`;
 
