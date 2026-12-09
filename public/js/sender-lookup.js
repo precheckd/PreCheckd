@@ -30,7 +30,6 @@
     var out = [];
     if (company) {
       out.push({ label: 'Find them on LinkedIn', url: linkedIn(name + ' ' + company) });
-      out.push({ label: 'LinkedIn, name only', url: linkedIn(name) });
       out.push({ label: 'Search the web for them', url: google('"' + name + '" ' + company) });
     } else {
       out.push({ label: 'Find them on LinkedIn', url: linkedIn(name) });
