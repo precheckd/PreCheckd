@@ -107,5 +107,31 @@ const pub = (ip = '93.184.216.34') => async () => [{ address: ip, family: 4 }];
     });
   });
 
+  await t('name lookup: links are built from the name and the company word, and junk names are ignored', () => {
+    const L = require('../public/js/sender-lookup');
+    assert.strictEqual(L.cleanName("  Kellen   Donovan <script>x</script> "), 'Kellen Donovan script x script');
+    assert.strictEqual(L.cleanName('<>'), ''); assert.strictEqual(L.cleanName('A'), ''); assert.strictEqual(L.cleanName(null), '');
+    assert.strictEqual(L.cleanName("Zoë O'Neill-Hughes"), "Zoë O'Neill-Hughes");
+    assert.strictEqual(L.companyWord('anchorcold.co', false), 'anchorcold');
+    assert.strictEqual(L.companyWord('mail.acme.co.uk', false), 'acme');
+    assert.strictEqual(L.companyWord('acme.co.uk', false), 'acme');
+    assert.strictEqual(L.companyWord('gmail.com', true), '');
+    const ls = L.links('Kellen Donovan', 'anchorcold.co', false);
+    assert.strictEqual(ls.length, 3);
+    assert.strictEqual(ls[0].url, 'https://www.linkedin.com/search/results/people/?keywords=Kellen%20Donovan%20anchorcold');
+    assert.strictEqual(ls[1].url, 'https://www.linkedin.com/search/results/people/?keywords=Kellen%20Donovan');
+    assert.ok(ls[2].url.startsWith('https://www.google.com/search?q=%22Kellen%20Donovan%22%20anchorcold'));
+    assert.strictEqual(L.links('Pat Lee', 'gmail.com', true).length, 2);
+    assert.deepStrictEqual(L.links('', 'a.com', false), []);
+    ls.forEach((l) => assert.ok(/^https:\/\/www\.(linkedin|google)\.com\//.test(l.url)));
+  });
+  await t('name lookup: both pages have a name field, load the helper, and the name never goes to the server', () => {
+    const rd = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+    assert.ok(rd('views/public-check.ejs').includes('id="public-check-name"') && rd('views/public-check.ejs').includes('/js/sender-lookup.js'));
+    assert.ok(rd('views/scam-check.ejs').includes('id="email-checker-name"') && rd('views/scam-check.ejs').includes('/js/sender-lookup.js'));
+    assert.ok(!/body: JSON\.stringify\(\{[^}]*name/.test(rd('public/js/public-check.js')) && !/body: JSON\.stringify\(\{[^}]*name/.test(rd('public/js/scam-check.js')));
+    assert.ok(rd('public/js/public-check.js').includes('Check the person') && rd('public/js/scam-check.js').includes('Check the person'));
+  });
+
   console.log('\n' + n + ' passed'); process.exit(0);
 })().catch((e) => { console.error('FAIL', e); process.exit(1); });

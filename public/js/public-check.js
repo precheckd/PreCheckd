@@ -3,6 +3,7 @@
   if (!form) return;
   var input = document.getElementById('public-check-input');
   var button = document.getElementById('public-check-btn');
+  var nameInput = document.getElementById('public-check-name');
   var box = document.getElementById('public-check-results');
 
   function esc(v) {
@@ -13,7 +14,14 @@
 
   function show(html) { box.innerHTML = html; box.classList.add('visible'); }
 
-  function render(d) {
+  function lookupRow(d, rawName) {
+    var ls = window.SenderLookup ? window.SenderLookup.links(rawName, d.domain, d.freeProvider) : [];
+    if (!ls.length) return '';
+    var parts = ls.map(function (l) { return '<a href="' + esc(l.url) + '" target="_blank" rel="noopener noreferrer">' + esc(l.label) + ' &rarr;</a>'; });
+    return '<div class="pc-row"><strong>Check the person:</strong> look for a profile that matches the company, a real work history and real connections. ' + parts.join(' &nbsp; ') + '</div>';
+  }
+
+  function render(d, rawName) {
     var html = '';
     var dom = esc(d.domain);
 
@@ -92,6 +100,8 @@
 
     html += '<div class="pc-row pc-report"><a class="btn btn-primary" href="/fraud?reported=' + encodeURIComponent(d.email) + '">Report this sender</a> <span class="pc-report-hint">Got a suspicious message from them? Tell us. Reports from different people are what warn the next job seeker.</span></div>';
 
+    html += lookupRow(d, rawName);
+
     var q = '"' + d.email + '" scam OR fraud';
     html += '<div class="pc-row"><a href="https://www.google.com/search?q=' + encodeURIComponent(q) + '" target="_blank" rel="noopener noreferrer">Search the web for this email &rarr;</a></div>';
     show(html);
@@ -114,7 +124,7 @@
       .then(function (r) { return r.json().then(function (data) { return { ok: r.ok, data: data }; }); })
       .then(function (res) {
         if (!res.ok) show('<p class="pc-error">' + esc(res.data.error || 'Something went wrong.') + '</p>');
-        else render(res.data);
+        else render(res.data, nameInput ? nameInput.value : '');
       })
       .catch(function () { show('<p class="pc-error">Could not reach the checker. Please try again.</p>'); })
       .then(function () { button.disabled = false; button.textContent = 'Check'; });

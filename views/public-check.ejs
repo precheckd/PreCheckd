@@ -1,7 +1,7 @@
 <%# page title: Is This Recruiter Real? %>
 <style>
-  .pc-form { display: flex; gap: 0.75rem; margin: 1rem 0 0.5rem; }
-  .pc-form input { flex: 1; min-width: 0; padding: 0.8rem 0.9rem; border: 1px solid #4A6F7B; border-radius: 8px; font-size: 1rem; background: #24404A; color: #F2F4F3; }
+  .pc-form { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 1rem 0 0.5rem; }
+  .pc-form input { flex: 1 1 200px; min-width: 0; padding: 0.8rem 0.9rem; border: 1px solid #4A6F7B; border-radius: 8px; font-size: 1rem; background: #24404A; color: #F2F4F3; }
   .pc-form input::placeholder { color: #7A9096; }
   .pc-form input:focus { outline: none; border-color: #2ECC71; box-shadow: 0 0 0 3px rgba(46, 204, 113, 0.15); }
   .pc-form button { flex-shrink: 0; }
@@ -26,10 +26,11 @@
     <p>Paste the email address the recruiter used. We'll look at how long their email domain has existed, whether it imitates a well-known company, whether it can receive email, whether it has a real website, and whether the address belongs to a verified recruiter on PreCheckd.</p>
     <form class="pc-form" id="public-check-form">
       <input type="email" id="public-check-input" placeholder="name@company.com" autocomplete="off" required>
+      <input type="text" id="public-check-name" placeholder="Their name (optional)" autocomplete="off" maxlength="80">
       <button type="submit" id="public-check-btn" class="btn btn-primary">Check</button>
     </form>
     <div class="pc-results" id="public-check-results" aria-live="polite"></div>
-    <p class="pc-note">These are signals, not a verdict. Report counts come from other job seekers and are not proof. A new domain or a free email address doesn't prove a scam, and an established one doesn't prove a recruiter is honest. We don't save the address you check.</p>
+    <p class="pc-note">These are signals, not a verdict. Report counts come from other job seekers and are not proof. A new domain or a free email address doesn't prove a scam, and an established one doesn't prove a recruiter is honest. We don't save the address you check. The name is only used to build the lookup links and never leaves your browser.</p>
   </div>
 
   <div class="content-card">
@@ -63,4 +64,5 @@
     <p><a href="/recruiter-search" class="btn btn-primary">Browse verified recruiters</a> &nbsp; <a href="/candidate-signup">Create a free candidate profile</a></p>
   </div>
 </div>
+<script src="/js/sender-lookup.js"></script>
 <script src="/js/public-check.js"></script>

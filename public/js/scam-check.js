@@ -4,6 +4,7 @@
 
   const input = document.getElementById('email-checker-input');
   const button = document.getElementById('email-checker-btn');
+  const nameInput = document.getElementById('email-checker-name');
   const resultsBox = document.getElementById('email-checker-results');
 
   function escapeHtml(str) {
@@ -87,6 +88,12 @@
       }
 
       html += `<div class="sc-result-row"><a href="/fraud?reported=${encodeURIComponent(data.email)}">Report this sender</a></div>`;
+
+      const lookups = window.SenderLookup ? window.SenderLookup.links(nameInput ? nameInput.value : '', data.domain, data.freeProvider) : [];
+      if (lookups.length) {
+        const parts = lookups.map((l) => `<a href="${escapeHtml(l.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(l.label)} →</a>`);
+        html += `<div class="sc-result-row"><strong>Check the person:</strong> look for a profile that matches the company, a real work history and real connections. ${parts.join(' &nbsp; ')}</div>`;
+      }
 
       const searchQuery = `"${data.email}" scam OR fraud`;
       const searchUrl = `https://www.google.com/search?q=${encodeURIComponent(searchQuery)}`;

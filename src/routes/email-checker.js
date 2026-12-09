@@ -96,7 +96,7 @@ router.post('/check', async (req, res) => {
     // (anyone, not only PreCheckd members). Counts of distinct people only.
     const reports = await senderReports.lookup(normalizedEmail);
 
-    res.json({ email: normalizedEmail, domain, domainCheck, domainCheckError, contactCount, reports, site, stacked });
+    res.json({ email: normalizedEmail, domain, domainCheck, domainCheckError, contactCount, reports, site, stacked, freeProvider: FREE_PROVIDERS.has(domain) });
   } catch (error) {
     console.error('Error running email check:', error);
     res.status(500).json({ error: 'Something went wrong running this check. Please try again.' });
