@@ -87,13 +87,9 @@
         html += `<div class="sc-result-row"><strong>Reported to PreCheckd:</strong> no reports on this address. That does not prove it is safe.</div>`;
       }
 
-      html += `<div class="sc-result-row"><a href="/fraud?reported=${encodeURIComponent(data.email)}">Report this sender</a></div>`;
+      if (window.SenderLookup) html += window.SenderLookup.box(nameInput ? nameInput.value : '', data.domain, data.freeProvider);
 
-      const lookups = window.SenderLookup ? window.SenderLookup.links(nameInput ? nameInput.value : '', data.domain, data.freeProvider) : [];
-      if (lookups.length) {
-        const parts = lookups.map((l) => `<a href="${escapeHtml(l.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(l.label)} →</a>`);
-        html += `<div class="sc-result-row"><strong>Check the person:</strong> look for a profile that matches the company, a real work history and real connections. ${parts.join(' &nbsp; ')}</div>`;
-      }
+      html += `<div class="sc-result-row"><a href="/fraud?reported=${encodeURIComponent(data.email)}">Report this sender</a></div>`;
 
       const searchQuery = `"${data.email}" scam OR fraud`;
       const searchUrl = `https://www.google.com/search?q=${encodeURIComponent(searchQuery)}`;

@@ -15,10 +15,7 @@
   function show(html) { box.innerHTML = html; box.classList.add('visible'); }
 
   function lookupRow(d, rawName) {
-    var ls = window.SenderLookup ? window.SenderLookup.links(rawName, d.domain, d.freeProvider) : [];
-    if (!ls.length) return '';
-    var parts = ls.map(function (l) { return '<a href="' + esc(l.url) + '" target="_blank" rel="noopener noreferrer">' + esc(l.label) + ' &rarr;</a>'; });
-    return '<div class="pc-row"><strong>Check the person:</strong> look for a profile that matches the company, a real work history and real connections. ' + parts.join(' &nbsp; ') + '</div>';
+    return window.SenderLookup ? window.SenderLookup.box(rawName, d.domain, d.freeProvider) : '';
   }
 
   function render(d, rawName) {
@@ -98,9 +95,10 @@
       html += '<div class="pc-row"><strong>Reported to PreCheckd:</strong> no reports on this address yet. That does not prove it is safe.</div>';
     }
 
+    html += lookupRow(d, rawName);
+
     html += '<div class="pc-row pc-report"><a class="btn btn-primary" href="/fraud?reported=' + encodeURIComponent(d.email) + '">Report this sender</a> <span class="pc-report-hint">Got a suspicious message from them? Tell us. Reports from different people are what warn the next job seeker.</span></div>';
 
-    html += lookupRow(d, rawName);
 
     var q = '"' + d.email + '" scam OR fraud';
     html += '<div class="pc-row"><a href="https://www.google.com/search?q=' + encodeURIComponent(q) + '" target="_blank" rel="noopener noreferrer">Search the web for this email &rarr;</a></div>';

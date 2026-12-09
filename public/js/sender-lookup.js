@@ -39,7 +39,22 @@
     return out;
   }
 
-  var api = { cleanName: cleanName, companyWord: companyWord, links: links };
+  function esc(v) { return String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+
+  // The "Check the person" block both checker pages show: big buttons when a name was entered, a short nudge when not.
+  function box(rawName, domain, freeProvider) {
+    var ls = links(rawName, domain, freeProvider);
+    var head = '<div class="lk-title">Check the person</div>';
+    if (!ls.length) {
+      return '<div class="lk-box lk-empty">' + head + '<div class="lk-sub">Add their name in the box above and check again for a one-click LinkedIn and web lookup.</div></div>';
+    }
+    var btns = ls.map(function (l, i) {
+      return '<a class="btn ' + (i === 0 ? 'btn-primary' : 'btn-secondary') + '" href="' + esc(l.url) + '" target="_blank" rel="noopener noreferrer">' + esc(l.label) + ' &rarr;</a>';
+    }).join('');
+    return '<div class="lk-box">' + head + '<div class="lk-sub">Look for a profile that matches the company, a real work history and real connections. A scammer\'s name often has no match, or a profile that doesn\'t fit.</div><div class="lk-btns">' + btns + '</div></div>';
+  }
+
+  var api = { cleanName: cleanName, companyWord: companyWord, links: links, box: box };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.SenderLookup = api;
 })(typeof window !== 'undefined' ? window : this);

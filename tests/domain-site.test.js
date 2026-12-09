@@ -130,7 +130,19 @@ const pub = (ip = '93.184.216.34') => async () => [{ address: ip, family: 4 }];
     assert.ok(rd('views/public-check.ejs').includes('id="public-check-name"') && rd('views/public-check.ejs').includes('/js/sender-lookup.js'));
     assert.ok(rd('views/scam-check.ejs').includes('id="email-checker-name"') && rd('views/scam-check.ejs').includes('/js/sender-lookup.js'));
     assert.ok(!/body: JSON\.stringify\(\{[^}]*name/.test(rd('public/js/public-check.js')) && !/body: JSON\.stringify\(\{[^}]*name/.test(rd('public/js/scam-check.js')));
-    assert.ok(rd('public/js/public-check.js').includes('Check the person') && rd('public/js/scam-check.js').includes('Check the person'));
+    assert.ok(rd('public/js/public-check.js').includes('SenderLookup.box') && rd('public/js/scam-check.js').includes('SenderLookup.box') && rd('public/js/sender-lookup.js').includes('Check the person'));
+  });
+  await t('name lookup: the box shows big buttons with a name (LinkedIn first), a nudge without one, and escapes everything', () => {
+    const L = require('../public/js/sender-lookup');
+    const b = L.box('Kellen Donovan', 'anchorcold.co', false);
+    assert.ok(b.includes('class="lk-box"') && b.includes('Check the person'));
+    assert.ok(b.indexOf('btn-primary') < b.indexOf('btn-secondary'));
+    assert.ok(b.includes('linkedin.com/search/results/people/?keywords=Kellen%20Donovan%20anchorcold'));
+    assert.ok((b.match(/btn-secondary/g) || []).length === 2 && b.includes('target="_blank" rel="noopener noreferrer"'));
+    const n = L.box('', 'anchorcold.co', false);
+    assert.ok(n.includes('lk-empty') && !n.includes('href=') && n.includes('Add their name'));
+    const x = L.box('<img src=x onerror=1>', 'a.com', false);
+    assert.ok(!x.includes('<img'));
   });
 
   console.log('\n' + n + ' passed'); process.exit(0);
