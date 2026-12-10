@@ -21,6 +21,19 @@ router.get('/book', async (req, res) => {
   res.redirect(302, sources.bookingUrl());
 });
 
+// precheckd.com/go/feature?from=menu : the "Suggest a feature" buttons for signed-in members. Counted as `feature-<from>`
+// (once per visitor and place, in the Booking clicks column), then sent to the feature-call Calendly page.
+router.get('/feature', async (req, res) => {
+  const tag = sources.clean(`feature-${sources.clean(req.query.from) || 'link'}`);
+  if (tag && !sources.isBot(req)) {
+    try {
+      const seen = (req.session.booked = req.session.booked || {});
+      if (!seen[tag]) { seen[tag] = true; await sources.record(tag, 'book'); }
+    } catch (err) { console.error('Feature click tracking failed:', err.message); }
+  }
+  res.redirect(302, sources.featureUrl());
+});
+
 router.get('/:src', async (req, res) => {
   const tag = sources.clean(req.params.src);
   if (tag && !sources.isBot(req)) {

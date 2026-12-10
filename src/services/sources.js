@@ -35,6 +35,8 @@ function middleware() {
 
 // Where the "book a live walkthrough" buttons end up (the free Calendly page). Clicks are counted first, see routes/go.js.
 const bookingUrl = () => process.env.CALENDLY_URL || 'https://calendly.com/kent-precheckd/intro';
+// The "suggest a feature" page members can book (second Calendly meeting type). Counted first, see routes/go.js.
+const featureUrl = () => process.env.FEATURE_CALENDLY_URL || 'https://calendly.com/kent-precheckd/developer-forum';
 const demoUrl = () => (process.env.DEMO_SITE_URL || 'https://demo.precheckd.com').replace(/\/$/, '');
 
 // Staff view: for each tag, visits (demo and site) and the accounts created with it, over the last `days` days.
@@ -55,4 +57,4 @@ async function overview({ days = 30, now = new Date() } = {}) {
   return { days, rows: list, total };
 }
 
-module.exports = { isBot, clean, record, middleware, demoUrl, bookingUrl, overview, dayOf };
+module.exports = { isBot, clean, record, middleware, demoUrl, bookingUrl, featureUrl, overview, dayOf };

@@ -442,8 +442,8 @@
               const navOn = (href) => (navPath === href || navPath.startsWith(href + '/')) ? ' is-active' : '';
               const navMailBadge = navBadge(navUnreadCount + (typeof commandCenterMailUnreadCount !== 'undefined' ? commandCenterMailUnreadCount : 0));
               const navMenuItems = navLoggedInCandidate
-                ? [[navEditHref, 'Edit profile', ''], ['/candidate-billing', 'My account', ''], [`/candidate/${loggedInCandidateSlug}/certificate`, 'Download certificate', ''], ['/signature', 'Email signature', ''], ['/safety', 'Safety Center', '']]
-                : [[navEditHref, 'Edit profile', ''], ['/billing', 'My account', ''], ['/recruiter-jobs', 'My job postings', ''], ['/signature', 'Email signature', ''], [navReportsHref, 'Reports about you', navBadge(navFraudReportCount)]];
+                ? [[navEditHref, 'Edit profile', ''], ['/candidate-billing', 'My account', ''], [`/candidate/${loggedInCandidateSlug}/certificate`, 'Download certificate', ''], ['/signature', 'Email signature', ''], ['/safety', 'Safety Center', '']].concat((typeof demoMode !== 'undefined' && demoMode) ? [] : [['/go/feature?from=menu', 'Suggest a feature', '']])
+                : [[navEditHref, 'Edit profile', ''], ['/billing', 'My account', ''], ['/recruiter-jobs', 'My job postings', ''], ['/signature', 'Email signature', ''], [navReportsHref, 'Reports about you', navBadge(navFraudReportCount)]].concat((typeof demoMode !== 'undefined' && demoMode) ? [] : [['/go/feature?from=menu', 'Suggest a feature', '']]);
               const navMenuActive = navMenuItems.some((i) => navOn(i[0]));
               const navMenuBadge = (!navLoggedInCandidate && navFraudReportCount > 0) ? '<span class="nav-btn-badge">' + (navFraudReportCount > 9 ? '9+' : navFraudReportCount) + '</span>' : '';
               const navAvatarPhoto = typeof navPhotoUrl !== 'undefined' ? navPhotoUrl : null;
@@ -551,6 +551,7 @@
         <li><a href="/candidate-landing">For Candidates</a></li>
         <li><a href="/ask">Ask us anything</a></li>
         <li><a href="/founder">From the founder</a></li>
+        <% if (!(typeof demoMode !== 'undefined' && demoMode) && ((typeof loggedInRecruiterSlug !== 'undefined' && loggedInRecruiterSlug) || (typeof loggedInCandidateSlug !== 'undefined' && loggedInCandidateSlug))) { %><li><a href="/go/feature?from=footer">Suggest a feature</a></li><% } %>
         <li><a href="/resources">Resource center</a></li>
         <li><a href="mailto:hello@precheckd.com">Contact</a></li>
       </ul>

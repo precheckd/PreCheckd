@@ -158,5 +158,26 @@ function appWith(mount) {
     assert(/\/go\/book\?from=invite/.test(read('views/request-invite.ejs')));
   });
 
+  await t('/go/feature counts a feature-call click once per visitor and place, then sends the member to Calendly', async () => {
+    calls.length = 0; delete process.env.FEATURE_CALENDLY_URL;
+    const { app } = appWith((a) => a.use('/go', require('../src/routes/go'))); const s = app.listen(0); const port = s.address().port;
+    const r = await request(port, 'GET', '/go/feature?from=menu');
+    assert.strictEqual(r.status, 302); assert.strictEqual(r.headers.location, 'https://calendly.com/kent-precheckd/developer-forum');
+    assert.deepStrictEqual([calls[0][0].src, calls[0][0].target], ['feature-menu', 'book']);
+    await request(port, 'GET', '/go/feature?from=menu'); assert.strictEqual(calls.length, 1);
+    await request(port, 'GET', '/go/feature?from=footer'); assert.strictEqual(calls[1][0].src, 'feature-footer');
+    const bot = await request(port, 'GET', '/go/feature?from=menu', { 'user-agent': 'Slackbot-LinkExpanding 1.0', 'x-visitor': 'b' });
+    assert.strictEqual(bot.status, 302); assert.strictEqual(calls.length, 2);
+    process.env.FEATURE_CALENDLY_URL = 'https://calendly.example.test/f'; const o = await request(port, 'GET', '/go/feature', { 'x-visitor': 'z' });
+    assert.strictEqual(o.headers.location, 'https://calendly.example.test/f'); delete process.env.FEATURE_CALENDLY_URL; s.close();
+  });
+
+  await t('Suggest a feature is in the account menu and footer for signed-in members only, and not in the demo', () => {
+    const layout = read('views/layouts/main.ejs');
+    assert.strictEqual((layout.match(/\/go\/feature\?from=menu/g) || []).length, 2); // candidate and recruiter menus
+    assert(/demoMode[^\n]*\? \[\] : \[\['\/go\/feature\?from=menu'/.test(layout));
+    assert(/\/go\/feature\?from=footer/.test(layout) && /loggedInRecruiterSlug[^\n]*loggedInCandidateSlug[^\n]*Suggest a feature/.test(layout) && /!\(typeof demoMode/.test(layout));
+  });
+
   console.log(fail ? 'fail=' + fail : 'fail=0'); process.exit(fail ? 1 : 0);
 })();
