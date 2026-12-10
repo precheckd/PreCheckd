@@ -94,6 +94,34 @@ const jobPostingSchema = new mongoose.Schema({
   startFirm: { type: Boolean, default: false },
   closeDate: { type: Date, required: true },                        // applications close (end of that day, New York)
   outcomeAckAt: { type: Date, default: null },                      // "I must record how this job ended"
+
+  // Every posting runs 60 days unless the recruiter marks it an urgent hire and picks a shorter close date.
+  urgent: { type: Boolean, default: false },
+  // Extensions past the close date (services/postingExtension.js). The first is automatic; later ones need staff approval.
+  extensions: {
+    type: [{
+      at: { type: Date, required: true },
+      reason: { type: String, required: true },
+      reasonNote: { type: String, default: '', maxlength: 300 },
+      kind: { type: String, enum: ['auto', 'approved'], required: true },
+      closeBefore: { type: Date, required: true },
+      closeAfter: { type: Date, required: true },
+      _id: false,
+    }],
+    default: [],
+  },
+  // A request for a second (or later) extension, waiting for staff. A denial is kept so the recruiter can see why.
+  extensionRequest: {
+    status: { type: String, enum: [null, 'pending', 'denied'], default: null },
+    reason: { type: String, default: null },
+    reasonNote: { type: String, default: '', maxlength: 300 },
+    requestedAt: { type: Date, default: null },
+    decidedAt: { type: Date, default: null },
+    denyReason: { type: String, default: null },
+    denyText: { type: String, default: '', maxlength: 400 },
+  },
+  // The check-in email (10 days before a close date): which close date it was sent for, so it goes out once per window.
+  checkIn: { sentForClose: { type: Date, default: null }, sentAt: { type: Date, default: null } },
   requirementsAttestedAt: { type: Date, required: true },           // "these requirements are genuinely required and lawful"
 
   // Description

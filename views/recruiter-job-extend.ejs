@@ -1,0 +1,47 @@
+<style>
+  .ex-wrap { flex: 1; padding: 2rem 1.5rem 4rem; background: #1F363C; min-height: 100vh; display: flex; justify-content: center; }
+  .ex-inner { max-width: 640px; width: 100%; color: #F2F4F3; }
+  .ex-card { background: #2A4750; border: 1px solid #3B5860; border-radius: 8px; padding: 1.25rem 1.5rem; margin-bottom: 1rem; }
+  .ex-note { background: #24404A; border-left: 4px solid #2ECC71; padding: 0.8rem 1rem; border-radius: 6px; margin-bottom: 1rem; color: #CFE3DA; line-height: 1.5; }
+  .ex-warn { background: #3A3320; border-left: 4px solid #E0B341; padding: 0.8rem 1rem; border-radius: 6px; margin-bottom: 1rem; color: #F5E7B8; }
+  .ex-err { color: #FF8A8A; font-size: 0.85rem; margin: 0.3rem 0; }
+  .ex-opt { display: block; padding: 0.45rem 0; line-height: 1.4; }
+  .ex-in { width: 100%; box-sizing: border-box; background: #1F363C; color: #F2F4F3; border: 1px solid #3B5860; border-radius: 6px; padding: 0.55rem; margin-top: 0.3rem; }
+  .ex-btn { background: #2ECC71; color: #10261C; border: 0; border-radius: 6px; padding: 0.7rem 1.4rem; font-weight: 700; font-size: 1rem; cursor: pointer; }
+  .ex-muted { color: #C7D1CF; font-size: 0.85rem; }
+  .ex-back { color: #2ECC71; text-decoration: none; font-size: 0.9rem; }
+</style>
+<div class="ex-wrap"><div class="ex-inner">
+  <a class="ex-back" href="/recruiter-jobs/<%= posting._id %>">&larr; Back to this posting</a>
+  <h1>Need more time?</h1>
+  <p class="ex-muted"><%= posting.title %> at <%= posting.hiringCompany %></p>
+
+  <% if (errors.form) { %><div class="ex-warn"><%= errors.form %></div><% } %>
+  <% if (pending) { %>
+    <div class="ex-note">Your request is already with us. We review these every day and will email you the answer.</div>
+  <% } else if (denied) { %>
+    <div class="ex-warn">We could not extend this posting. <%= denied %></div>
+  <% } else { %>
+    <div class="ex-note">
+      <% if (first) { %>
+        Tell us why, and the posting stays open another <%= days %> days. It takes effect right away.
+      <% } else { %>
+        This posting has been extended before, so we look at this request first. We check for screening activity and email you the answer, usually the same day. Your posting stays open until then.
+      <% } %>
+      <% if (closed) { %><br><br>Applications for this job have closed.<% } else { %><br><br>It closes in <%= daysLeft %> day<%= daysLeft === 1 ? '' : 's' %>.<% } %>
+    </div>
+    <form method="POST" action="/recruiter-jobs/<%= posting._id %>/extend" class="ex-card">
+      <strong>Why do you need more time?</strong>
+      <% if (errors.reason) { %><div class="ex-err"><%= errors.reason %></div><% } %>
+      <% reasons.forEach(function(r) { %>
+        <label class="ex-opt"><input type="radio" name="reason" value="<%= r.code %>" <%= form.reason === r.code ? 'checked' : '' %>> <%= r.label %></label>
+      <% }); %>
+      <label class="ex-muted" style="display:block;margin-top:0.6rem;">Add a few words (required for Other)
+        <input class="ex-in" name="reasonNote" maxlength="300" value="<%= form.reasonNote || '' %>">
+      </label>
+      <% if (errors.reasonNote) { %><div class="ex-err"><%= errors.reasonNote %></div><% } %>
+      <p class="ex-muted">Candidates see that the posting was extended and the reason you choose.</p>
+      <button class="ex-btn" type="submit"><%= first ? 'Extend ' + days + ' days' : 'Send my request' %></button>
+    </form>
+  <% } %>
+</div></div>

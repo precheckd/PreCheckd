@@ -66,6 +66,7 @@ function publicShape(p) {
     startDate: p.startDate, startFirm: p.startFirm, closeDate: p.closeDate,
     summary: p.summary, responsibilities: p.responsibilities,
     createdAt: p.createdAt, editedAt: p.editedAt, status: p.status, circle,
+    urgent: Boolean(p.urgent), extension: require('./postingExtension').publicSummary(p),
     payLine: payText(p),
   };
 }

@@ -18,6 +18,7 @@
   <p class="oc-muted"><%= posting.title %> at <%= posting.hiringCompany %></p>
   <% if (overdue) { %><div class="oc-warn">Applications for this job have closed. Your account is paused until you answer. It takes under a minute.</div>
   <% } else { %><div class="oc-warn">Ending this job now closes it to new applicants and tells everyone still in the process that it closed.</div><% } %>
+  <% if (extendInfo.pending) { %><div class="oc-card">Your extension request is with us. We will email you the answer, and your account stays open while we look.</div><% } else if (extendInfo.deniedText) { %><div class="oc-card">We could not extend this posting. <%= extendInfo.deniedText %></div><% } else if (overdue || extendInfo.canExtend) { %><div class="oc-card">Still searching? <a href="/recruiter-jobs/<%= posting._id %>/extend" style="color:#2ECC71;font-weight:700;">Ask for more time instead</a></div><% } %>
   <form method="POST" action="/recruiter-jobs/<%= posting._id %>/outcome" class="oc-card">
     <% if (errors.kind) { %><div class="oc-err"><%= errors.kind %></div><% } %>
     <% kinds.forEach(function(k) { %>

@@ -7,6 +7,7 @@ const EXEMPT = [
   /^\/logout$/, /^\/terms(\/|$)/, /^\/privacy(\/|$)/, /^\/billing(\/|$)/, /^\/hire-confirm\//, /^\/webhooks\//, /^\/email\/unsubscribe\//,
   /^\/css\//, /^\/js\//, /^\/img\//, /^\/favicon/, /^\/robots\.txt$/,
   /^\/recruiter-jobs\/[a-f0-9]{24}\/outcome$/,
+  /^\/recruiter-jobs\/[a-f0-9]{24}\/extend$/,
 ];
 const isExempt = (path) => EXEMPT.some((re) => re.test(path));
 

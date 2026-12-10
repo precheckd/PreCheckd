@@ -251,29 +251,43 @@ function validatePosting(body, ctx) {
   if (fin.error) err('finalistTopics', fin.error);
   v.finalistTopics = fin.topics;
 
-  // Dates
+  // Dates. Every posting runs 60 days. An urgent hire may pick a shorter close date (7 to 59 days) but must then
+  // have a firm start date on or after it. Once posted, the close date only moves through an extension
+  // (services/postingExtension.js), so editing leaves it alone.
   const today = todayNewYork(now);
-  const close = parseYmd(b.closeDate);
-  if (!close) err('closeDate', 'Enter the date applications close.');
-  else {
-    const days = Math.round((close.utcMidnight - today.utcMidnight) / DAY);
-    // Editing: the posting may stay open through today, and the 60 days count from the day it was first posted
-    // (so a recruiter can extend a posting, but not keep it open forever).
-    const editing = ctx.editing && ctx.editing.createdAt;
-    const limitDays = editing ? Math.round((todayNewYork(new Date(ctx.editing.createdAt).getTime()).utcMidnight - today.utcMidnight) / DAY) + opt.LIMITS.maxCloseDays : opt.LIMITS.maxCloseDays;
-    if (days < (editing ? 0 : 1)) err('closeDate', editing ? 'The close date cannot be in the past. To end the posting now, close it instead.' : 'The close date must be after today.');
-    else if (days > limitDays) err('closeDate', editing ? `Applications can stay open at most ${opt.LIMITS.maxCloseDays} days from the day the job was first posted.` : `Applications can stay open at most ${opt.LIMITS.maxCloseDays} days.`);
-    else v.closeDate = endOfDayNewYork(close);
+  const editing = ctx.editing && ctx.editing.createdAt ? ctx.editing : null;
+  let close = null;
+  if (editing) {
+    v.urgent = Boolean(editing.urgent);
+    v.closeDate = editing.closeDate;
+    const [y, mo, d] = new Date(editing.closeDate).toLocaleDateString('en-CA', { timeZone: 'America/New_York' }).split('-').map(Number);
+    close = { y, mo, d, utcMidnight: new Date(Date.UTC(y, mo - 1, d)) };
+  } else if (flag(b.urgent)) {
+    v.urgent = true;
+    close = parseYmd(b.closeDate);
+    if (!close) err('closeDate', 'Enter the date applications close.');
+    else {
+      const days = Math.round((close.utcMidnight - today.utcMidnight) / DAY);
+      if (days < opt.LIMITS.urgentMinDays || days > opt.LIMITS.urgentMaxDays) { err('closeDate', `An urgent hire can close ${opt.LIMITS.urgentMinDays} to ${opt.LIMITS.urgentMaxDays} days from today. Every other job stays open ${opt.LIMITS.maxCloseDays} days.`); close = null; }
+      else v.closeDate = endOfDayNewYork(close);
+    }
+  } else {
+    v.urgent = false;
+    const t = new Date(Date.UTC(today.y, today.mo - 1, today.d + opt.LIMITS.maxCloseDays));
+    close = { y: t.getUTCFullYear(), mo: t.getUTCMonth() + 1, d: t.getUTCDate(), utcMidnight: t };
+    v.closeDate = endOfDayNewYork(close);
   }
   const start = parseYmd(b.startDate);
   if (!start) err('startDate', 'Enter the in-seat start date.');
   else {
     const days = Math.round((start.utcMidnight - today.utcMidnight) / DAY);
-    if (close && start.utcMidnight < close.utcMidnight) err('startDate', 'The start date cannot be before applications close.');
+    if (v.urgent && close && start.utcMidnight < close.utcMidnight) err('startDate', 'The start date cannot be before applications close.');
+    else if (!v.urgent && days < 0) err('startDate', 'The start date cannot be in the past.');
     else if (days > opt.LIMITS.maxStartDays) err('startDate', 'The start date is too far out.');
     else v.startDate = start.utcMidnight;
   }
   v.startFirm = flag(b.startFirm);
+  if (v.urgent && !v.startFirm && !errors.startDate) err('startDate', 'An urgent hire needs a firm start date. Tick the box below it.');
   if (!ok('requirementsAttested')) missingAttest = true;
   v.requirementsAttestedAt = ok('requirementsAttested') ? new Date(now) : null;
   if (!ok('outcomeAck')) missingAttest = true;

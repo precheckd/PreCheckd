@@ -19,7 +19,7 @@ function docFromValue(value, location) {
     benefits: value.benefits, benefitsOther: value.benefitsOther, noBenefits: value.noBenefits,
     goodFaithAt: value.goodFaithAt, commissionAckAt: value.commissionAckAt,
     education: value.education, certGroups: value.certGroups, clearance: value.clearance,
-    startDate: value.startDate, startFirm: value.startFirm, closeDate: value.closeDate, requirementsAttestedAt: value.requirementsAttestedAt, outcomeAckAt: value.outcomeAckAt,
+    startDate: value.startDate, startFirm: value.startFirm, closeDate: value.closeDate, urgent: Boolean(value.urgent), requirementsAttestedAt: value.requirementsAttestedAt, outcomeAckAt: value.outcomeAckAt,
     summary: value.summary, responsibilities: value.responsibilities,
     shareConsentAt: value.shareConsentAt || null,
   };
@@ -57,7 +57,7 @@ function formFromPosting(p) {
     benefits: o.benefits || [], benefitsOther: o.benefitsOther || '', noBenefits: yes(o.noBenefits),
     goodFaith: yes(o.goodFaithAt), attest: yes(o.goodFaithAt && o.requirementsAttestedAt && o.outcomeAckAt && o.authorizedToRecruit),
     education: o.education || '', certGroups: groups, clearance: o.clearance || '',
-    closeDate: nyDay(o.closeDate), startDate: new Date(o.startDate).toISOString().slice(0, 10), startFirm: yes(o.startFirm),
+    closeDate: nyDay(o.closeDate), urgent: yes(o.urgent), startDate: new Date(o.startDate).toISOString().slice(0, 10), startFirm: yes(o.startFirm),
     requirementsAttested: yes(o.requirementsAttestedAt), outcomeAck: yes(o.outcomeAckAt),
     summary: o.summary, responsibilities: (o.responsibilities || []).join('\n'),
     shareOnLinkedIn: yes(o.shareConsentAt),

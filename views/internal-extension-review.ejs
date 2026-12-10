@@ -1,0 +1,54 @@
+<style>
+  .sr-wrap { max-width: 980px; margin: 0 auto; padding: 2rem 1.5rem 4rem; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  .sr-wrap h1 { color: #FFFFFF; font-size: 1.6rem; margin-bottom: 0.4rem; }
+  .sr-sub { color: #C7D1CF; font-size: 0.9rem; margin-bottom: 1.5rem; line-height: 1.5; }
+  .sr-back { color: #2ECC71; font-size: 0.9rem; text-decoration: none; display: inline-block; margin-bottom: 1rem; }
+  .er-card { background: #F7F9F8; border: 1px solid #DCE4E2; border-radius: 10px; padding: 1.1rem 1.25rem; margin-bottom: 1rem; color: #1F363C; }
+  .er-card.pending { border-left: 5px solid #E0B341; }
+  .er-title { font-weight: 700; font-size: 1.05rem; }
+  .er-meta { color: #5E7076; font-size: 0.85rem; margin: 0.2rem 0 0.7rem; }
+  .er-stats { display: flex; gap: 1.4rem; flex-wrap: wrap; margin: 0.6rem 0; }
+  .er-stat b { display: block; font-size: 1.3rem; }
+  .er-stat span { color: #5E7076; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; }
+  .er-none { color: #B23B3B; font-weight: 700; }
+  .er-actions { display: flex; gap: 1rem; flex-wrap: wrap; align-items: flex-start; margin-top: 0.8rem; }
+  .er-btn { border: 0; border-radius: 6px; padding: 0.5rem 1rem; font-weight: 700; cursor: pointer; }
+  .er-ok { background: #2ECC71; color: #10261C; }
+  .er-no { background: #fff; color: #B23B3B; border: 1px solid #B23B3B; }
+  .er-in { border: 1px solid #DCE4E2; border-radius: 6px; padding: 0.4rem; font-size: 0.85rem; }
+  .er-err { background: #FDECEC; color: #B23B3B; padding: 0.6rem 0.9rem; border-radius: 6px; margin-bottom: 1rem; }
+</style>
+<div class="sr-wrap">
+  <a class="sr-back" href="/">&larr; Dashboard</a>
+  <h1>Extension Review</h1>
+  <p class="sr-sub">Recruiters asking for another extension, with what has happened on the posting since the last one. If there is no applicant or screening activity, deny it and the posting closes on its date. Postings marked "watching" are extended ones in their last 10 days; nothing to do unless the recruiter asks.</p>
+  <% if (error) { %><div class="er-err">That did not go through (<%= error %>). Reload and try again.</div><% } %>
+  <% rows.forEach(function(r) { const p = r.posting, s = r.snapshot; %>
+    <div class="er-card <%= r.pending ? 'pending' : '' %>">
+      <div class="er-title"><%= p.title %> at <%= p.hiringCompany %></div>
+      <div class="er-meta"><%= r.pending ? 'ASKING FOR MORE TIME' : 'Watching' %> &middot; <%= p.status === 'awaiting_outcome' ? 'closed, waiting' : 'closes in ' + r.daysLeft + ' day' + (r.daysLeft === 1 ? '' : 's') %> &middot; extended <%= p.extensions.length %> time<%= p.extensions.length === 1 ? '' : 's' %> &middot; <%= r.recruiter %></div>
+      <div class="er-stats">
+        <div class="er-stat"><b><%= s.applicantsSince %></b><span>applied since</span></div>
+        <div class="er-stat"><b><%= s.testsSince %></b><span>tests taken</span></div>
+        <div class="er-stat"><b><%= s.finalistsSince %></b><span>finalist invites</span></div>
+        <div class="er-stat"><b><%= s.movesSince %></b><span>stage moves</span></div>
+        <div class="er-stat"><b><%= s.active %></b><span>in process now</span></div>
+        <div class="er-stat"><b><%= s.totalApplicants %></b><span>applicants ever</span></div>
+      </div>
+      <% if (!s.anyActivity) { %><div class="er-none">No activity since the last extension.</div><% } %>
+      <% if (r.pending) { const q = p.extensionRequest; %>
+        <p>Reason given: <strong><%= q.reason === 'other' ? (q.reasonNote || 'Other') : reasonLabel(q.reason) %></strong><%= q.reason !== 'other' && q.reasonNote ? ' (' + q.reasonNote + ')' : '' %></p>
+        <div class="er-actions">
+          <form method="POST" action="/extension-review/<%= p._id %>/approve"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="er-btn er-ok" type="submit">Approve 60 more days</button></form>
+          <form method="POST" action="/extension-review/<%= p._id %>/deny">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <select class="er-in" name="denyReason"><% denyReasons.forEach(function(d) { %><option value="<%= d.code %>" <%= (!s.anyActivity && d.code === 'no_activity') ? 'selected' : '' %>><%= d.label %></option><% }); %></select>
+            <input class="er-in" name="denyNote" maxlength="400" placeholder="Reason (only if Other)" size="32">
+            <button class="er-btn er-no" type="submit">Deny</button>
+          </form>
+        </div>
+      <% } %>
+    </div>
+  <% }); %>
+  <% if (!rows.length) { %><div class="er-card">Nothing waiting. Extended postings show up here 10 days before they close.</div><% } %>
+</div>

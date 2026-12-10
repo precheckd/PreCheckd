@@ -38,7 +38,7 @@ t('the edit form is filled from the saved posting and passes the same validation
   const p = saveAs(base());
   const form = formFromPosting(p);
   assert.strictEqual(form.hiringCompany, 'Acme Corp');
-  assert.strictEqual(form.closeDate, '2026-11-15');
+  assert.strictEqual(form.closeDate, '2026-12-21'); // every posting runs 60 days
   assert.strictEqual(form.startDate, '2026-12-07');
   assert.deepStrictEqual(form.skills[0], { key: 'linux', minLevel: 'Intermediate' });
   assert.deepStrictEqual(form.skills[2], { key: '', minLevel: '' });
@@ -47,7 +47,7 @@ t('the edit form is filled from the saved posting and passes the same validation
   assert.strictEqual(form.relocation, 'yes');
   assert.strictEqual(form.responsibilities, 'Operate cloud infrastructure\nImprove deploy pipelines\nRespond to incidents');
   // nothing tripped by the round trip, once the commission statement is confirmed again
-  const again = validatePosting({ ...form, commissionAck: 'on' }, { ...ctx, editing: { createdAt: p.createdAt } });
+  const again = validatePosting({ ...form, commissionAck: 'on' }, { ...ctx, editing: { createdAt: p.createdAt, closeDate: p.closeDate, urgent: p.urgent } });
   assert.deepStrictEqual(again.errors, {});
   assert.deepStrictEqual(changedParts(p, docFromValue(again.value, location)), []);
 });
@@ -57,7 +57,7 @@ t('editing a posting starts with the single confirmation ticked', () => {
   const form = formFromPosting(p);
   assert.strictEqual(form.attest, 'on');
   assert.strictEqual(form.commissionEnabled, 'on');
-  const { errors } = validatePosting(form, { ...ctx, editing: { createdAt: p.createdAt } });
+  const { errors } = validatePosting(form, { ...ctx, editing: { createdAt: p.createdAt, closeDate: p.closeDate, urgent: p.urgent } });
   assert.deepStrictEqual(errors, {});
 });
 
@@ -66,7 +66,7 @@ t('a commission-only posting round-trips', () => {
   const form = formFromPosting(p);
   assert.strictEqual(form.basePayType, 'commission');
   assert.strictEqual(form.baseMin, '');
-  const again = validatePosting({ ...form, commissionAck: 'on' }, { ...ctx, editing: { createdAt: p.createdAt } });
+  const again = validatePosting({ ...form, commissionAck: 'on' }, { ...ctx, editing: { createdAt: p.createdAt, closeDate: p.closeDate, urgent: p.urgent } });
   assert.deepStrictEqual(again.errors, {});
 });
 
@@ -88,7 +88,7 @@ t('changedParts names what an edit changed', () => {
   assert.deepStrictEqual(edit({ summary: 'A different summary that is long enough to pass the minimum character count rule here.' }), ['description']);
   assert.deepStrictEqual(edit({ baseMax: '124000' }), ['pay']);
   assert.deepStrictEqual(edit({ education: 'master' }), ['requirements']);
-  assert.deepStrictEqual(edit({ closeDate: '2026-11-20' }), ['dates']);
+  assert.deepStrictEqual(edit({ startDate: '2026-12-20' }), ['dates']);
   assert.deepStrictEqual(edit({ openings: '3' }), ['job details']);
   assert.deepStrictEqual(edit({ shift: 'overnight' }), ['location']);
   assert.deepStrictEqual(edit({ hiringCompany: 'Beta Inc' }), ['company']);
@@ -96,16 +96,17 @@ t('changedParts names what an edit changed', () => {
   assert.deepStrictEqual(edit({ education: 'master', baseMax: '124000' }).sort(), ['pay', 'requirements']);
 });
 
-t('editing mode close date: may stay today, may extend up to 60 days from the first posting, never the past', () => {
-  const created = new Date(NOW);
-  const e = (closeDate, now = NOW) => validatePosting(base({ closeDate, startDate: '2027-01-15' }), { ...ctx, now, editing: { createdAt: created } }).errors.closeDate;
-  assert.strictEqual(e('2026-12-21'), undefined);                       // 60 days after Oct 22
-  assert.ok(e('2026-12-22'));                                           // 61
-  assert.strictEqual(e('2026-10-30', new Date('2026-10-30T15:00:00Z').getTime()), undefined); // closes today: still editable
-  assert.ok(e('2026-10-29', new Date('2026-10-30T15:00:00Z').getTime())); // in the past
-  assert.strictEqual(e('2026-12-21', new Date('2026-11-20T15:00:00Z').getTime()), undefined); // limit counts from first posting, not from now
-  // creating still needs a future day
-  assert.ok(validatePosting(base({ closeDate: '2026-10-22' }), ctx).errors.closeDate);
+t('editing never moves the close date or the urgent flag; only an extension does', () => {
+  const p = saveAs(base({ closeDate: '2026-11-01', urgent: 'on', startDate: '2026-11-20', startFirm: 'on' }));
+  assert.strictEqual(p.urgent, true);
+  const form = formFromPosting(p);
+  assert.strictEqual(form.urgent, 'on');
+  const editing = { createdAt: p.createdAt, closeDate: p.closeDate, urgent: p.urgent };
+  const r = validatePosting({ ...form, commissionAck: 'on', closeDate: '2027-01-01', urgent: undefined }, { ...ctx, editing });
+  assert.deepStrictEqual(r.errors, {});
+  assert.strictEqual(r.value.closeDate.toISOString(), p.closeDate.toISOString());
+  assert.strictEqual(r.value.urgent, true);
+  assert.deepStrictEqual(changedParts(p, docFromValue(r.value, location)), []);
 });
 
 t('the LinkedIn share choice is saved, comes back ticked on edit, and is not an edit-log part', () => {
@@ -115,7 +116,7 @@ t('the LinkedIn share choice is saved, comes back ticked on edit, and is not an 
   const off = saveAs(base());
   assert.strictEqual(off.shareConsentAt, null);
   assert.strictEqual(formFromPosting(off).shareOnLinkedIn, undefined);
-  const flipped = validatePosting({ ...formFromPosting(off), shareOnLinkedIn: 'on', commissionAck: 'on' }, { ...ctx, editing: { createdAt: off.createdAt } });
+  const flipped = validatePosting({ ...formFromPosting(off), shareOnLinkedIn: 'on', commissionAck: 'on' }, { ...ctx, editing: { createdAt: off.createdAt, closeDate: off.closeDate, urgent: off.urgent } });
   assert.deepStrictEqual(flipped.errors, {});
   assert.deepStrictEqual(changedParts(off, docFromValue(flipped.value, location)), []);
 });

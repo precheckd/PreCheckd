@@ -846,6 +846,50 @@ async function sendOutcomeReminderEmail(recruiter, posting, { kind, daysLeft }) 
   });
 }
 
+// The check-in, 10 days before a posting's close date: a plain note from the founder, a real snapshot of the posting,
+// and one-click ways to extend or record how it ended. Replies go to Kent.
+async function sendCheckInEmail(recruiter, posting, { daysLeft, snapshot, extended }) {
+  const base = process.env.APP_BASE_URL;
+  const extendUrl = `${base}/recruiter-jobs/${posting._id}/extend`;
+  const outcomeUrl = `${base}/recruiter-jobs/${posting._id}/outcome`;
+  const closes = new Date(posting.closeDate).toLocaleDateString('en-US', { timeZone: 'America/New_York', weekday: 'long', month: 'long', day: 'numeric' });
+  const s = snapshot || {};
+  const quiet = !s.totalApplicants;
+  const facts = quiet
+    ? '<p style="margin:0 0 14px;">No one has applied yet. If you would like help getting this in front of the right people, just reply to this email.</p>'
+    : `<p style="margin:0 0 14px;"><strong>${s.totalApplicants}</strong> applicant${s.totalApplicants === 1 ? '' : 's'} so far, <strong>${s.active || 0}</strong> still in the process, <strong>${s.testsSince || 0}</strong> test${s.testsSince === 1 ? '' : 's'} taken, <strong>${s.finalistsSince || 0}</strong> finalist invite${s.finalistsSince === 1 ? '' : 's'} sent${extended ? ' since your last extension' : ''}.</p>`;
+  const bodyHtml = `<p style="margin:0 0 14px;">Hi ${weeklyEscape(properName(recruiter.firstName))},</p>
+    <p style="margin:0 0 14px;">Kent here from PreCheckd. <strong>${weeklyEscape(posting.title)}</strong> closes on ${weeklyEscape(closes)}, ${daysLeft} day${daysLeft === 1 ? '' : 's'} from now. How is the search going, and what can we do to help?</p>
+    ${facts}
+    <p style="margin:0 0 14px;">If you need more time, you can ask for an extension and tell us why. If the job is filled, you can record that now.</p>
+    ${weeklyButton(extendUrl, 'I need more time')}
+    <p style="margin:14px 0 14px;"><a href="${outcomeUrl}" style="color:#2ECC71;">It is filled or finished: record the outcome</a></p>
+    <p style="margin:0;color:#6B7B80;font-size:13px;">Just reply to this email if there is anything we can do. It comes straight to me.</p>`;
+  return sendEmail({
+    from: 'Kent at PreCheckd <noreply@precheckd.com>', replyTo: process.env.CHECKIN_REPLY_TO || 'kent@precheckd.com', to: recruiter.email,
+    subject: `How is ${posting.title} going?`,
+    html: brandShell({ bodyHtml, preheader: `${posting.title} closes in ${daysLeft} days`, footerHtml: 'You get this because you posted a job on PreCheckd.' }),
+  });
+}
+
+// Staff decided on an extension request. approved: the new close date. Otherwise the plain reason.
+async function sendExtensionDecisionEmail(recruiter, posting, { approved, text }) {
+  const base = process.env.APP_BASE_URL;
+  const url = `${base}/recruiter-jobs/${posting._id}`;
+  const day = (d) => new Date(d).toLocaleDateString('en-US', { timeZone: 'America/New_York', weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+  const bodyHtml = `<p style="margin:0 0 14px;">Hi ${weeklyEscape(properName(recruiter.firstName))},</p>
+    <p style="margin:0 0 14px;">${approved
+      ? `Your extension for <strong>${weeklyEscape(posting.title)}</strong> was approved. Applications now close ${weeklyEscape(day(posting.closeDate))}.`
+      : `We could not extend <strong>${weeklyEscape(posting.title)}</strong>. ${weeklyEscape(text || '')} It closes on ${weeklyEscape(day(posting.closeDate))}, and you will be asked how it ended.`}</p>
+    ${weeklyButton(url, 'Open the job')}
+    ${approved ? '' : '<p style="margin:14px 0 0;color:#6B7B80;font-size:13px;">If you think we got this wrong, reply to this email.</p>'}`;
+  return sendEmail({
+    from: 'PreCheckd <noreply@precheckd.com>', replyTo: process.env.CHECKIN_REPLY_TO || 'kent@precheckd.com', to: recruiter.email,
+    subject: approved ? `Extended: ${posting.title}` : `Not extended: ${posting.title}`,
+    html: brandShell({ bodyHtml, preheader: approved ? 'Your extension was approved' : 'About your extension request', footerHtml: 'You get this because you posted a job on PreCheckd.' }),
+  });
+}
+
 // Craigslist-style confirmation when a recruiter posts a job: the keepsake email with the
 // way back in to change or close the posting.
 async function sendJobPostedEmail(recruiter, posting, { publicUrl }) {
@@ -950,6 +994,8 @@ module.exports = {
   sendHireAckEmail,
   sendHireGiftReminderEmail,
   sendOutcomeReminderEmail,
+  sendCheckInEmail,
+  sendExtensionDecisionEmail,
   sendUnreadMessagesEmail,
   sendJobInviteEmail,
   sendAccountDeletedEmail,

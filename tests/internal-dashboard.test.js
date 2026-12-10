@@ -13,7 +13,7 @@ const base = {
 const file = path.join(__dirname, '..', 'views', 'internal-dashboard.ejs');
 const render = (o) => ejs.renderFile(file, { ...base, ...o });
 const ALL = ['/verify', '/notes', '/fraud', '/integrity-review', '/custom-tests', '/skill-requests', '/catalog-requests', '/chat-logs', '/outside-us',
-  '/hire-review', '/verification-cases', '/billing-overview', '/sources', '/test-credits', '/invites', '/linkedin-shares', '/credit-requests', '/disputes'];
+  '/hire-review', '/extension-review', '/verification-cases', '/billing-overview', '/sources', '/test-credits', '/invites', '/linkedin-shares', '/credit-requests', '/disputes'];
 let n = 0;
 async function t(name, fn) { await fn(); n++; console.log('ok  ' + name); }
 
@@ -25,7 +25,7 @@ async function t(name, fn) { await fn(); n++; console.log('ok  ' + name); }
   });
   await t('every staff page is linked when everything is waiting', async () => {
     const html = await render({ flaggedCount: 2, integrityCount: 1, customTestCount: 3, hireReviewCount: 1, verificationCount: 2, verificationOpen: 5,
-      inviteRequestCount: 4, linkedInShareCount: 1, creditRequestCount: 1, disputeAttentionCount: 1, catalogRequestCount: 2, skillRequestCount: 1 });
+      inviteRequestCount: 4, linkedInShareCount: 1, creditRequestCount: 1, disputeAttentionCount: 1, catalogRequestCount: 2, skillRequestCount: 1, extensionReviewCount: 1 });
     ALL.forEach((h) => assert.ok(html.includes(`href="${h}"`), h + ' missing'));
     assert.ok(!html.includes('Nothing waiting on you right now.'));
     assert.ok(!html.includes('class="id-quiet-row"'));
@@ -35,7 +35,7 @@ async function t(name, fn) { await fn(); n++; console.log('ok  ' + name); }
     const needs = html.slice(html.indexOf('Needs you'), html.indexOf('People and records'));
     assert.ok(needs.includes('4 waiting') && needs.includes('2 need you') && needs.includes('5 open'));
     assert.strictEqual((needs.match(/class="id-card"/g) || []).length, 2);
-    assert.strictEqual((needs.match(/class="id-quiet-row"/g) || []).length, 7);
+    assert.strictEqual((needs.match(/class="id-quiet-row"/g) || []).length, 8);
   });
   await t('sections appear in order', async () => {
     const html = await render({});

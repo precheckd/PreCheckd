@@ -241,16 +241,37 @@ t('dates: helpers', () => {
   assert.strictEqual(parseMoney('$1,234.50'), 1234.5);
   assert.ok(Number.isNaN(parseMoney('12k')));
 });
-t('dates: close date must be 1 to 60 days out; start not before close', () => {
-  only({ closeDate: '' }, 'closeDate');
-  only({ closeDate: '2026-10-22' }, 'closeDate'); // today
-  only({ closeDate: '2026-10-01' }, 'closeDate');
-  only({ closeDate: '2026-12-22', startDate: '2027-01-05' }, 'closeDate'); // 61 days
-  assert.deepStrictEqual(run({ closeDate: '2026-12-21', startDate: '2027-01-05' }).errors, {}); // 60 days
-  only({ closeDate: '2026-11-15', startDate: '2026-11-10' }, 'startDate');
+t('dates: every posting closes 60 days out whatever the form says; the start date must be in the future', () => {
+  const v = run({ closeDate: '2026-11-15' }).value; // not urgent: the typed close date is ignored
+  assert.strictEqual(v.urgent, false);
+  assert.strictEqual(v.closeDate.toISOString(), endOfDayNewYork(parseYmd('2026-12-21')).toISOString()); // 60 days after Oct 22
+  assert.deepStrictEqual(run({ closeDate: '' }).errors, {});
   only({ startDate: '' }, 'startDate');
+  only({ startDate: '2026-10-21' }, 'startDate'); // yesterday
   only({ startDate: '2028-01-01' }, 'startDate');
+  assert.strictEqual(run({ startDate: '2026-11-10' }).errors.startDate, undefined); // sooner than 60 days is fine
   assert.strictEqual(run({ startFirm: undefined }).value.startFirm, false);
+});
+t('urgent hire: close 7 to 59 days out, start on or after it and firm', () => {
+  const urgent = { urgent: 'on', closeDate: '2026-11-05', startDate: '2026-11-20' };
+  const ok = run(urgent);
+  assert.deepStrictEqual(ok.errors, {});
+  assert.strictEqual(ok.value.urgent, true);
+  assert.strictEqual(ok.value.closeDate.toISOString(), endOfDayNewYork(parseYmd('2026-11-05')).toISOString());
+  only({ ...urgent, closeDate: '' }, 'closeDate');
+  only({ ...urgent, closeDate: '2026-10-28' }, 'closeDate'); // 6 days
+  assert.deepStrictEqual(run({ ...urgent, closeDate: '2026-10-29' }).errors, {}); // 7 days
+  assert.deepStrictEqual(run({ ...urgent, closeDate: '2026-12-20', startDate: '2027-01-05' }).errors, {}); // 59 days
+  only({ ...urgent, closeDate: '2026-12-21', startDate: '2027-01-05' }, 'closeDate'); // 60 days is just a normal posting
+  only({ ...urgent, startDate: '2026-11-01' }, 'startDate'); // before it closes
+  only({ ...urgent, startFirm: undefined }, 'startDate'); // not firm
+});
+t('editing leaves the close date and the urgent flag alone', () => {
+  const closeDate = new Date('2026-11-21T04:59:59Z');
+  const r = run({ closeDate: '2026-12-01', urgent: 'on' }, { ...ctx, editing: { createdAt: new Date(NOW - 86400000), closeDate, urgent: false } });
+  assert.deepStrictEqual(r.errors, {});
+  assert.strictEqual(r.value.closeDate.toISOString(), closeDate.toISOString());
+  assert.strictEqual(r.value.urgent, false);
 });
 
 // description and scan
@@ -276,7 +297,7 @@ t('the free-text scan blocks contact details, years, citizens only and age wordi
 t('several mistakes are all reported at once', () => {
   const { errors } = validatePosting({}, ctx);
   for (const f of ['skills', 'titleId', 'hiringCompany', 'employmentType', 'openings', 'arrangement', 'relocation',
-    'travel', 'shift', 'basePayType', 'baseRange', 'benefits', 'attest', 'closeDate', 'startDate', 'summary', 'responsibilities']) {
+    'travel', 'shift', 'basePayType', 'baseRange', 'benefits', 'attest', 'startDate', 'summary', 'responsibilities']) {
     assert.ok(errors[f], 'no error for ' + f);
   }
 });

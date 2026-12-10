@@ -386,13 +386,22 @@
       <% } %>
       <% if (errors.finalistTopics) { %><div class="jp-err"><%= errors.finalistTopics %></div><% } %>
 
-      <div class="jp-row">
-        <label class="jp-field" style="margin:0;">Applications close
-          <input type="date" name="closeDate" value="<%= val('closeDate') %>">
-          <span class="jp-muted">At most 60 days from today. The posting stays open through the end of that day (New York time).</span>
+      <% const closeDay = form.closeDate || ''; %>
+      <% if (isEdit) { %>
+        <div class="jp-muted" style="margin-bottom:0.7rem;">Applications close <strong><%= closeDay %></strong><%= on('urgent') ? ' (urgent hire)' : '' %>. The close date only changes through an extension, which we email you about 10 days before.</div>
+        <input type="hidden" name="closeDate" value="<%= closeDay %>"><% if (on('urgent')) { %><input type="hidden" name="urgent" value="on"><% } %>
+      <% } else { %>
+        <div class="jp-muted" style="margin-bottom:0.7rem;">Every job stays open for 60 days. If you need someone sooner, mark it an urgent hire and pick a shorter close date.</div>
+        <label class="jp-check"><input type="checkbox" name="urgent" value="on" id="jp-urgent" <%= on('urgent') ? 'checked' : '' %>> This is an urgent hire. Candidates see the short close date.</label>
+        <label class="jp-field" id="jp-urgent-close" style="margin:0.4rem 0 0.7rem;<%= on('urgent') ? '' : 'display:none;' %>">Applications close
+          <input type="date" name="closeDate" value="<%= closeDay %>" <%= on('urgent') ? '' : 'disabled' %>>
+          <span class="jp-muted">7 to 59 days from today. The posting stays open through the end of that day (New York time).</span>
         </label>
+      <% } %>
+      <div class="jp-row">
         <label class="jp-field" style="margin:0;">In-seat start date
           <input type="date" name="startDate" value="<%= val('startDate') %>">
+          <span class="jp-muted">For an urgent hire, this must be on or after the close date and firm.</span>
         </label>
       </div>
       <% ['closeDate', 'startDate'].forEach(function(k) { if (errors[k]) { %><div class="jp-err"><%= errors[k] %></div><% } }); %>
@@ -431,4 +440,12 @@
 </div></div>
 <script>window.PAY_BENCH = <%- JSON.stringify(payBench || null).replace(/</g, "\\u003c") %>;</script>
 <script src="/js/job-wizard.js"></script>
+<script>
+(function () {
+  var box = document.getElementById('jp-urgent'); if (!box) return;
+  var wrap = document.getElementById('jp-urgent-close'); var input = wrap && wrap.querySelector('input');
+  function sync() { wrap.style.display = box.checked ? '' : 'none'; input.disabled = !box.checked; }
+  box.addEventListener('change', sync); sync();
+})();
+</script>
 <script src="/js/job-form.js"></script>

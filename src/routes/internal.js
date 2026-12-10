@@ -281,12 +281,14 @@ router.get('/', async (req, res) => {
     const chatGapCount = await require('../models/ChatLog').countDocuments({ noAnswer: true, createdAt: { $gte: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000) } });
     const integrityCount = await SkillResult.countDocuments({ status: 'completed', held: true, reviewDecision: null });
     const hireReviewCount = (await require('../services/hireReview').listHireReviews()).length;
+    const extensionReviewCount = await require('../services/postingExtension').pendingCount();
 
     res.render('internal-dashboard', {
       integrityCount,
       chatGapCount,
       outsideUsCount,
       hireReviewCount,
+      extensionReviewCount,
       skillRequestCount,
       customTestCount, creditRequestCount, inviteRequestCount, linkedInShareCount,
       catalogRequestCount,
@@ -455,6 +457,47 @@ router.post('/hire-review/:id/clear', async (req, res) => {
     res.status(500).send('Server error');
   }
 });
+
+// Extension Review: recruiters asking for a second (or later) extension, plus extended postings in their last 10 days.
+// Approve to give another 60 days. Deny with a plain reason; the recruiter is told it. No decision means it closes on its date.
+router.get('/extension-review', async (req, res) => {
+  try {
+    const rules = require('../content/extensionReasons');
+    const ext = require('../services/postingExtension');
+    const rows = await ext.reviewQueue();
+    res.render('internal-extension-review', { rows, denyReasons: rules.DENY_REASONS, reasonLabel: ext.reasonLabel, error: req.query.error || '' });
+  } catch (error) {
+    console.error('Error loading extension review:', error);
+    res.status(500).send('Server error');
+  }
+});
+
+async function decideExtension(req, res, action) {
+  try {
+    if (!/^[0-9a-f]{24}$/i.test(req.params.id)) return res.status(404).send('Not found');
+    const JobPosting = require('../models/JobPosting');
+    const Recruiter = require('../models/Recruiter');
+    const ext = require('../services/postingExtension');
+    const mail = require('../services/emailService');
+    const posting = await JobPosting.findById(req.params.id);
+    if (!posting) return res.status(404).send('Not found');
+    const result = action === 'approve'
+      ? await ext.approveExtension(posting)
+      : await ext.denyExtension(posting, { denyReason: String(req.body.denyReason || ''), denyNote: req.body.denyNote });
+    if (result.error) return res.redirect('/extension-review?error=' + encodeURIComponent(result.error));
+    const recruiter = await Recruiter.findById(posting.recruiterId);
+    if (recruiter && recruiter.email) {
+      mail.sendExtensionDecisionEmail(recruiter, posting, { approved: action === 'approve', text: result.text })
+        .catch((e) => console.error('Extension decision email failed:', e.message));
+    }
+    res.redirect('/extension-review');
+  } catch (error) {
+    console.error('Error deciding extension:', error);
+    res.status(500).send('Server error');
+  }
+}
+router.post('/extension-review/:id/approve', (req, res) => decideExtension(req, res, 'approve'));
+router.post('/extension-review/:id/deny', (req, res) => decideExtension(req, res, 'deny'));
 
 router.get('/catalog-requests', async (req, res) => {
   try {

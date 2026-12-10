@@ -58,7 +58,9 @@ const LIMITS = {
   maxSkills: 3,
   maxCertGroups: 3,
   maxCertsPerGroup: 5,
-  maxCloseDays: 60,       // applications-close date: at most 60 days out (was 45; raised Nov 22)
+  maxCloseDays: 60,       // every posting stays open 60 days (an urgent hire may choose a shorter window)
+  urgentMinDays: 7,       // urgent hire: shortest close window
+  urgentMaxDays: 59,      // urgent hire: longest close window (anything longer is just a normal posting)
   maxStartDays: 365,
   payWidth: 1.25,         // base pay max may be at most 25% above min
   summaryMin: 50, summaryMax: 2000,

@@ -24,6 +24,7 @@
   .jl-tab.is-on { background: #2ECC71; border-color: #2ECC71; color: #10261C; }
   .jl-badge { display: inline-block; font-size: 0.75rem; font-weight: 700; border-radius: 999px; padding: 0.1rem 0.6rem; margin-left: 0.5rem; vertical-align: middle; }
   .jl-badge.fit { background: #1E3B2C; color: #2ECC71; border: 1px solid #2ECC71; }
+  .jl-badge.urgent { background: #3A2E12; color: #F5B945; border: 1px solid #F5B945; }
   .jl-badge.applied { background: #24404A; color: #C7D1CF; border: 1px solid #4A6F7B; }
   .jl-card.is-blocked .jl-title, .jl-card.is-blocked .jl-sub, .jl-card.is-blocked .jl-skills { opacity: 0.72; }
   .jl-why { color: #E0B341; font-size: 0.82rem; margin-top: 0.4rem; }
@@ -59,7 +60,7 @@
   <div class="jl-cards">
       <% jobs.forEach(function(j) { %>
         <div class="jl-card <%= j.fit && j.fit.status === 'blocked' ? 'is-blocked' : '' %>">
-          <div class="jl-title"><a href="<%= j.path %>"><%= j.title %></a><% if (j.fit && j.fit.status === 'fit') { %><span class="jl-badge fit">You qualify</span><% } else if (j.fit && j.fit.status === 'applied') { %><span class="jl-badge applied">Applied</span><% } %></div>
+          <div class="jl-title"><a href="<%= j.path %>"><%= j.title %></a><% if (j.urgent) { %><span class="jl-badge urgent">Urgent hire</span><% } %><% if (j.fit && j.fit.status === 'fit') { %><span class="jl-badge fit">You qualify</span><% } else if (j.fit && j.fit.status === 'applied') { %><span class="jl-badge applied">Applied</span><% } %></div>
           <div class="jl-sub"><%= j.hiringCompany %> &middot; <%= j.location %></div>
           <div class="jl-sub"><%= j.payLine %> &middot; <%= j.seniorityLabel %></div>
           <div class="jl-skills"><%= j.skills.map(function(s) { return s.label + (s.minLevel ? ' (' + levelName(s.minLevel) + ')' : ''); }).join(' · ') %></div>

@@ -40,7 +40,7 @@
     <%- include('partials/feedback-dispute') %>
   </div>
   <% } %>
-  <h1><%= j.title %></h1>
+  <h1><%= j.title %><% if (j.urgent) { %> <span style="font-size:0.75rem;font-weight:700;color:#F5B945;border:1px solid #F5B945;border-radius:999px;padding:0.1rem 0.6rem;vertical-align:middle;">Urgent hire &middot; closes <%= fmtClose(j.closeDate) %></span><% } %></h1>
   <div class="jp-meta"><%= j.seniorityLabel %> &middot; <%= j.hiringCompany %><% if (j.companyDomain) { %> (<a href="<%= j.companyWebsite %>" target="_blank" rel="nofollow noopener noreferrer"><%= j.companyDomain %></a>)<% } %> &middot; <%= j.location %></div>
 
   <% if (open) { %>
@@ -94,7 +94,7 @@
       <% if (j.arrangement !== 'remote') { %> &middot; <%= j.location %><% } %><br>
       <%= lbl(options.employmentTypes, j.employmentType) %><%= j.contractLength ? ' (' + j.contractLength + ')' : '' %> &middot; <%= j.openings %> opening<%= j.openings === 1 ? '' : 's' %><br>
       Shift: <%= (j.shifts && j.shifts.length ? j.shifts : [j.shift]).map(function(c) { return lbl(options.shifts, c); }).join(', ') %> &middot; Travel: <%= lbl(options.travel, j.travel) %> &middot; Relocation: <%= j.relocation ? 'offered' : 'not offered' %><br>
-      Starts <%= fmt(j.startDate) %><%= j.startFirm ? ' (firm)' : '' %> &middot; applications close <%= fmtClose(j.closeDate) %></p>
+      Starts <%= fmt(j.startDate) %><%= j.startFirm ? ' (firm)' : '' %> &middot; applications close <%= fmtClose(j.closeDate) %><% if (j.urgent) { %> &middot; <strong>Urgent hire</strong><% } %><% if (j.extension) { %><br><%= j.extension.line %><% } %></p>
   </div>
 
   <div class="jp-card"><h2>Requirements</h2>

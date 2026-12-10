@@ -70,7 +70,7 @@ Who can join:
 - Each job lists up to three skills with a minimum level. A job can also ask for education, certifications, a security clearance, a shift, a work area, or a start date.
 - If a candidate does not meet a requirement, the Apply button stays hidden and the job page says what is missing and links to the fix. When all requirements are met, Apply turns on.
 - The Jobs page has tabs: Jobs for you, In my work area, and All open jobs.
-- Postings have a pay range, benefits information, and an application close date. After the close date the recruiter must record the outcome.
+- Postings have a pay range, benefits information, and an application close date. Every posting stays open 60 days. An urgent hire can choose a shorter close date and shows an Urgent label. A recruiter who needs more time can extend the posting and must give a reason, and candidates see how long the posting has been open, that it was extended and why. After the close date the recruiter must record the outcome.
 - Job titles come from a fixed list, not free text.
 - If a job already has a full waiting list of applicants, applications pause until the recruiter clears it.
 - Feedback: when a recruiter passes on a candidate, or closes a job without choosing them, the recruiter must pick an area for that candidate to work on, and the candidate sees it on their application. If the feedback is not true (for example, the candidate was never interviewed), the candidate can report it from their application.

@@ -157,6 +157,7 @@
       { href: '/linkedin-shares', title: 'LinkedIn Shares', desc: 'Jobs whose recruiter asked PreCheckd to share them. Post, then mark shared.', n: linkedInShareCount, unit: 'waiting' },
       { href: '/custom-tests', title: 'Custom Tests', desc: 'Postings that need a test built in CoderByte. Copy, paste, save the test id.', n: customTestCount, unit: 'waiting' },
       { href: '/integrity-review', title: 'Integrity Review', desc: 'Test attempts CoderByte flagged. Approve to publish or reject to keep private.', n: integrityCount, unit: 'waiting' },
+      { href: '/extension-review', title: 'Extension Review', desc: 'Recruiters asking for another extension, with what has happened on the posting.', n: typeof extensionReviewCount === 'undefined' ? 0 : extensionReviewCount, unit: 'to review' },
       { href: '/hire-review', title: 'Hire Review', desc: 'Denied hires, reposts after a cancellation, unanswered hire confirmations.', n: hireReviewCount, unit: 'to review' },
       { href: '/disputes', title: 'Dispute Inbox', desc: 'Recruiters replying to the "a report was filed" notice.', n: disputeAttentionCount, unit: 'awaiting reply' },
       { href: '/fraud', title: 'Fraud Dashboard', desc: 'Reported emails and domains, worst first, with report review.', n: flaggedCount, unit: 'flagged' },

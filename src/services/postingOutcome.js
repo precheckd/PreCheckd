@@ -25,7 +25,8 @@ async function closeExpired({ recruiterId = null, now = new Date() } = {}) {
 
 // The oldest posting this recruiter still owes an outcome for, or null.
 async function awaitingPostingFor(recruiterId) {
-  const list = await JobPosting.find({ recruiterId, status: 'awaiting_outcome' });
+  // A posting with an extension request waiting for staff does not lock the account while it is decided.
+  const list = (await JobPosting.find({ recruiterId, status: 'awaiting_outcome' })).filter((p) => !(p.extensionRequest && p.extensionRequest.status === 'pending'));
   return list.sort((a, b) => new Date(a.closeDate) - new Date(b.closeDate))[0] || null;
 }
 
@@ -193,7 +194,7 @@ async function flagRepost(posting, { now = new Date(), alert } = {}) {
 // posting is flagged for staff, and the recruiter is told. Returns how many postings were closed.
 async function autoCloseAbandoned({ now = new Date(), alert } = {}) {
   const cutoff = new Date(now.getTime() - NO_OUTCOME_GRACE_DAYS * DAY);
-  const stale = await JobPosting.find({ status: 'awaiting_outcome', awaitingOutcomeAt: { $lt: cutoff } });
+  const stale = (await JobPosting.find({ status: 'awaiting_outcome', awaitingOutcomeAt: { $lt: cutoff } })).filter((p) => !(p.extensionRequest && p.extensionRequest.status === 'pending'));
   let closed = 0;
   for (const posting of stale) {
     try {

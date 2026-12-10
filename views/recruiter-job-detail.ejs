@@ -26,6 +26,8 @@
   <a class="jd-back" href="/recruiter-jobs">&larr; My job postings</a>
   <% if (justPosted) { %><div class="jd-ok">Your job is posted. Candidates who meet every requirement can now apply.</div><% } %>
   <% if (outcomeDone) { %><div class="jd-ok">Outcome recorded. Thank you.</div><% } %>
+  <% if (extendedNow) { %><div class="jd-ok">Extended. Applications now close <%= fmtClose(posting.closeDate) %>.</div><% } %>
+  <% if (extendRequestedNow) { %><div class="jd-ok">Your request is with us. We review these every day and will email you with the answer before this posting closes.</div><% } %>
   <% if (saved === '1') { %><div class="jd-ok">Changes saved.<% if (withdrawn) { %> <%= withdrawn %> applicant<%= withdrawn === 1 ? ' was' : 's were' %> withdrawn and told what changed.<% } %></div><% } else if (saved === 'nochange') { %><div class="jd-ok">Nothing was changed.</div><% } %>
   <h1><%= posting.title %></h1>
   <div class="jd-meta"><%= posting.seniorityLabel %> &middot; <%= posting.hiringCompany %> &middot; <strong><%= statusLabel[posting.status] %></strong><% if (posting.nickname) { %> &middot; your label: <%= posting.nickname %><% } %></div>
@@ -45,7 +47,11 @@
       <% if (posting.areaLabel) { %> &middot; <%= posting.arrangement === 'remote_in_area' ? 'limited to ' : '' %><%= posting.areaLabel %><% } %><br>
       <%= lbl(options.employmentTypes, posting.employmentType) %><%= posting.contractLength ? ' (' + posting.contractLength + ')' : '' %> &middot; <%= posting.openings %> opening<%= posting.openings === 1 ? '' : 's' %><br>
       Shift: <%= (posting.shifts && posting.shifts.length ? posting.shifts : [posting.shift]).map(function(c) { return lbl(options.shifts, c); }).join(', ') %> &middot; Travel: <%= lbl(options.travel, posting.travel) %> &middot; Relocation: <%= posting.relocation ? 'offered' : 'not offered' %><br>
-      Starts <%= fmt(posting.startDate) %><%= posting.startFirm ? ' (firm)' : '' %> &middot; applications close <%= fmtClose(posting.closeDate) %></p>
+      Starts <%= fmt(posting.startDate) %><%= posting.startFirm ? ' (firm)' : '' %> &middot; applications close <%= fmtClose(posting.closeDate) %><%= posting.urgent ? ' (urgent hire)' : '' %></p>
+    <% if (extendInfo.line) { %><p class="jd-priv"><%= extendInfo.line %></p><% } %>
+    <% if (extendInfo.pending) { %><p class="jd-priv">Your extension request is with us. We will email you the answer.</p><% } %>
+    <% if (extendInfo.deniedText) { %><p class="jd-priv">We could not extend this posting. <%= extendInfo.deniedText %></p><% } %>
+    <% if (extendInfo.canExtend) { %><p><a href="/recruiter-jobs/<%= posting._id %>/extend" style="display:inline-block;background:#2ECC71;color:#10261C;border-radius:6px;padding:0.6rem 1.1rem;font-weight:700;text-decoration:none;">I need more time</a></p><% } %>
     <% if (posting.address) { %><p class="jd-priv">Street address (only you see this): <%= posting.address %></p><% } %>
   </div>
 

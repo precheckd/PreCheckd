@@ -324,7 +324,7 @@ router.get('/:id/edit', async (req, res) => {
 async function checkEdit(req, posting) {
   const skillChoices = await skillOptions();
   const skillLabels = new Map(skillChoices.map((o) => [o.key, o.label]));
-  const { errors, value } = validatePosting(req.body, { skillLabels, existingTitle: posting.title, editing: { createdAt: posting.createdAt } });
+  const { errors, value } = validatePosting(req.body, { skillLabels, existingTitle: posting.title, editing: { createdAt: posting.createdAt, closeDate: posting.closeDate, urgent: posting.urgent } });
   let location = null;
   if (!Object.keys(errors).length) {
     try {
@@ -546,6 +546,18 @@ router.post('/digest', async (req, res) => {
 });
 
 // GET /recruiter-jobs/:id — your own view of a posting (shows the private address)
+// What the posting page shows about extensions: the button, a pending request, a denial, and the history.
+function extendInfoFor(posting, now = new Date()) {
+  const r = posting.extensionRequest || {};
+  const left = require('../services/postingExtension').daysLeftOf(posting, now);
+  const summary = require('../services/postingExtension').publicSummary(posting, now);
+  return {
+    canExtend: posting.status === 'open' && left <= 10 && left >= 0 && !r.status,
+    pending: r.status === 'pending', deniedText: r.status === 'denied' ? r.denyText : null,
+    daysLeft: left, line: summary ? summary.line : null,
+  };
+}
+
 router.get('/:id', async (req, res) => {
   try {
     const posting = await loadOwnPosting(req, res);
@@ -553,6 +565,7 @@ router.get('/:id', async (req, res) => {
     res.render('recruiter-job-detail', {
       title: `${posting.title} | PreCheckd`, posting, standard, justPosted: req.query.posted === '1', outcomeDone: req.query.outcome === '1', saved: req.query.saved || '', withdrawn: parseInt(req.query.withdrawn, 10) || 0,
       applicantCount: await JobApplication.countDocuments({ jobId: posting._id, status: { $in: ACTIVE } }),
+      extendInfo: extendInfoFor(posting), extendedNow: req.query.extended === '1', extendRequestedNow: req.query.extendRequested === '1',
       shareUrl: `${publicJob.BASE_URL()}${publicJob.pathOf(posting)}`, sent: req.query.sent || '', sendError: req.query.sendError || '', emailed: req.query.emailed || '', emailError: req.query.emailError || '',
       matches: posting.status === 'open' ? await connectionMatches.forPosting(req.session.recruiterId, posting) : { qualifying: [], invited: new Set() },
       inviteResult: req.query.invited !== undefined ? { sent: parseInt(req.query.invited, 10) || 0, skipped: parseInt(req.query.skipped, 10) || 0 } : null,
@@ -574,7 +587,7 @@ async function outcomeLocals(posting, extra) {
   const live = await JobApplication.find({ jobId: posting._id, status: { $in: ACTIVE } }).populate('candidateId');
   return {
     title: `How did ${posting.title} end? | PreCheckd`, posting, kinds: OUTCOME_KINDS, reasonsFor, notFilledReasons: NOT_FILLED_REASONS, cancelReasons: CANCEL_REASONS,
-    applicants: live.filter((a) => a.candidateId), overdue: posting.status === 'awaiting_outcome', errors: {}, form: {}, ...extra,
+    applicants: live.filter((a) => a.candidateId), overdue: posting.status === 'awaiting_outcome', errors: {}, form: {}, extendInfo: extendInfoFor(posting), ...extra,
   };
 }
 
@@ -615,6 +628,63 @@ router.post('/:id/outcome', async (req, res) => {
     res.redirect(`/recruiter-jobs/${posting._id}?outcome=1`);
   } catch (error) {
     console.error('Error recording outcome:', error);
+    res.status(500).send('Server error');
+  }
+});
+
+// Extending a posting past its close date (services/postingExtension.js). The first extension is automatic with a
+// reason; any later one waits for staff. Reachable from the check-in email, the posting page and the outcome form,
+// and exempt from the outcome gate so a recruiter whose posting just closed can still ask.
+const extension = require('../services/postingExtension');
+const extensionRules = require('../content/extensionReasons');
+
+function extendLocals(posting, extra) {
+  const left = extension.daysLeftOf(posting, new Date());
+  const req = posting.extensionRequest || {};
+  return {
+    title: `Extend ${posting.title} | PreCheckd`, posting, reasons: extensionRules.EXTENSION_REASONS, days: extensionRules.EXTENSION_DAYS,
+    daysLeft: left, closed: posting.status === 'awaiting_outcome', first: !(posting.extensions || []).length,
+    pending: req.status === 'pending', denied: req.status === 'denied' ? req.denyText : null, errors: {}, form: {}, ...extra,
+  };
+}
+
+router.get('/:id/extend', async (req, res) => {
+  try {
+    const posting = await loadOwnPosting(req, res);
+    if (!posting) return;
+    if (!['open', 'awaiting_outcome'].includes(posting.status)) return res.redirect(`/recruiter-jobs/${posting._id}`);
+    res.render('recruiter-job-extend', extendLocals(posting));
+  } catch (error) {
+    console.error('Error loading extension form:', error);
+    res.status(500).send('Server error');
+  }
+});
+
+router.post('/:id/extend', async (req, res) => {
+  try {
+    const posting = await loadOwnPosting(req, res);
+    if (!posting) return;
+    const { errors, value } = extension.validateExtension(req.body);
+    if (Object.keys(errors).length) return res.status(400).render('recruiter-job-extend', extendLocals(posting, { errors, form: req.body }));
+    const result = await extension.requestExtension(posting, value);
+    if (result.applied) return res.redirect(`/recruiter-jobs/${posting._id}?extended=1`);
+    if (result.pending) {
+      const tell = require('../services/emailService').sendStaffAlertEmail;
+      tell({ subject: 'An extension needs your review', headline: 'A recruiter asked for another extension',
+        paragraphs: [`${posting.title} at ${posting.hiringCompany} has been extended before and the recruiter wants more time. Check for screening activity, then approve or deny it.`],
+        buttonUrl: `https://${process.env.ADMIN_HOSTNAME || 'admin.precheckd.com'}/extension-review`, buttonLabel: 'Open the review queue' })
+        .catch((e) => console.error('Staff alert failed:', e.message));
+      return res.redirect(`/recruiter-jobs/${posting._id}?extendRequested=1`);
+    }
+    const messages = {
+      not_extendable: 'This posting has already ended, so it cannot be extended.',
+      too_early: `Extensions open ${extensionRules.CHECKIN_DAYS_BEFORE} days before the close date.`,
+      already_pending: 'Your request is already with us. We will email you when it is decided.',
+      denied: 'We reviewed your request for this period and could not extend it.',
+    };
+    res.status(409).render('recruiter-job-extend', extendLocals(posting, { errors: { form: messages[result.error] || 'That could not be done.' }, form: req.body }));
+  } catch (error) {
+    console.error('Error extending posting:', error);
     res.status(500).send('Server error');
   }
 });

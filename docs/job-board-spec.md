@@ -266,3 +266,13 @@ Tests: `node tests/text-scan.test.js`, `posting-validation.test.js`, `posting-lo
 - Model FinalistTest, service src/services/finalistTests.js. Candidate accepts or declines on the Skills page; the score and per-topic scores go to the recruiter on the applicants page.
 - Nobody is rejected for not finishing unless the recruiter chooses: the applicants page shows a Keep / Reject notice. Auto-reject is a per-posting switch, OFF by default; when on, the fixed reason is "The finalist assessment was not completed." (rejection reason `finalist_incomplete`, never in the normal menus).
 - Not yet built: a candidate who took the same combo test within 60 days cannot be sent it again (the recruiter sees a message).
+
+
+## 16. Flat 60 days, urgent hires and extensions (built Dec 10 2026)
+
+- **Every posting runs 60 days.** The close-date picker is gone from the form; the close date is set to the end of day (New York) 60 days out. Editing never moves it. The start date only has to be in the future for a normal posting.
+- **Urgent hire.** A checkbox on the new-posting form. The recruiter picks a close date 7 to 59 days out; the start date must be on or after it and firm. Candidates see an "Urgent hire" label (list and job page).
+- **Check-in email.** 10 days before a close date, once per window (`checkIn.sentForClose`), mornings 8:00-10:59 ET, in `services/outcomeReminders.js`. Not sent when the current window is under 20 days. Signed by Kent, replies go to `CHECKIN_REPLY_TO` (default kent@precheckd.com). Has a snapshot (applicants, in process, tests, finalists), a "I need more time" button and a record-the-outcome link. The 3 and 1 day reminders still go out.
+- **Extending** (`services/postingExtension.js`, `/recruiter-jobs/:id/extend`). Open only in the last 10 days or after the close date. Reason from a fixed list (`content/extensionReasons.js`). The first extension is automatic: +60 days, a closed posting reopens. Every later one is a request that waits for staff.
+- **Staff review.** Admin card "Extension Review" (`/extension-review`): requests plus extended postings in their last 10 days (watching), each with an activity snapshot (applied, tests, finalist invites, stage moves since the last extension). Approve = +60 days. Deny = a plain reason (the "no activity" sentence or custom text) that the recruiter reads by email and bell. A pending request does not lock the account; an unanswered one closes on its date as usual. The review itself is not described publicly.
+- **What candidates see.** On an extended posting: "Open N days. Extended once: reason."

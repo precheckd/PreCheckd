@@ -113,6 +113,8 @@ const validForm = (over = {}) => ({
     assert.ok(html.includes('Post a job') && html.includes('<option value="linux"') && html.includes('name="skills[0][key]"'));
     assert.ok(html.includes('CompTIA Security+') && html.includes('Remote in Area'));
     assert.ok(html.includes('id="jp-paytip"') && html.includes('window.PAY_BENCH') && html.includes('"devops-aws"'));
+    assert.ok(html.includes('name="urgent"') && html.includes('Every job stays open for 60 days'), 'urgent hire box and the 60 day line');
+    assert.ok(!/Applications close\s*<input type="date" name="closeDate" value="[^"]*" >/.test(html), 'no close date picker unless urgent');
     if (process.env.DUMP_FORM) require('fs').writeFileSync(process.env.DUMP_FORM, html);
   });
 
@@ -151,6 +153,25 @@ const validForm = (over = {}) => ({
     assert.deepStrictEqual(g.areaRule.point, [-71.0589, 42.3601]);
     assert.strictEqual(g.startFirm, true);
     assert.ok(g.closeDate instanceof Date);
+    const days = Math.round((p.closeDate - Date.now()) / 86400000);
+    assert.ok(days >= 59 && days <= 61, `every posting closes about 60 days out, got ${days}`);
+    assert.strictEqual(p.urgent, false);
+  });
+
+  await t('an urgent hire is saved with its short close date and a firm start', async () => {
+    const before = saved.length;
+    const res = await post('/recruiter-jobs/new', validForm({ urgent: 'on', closeDate: soon(14), startDate: soon(30), startFirm: 'on' }));
+    assert.strictEqual(res.status, 302, await res.clone().text());
+    assert.strictEqual(saved.length, before + 1);
+    const p = saved[saved.length - 1];
+    assert.strictEqual(p.urgent, true);
+    const days = Math.round((p.closeDate - Date.now()) / 86400000);
+    assert.ok(days >= 13 && days <= 15, `got ${days}`);
+    saved.pop(); // keep the list as the later tests expect it
+    const bad = await post('/recruiter-jobs/new', validForm({ urgent: 'on', closeDate: soon(14), startDate: soon(30), startFirm: undefined }));
+    assert.strictEqual(bad.status, 400);
+    assert.ok((await bad.text()).includes('needs a firm start date'));
+    assert.strictEqual(saved.length, before);
   });
 
   await t('the new gate shape works end to end with the rules engine', async () => {
