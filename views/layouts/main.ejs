@@ -496,12 +496,12 @@
               </summary>
               <div class="nav-more-menu">
                 <% if (navDisplayName) { %><div class="nav-menu-name"><%= navDisplayName %></div><% } %>
-                <% navMenuItems.forEach(function (i) { %><a href="<%= i[0] %>" class="<%= navOn(i[0]).trim() %>"><%= i[1] %><%- i[2] %></a><% }); %>
+                <% navMenuItems.forEach(function (i) { %><a href="<%= i[0] %>" class="<%= navOn(i[0]).trim() %>"<%- i[0].indexOf('/go/') === 0 ? ' target="_blank" rel="noopener"' : '' %>><%= i[1] %><%- i[2] %></a><% }); %>
                 <div class="nav-menu-sep"></div>
                 <a href="<%= navLogoutHref %>">Log out</a>
               </div>
             </details>
-            <% if (!(typeof demoMode !== 'undefined' && demoMode)) { %><a href="/go/feature?from=nav" class="nav-btn-outline nav-feature" title="Suggest a feature" aria-label="Suggest a feature"><span class="nf-text">Suggest a feature</span><svg class="nf-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></a><% } %>
+            <% if (!(typeof demoMode !== 'undefined' && demoMode)) { %><a href="/go/feature?from=nav" target="_blank" rel="noopener" class="nav-btn-outline nav-feature" title="Suggest a feature" aria-label="Suggest a feature"><span class="nf-text">Suggest a feature</span><svg class="nf-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></a><% } %>
           <% } %>
         </div>
       <% } else if (typeof isAdminHost !== 'undefined' && isAdminHost) { %>
@@ -562,7 +562,7 @@
         <li><a href="/candidate-landing">For Candidates</a></li>
         <li><a href="/ask">Ask us anything</a></li>
         <li><a href="/founder">From the founder</a></li>
-        <% if (!(typeof demoMode !== 'undefined' && demoMode) && ((typeof loggedInRecruiterSlug !== 'undefined' && loggedInRecruiterSlug) || (typeof loggedInCandidateSlug !== 'undefined' && loggedInCandidateSlug))) { %><li><a href="/go/feature?from=footer">Suggest a feature</a></li><% } %>
+        <% if (!(typeof demoMode !== 'undefined' && demoMode) && ((typeof loggedInRecruiterSlug !== 'undefined' && loggedInRecruiterSlug) || (typeof loggedInCandidateSlug !== 'undefined' && loggedInCandidateSlug))) { %><li><a href="/go/feature?from=footer" target="_blank" rel="noopener">Suggest a feature</a></li><% } %>
         <li><a href="/resources">Resource center</a></li>
         <li><a href="mailto:hello@precheckd.com">Contact</a></li>
       </ul>
