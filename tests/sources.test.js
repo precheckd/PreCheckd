@@ -175,6 +175,7 @@ function appWith(mount) {
   await t('Suggest a feature is in the account menu and footer for signed-in members only, and not in the demo', () => {
     const layout = read('views/layouts/main.ejs');
     assert.strictEqual((layout.match(/\/go\/feature\?from=menu/g) || []).length, 2); // candidate and recruiter menus
+    assert(/!\(typeof demoMode[^\n]*\) \{ %><a href="\/go\/feature\?from=nav" class="nav-btn-outline nav-feature"/.test(layout)); // the header button, right of the initials circle, hidden in the demo
     assert(/demoMode[^\n]*\? \[\] : \[\['\/go\/feature\?from=menu'/.test(layout));
     assert(/\/go\/feature\?from=footer/.test(layout) && /loggedInRecruiterSlug[^\n]*loggedInCandidateSlug[^\n]*Suggest a feature/.test(layout) && /!\(typeof demoMode/.test(layout));
   });

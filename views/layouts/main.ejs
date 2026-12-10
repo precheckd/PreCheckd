@@ -147,7 +147,7 @@
       color: #1F363C;
     }
 
-    .hdr-search { flex: 1 1 280px; max-width: 420px; margin: 0 1.25rem; position: relative; }
+    .hdr-search { flex: 1 1 180px; min-width: 100px; max-width: 420px; margin: 0 1.25rem; position: relative; }
     .hdr-search input {
       width: 100%;
       padding: 0.6rem 0.9rem 0.6rem 2.3rem;
@@ -185,6 +185,16 @@
     .nav-menu { position: relative; }
     .nav-menu summary { list-style: none; cursor: pointer; }
     .nav-menu summary::-webkit-details-marker { display: none; }
+    .nav-btn-group .nav-btn-outline.nav-feature { background: #2ECC71; color: #10261b; border-color: #2ECC71; font-weight: 700; }
+    .nav-btn-group .nav-btn-outline.nav-feature:hover { background: #4ADE80; color: #10261b; }
+    .nav-feature .nf-icon { display: none; }
+    @media (min-width: 769px) and (max-width: 1299px) { .hdr-search { margin: 0 0.5rem; } .nav-btn-group { gap: 0.4rem; } }
+    /* On laptop-width screens the full label would wrap the menu onto a second row, so it shrinks to an icon. */
+    @media (min-width: 769px) and (max-width: 1499px) {
+      .nav-btn-group .nav-btn-outline.nav-feature { width: 40px; height: 40px; padding: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex: none; }
+      .nav-feature .nf-text { display: none; }
+      .nav-feature .nf-icon { display: block; }
+    }
     .nav-avatar { position: relative; width: 40px; height: 40px; border-radius: 50%; border: 2px solid #2ECC71; background: #2A4750; color: #4ADE80; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.9rem; overflow: visible; }
     .nav-avatar img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }
     .nav-avatar { transition: background 0.2s, color 0.2s; }
@@ -491,6 +501,7 @@
                 <a href="<%= navLogoutHref %>">Log out</a>
               </div>
             </details>
+            <% if (!(typeof demoMode !== 'undefined' && demoMode)) { %><a href="/go/feature?from=nav" class="nav-btn-outline nav-feature" title="Suggest a feature" aria-label="Suggest a feature"><span class="nf-text">Suggest a feature</span><svg class="nf-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></a><% } %>
           <% } %>
         </div>
       <% } else if (typeof isAdminHost !== 'undefined' && isAdminHost) { %>
