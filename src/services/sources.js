@@ -33,6 +33,8 @@ function middleware() {
   };
 }
 
+// Where the "book a live walkthrough" buttons end up (the free Calendly page). Clicks are counted first, see routes/go.js.
+const bookingUrl = () => process.env.CALENDLY_URL || 'https://calendly.com/kent-precheckd/intro';
 const demoUrl = () => (process.env.DEMO_SITE_URL || 'https://demo.precheckd.com').replace(/\/$/, '');
 
 // Staff view: for each tag, visits (demo and site) and the accounts created with it, over the last `days` days.
@@ -42,15 +44,15 @@ async function overview({ days = 30, now = new Date() } = {}) {
   const since = new Date(now.getTime() - days * 86400000);
   const sinceDay = dayOf(since);
   const rows = new Map();
-  const get = (src) => { if (!rows.has(src)) rows.set(src, { src, demo: 0, site: 0, recruiters: 0, candidates: 0 }); return rows.get(src); };
+  const get = (src) => { if (!rows.has(src)) rows.set(src, { src, demo: 0, site: 0, book: 0, recruiters: 0, candidates: 0 }); return rows.get(src); };
   (await SourceVisit.find({ day: { $gte: sinceDay } })).forEach((v) => { get(v.src)[v.target] += v.count; });
   for (const [key, Model] of [['recruiters', Recruiter], ['candidates', Candidate]]) {
     (await Model.aggregate([{ $match: { source: { $ne: null }, createdAt: { $gte: since } } }, { $group: { _id: '$source', n: { $sum: 1 } } }]))
       .forEach((g) => { get(g._id)[key] = g.n; });
   }
-  const list = [...rows.values()].sort((a, b) => (b.demo + b.site) - (a.demo + a.site) || a.src.localeCompare(b.src));
-  const total = list.reduce((t, r) => ({ demo: t.demo + r.demo, site: t.site + r.site, recruiters: t.recruiters + r.recruiters, candidates: t.candidates + r.candidates }), { demo: 0, site: 0, recruiters: 0, candidates: 0 });
+  const list = [...rows.values()].sort((a, b) => (b.demo + b.site + b.book) - (a.demo + a.site + a.book) || a.src.localeCompare(b.src));
+  const total = list.reduce((t, r) => ({ demo: t.demo + r.demo, site: t.site + r.site, book: t.book + r.book, recruiters: t.recruiters + r.recruiters, candidates: t.candidates + r.candidates }), { demo: 0, site: 0, book: 0, recruiters: 0, candidates: 0 });
   return { days, rows: list, total };
 }
 
-module.exports = { isBot, clean, record, middleware, demoUrl, overview, dayOf };
+module.exports = { isBot, clean, record, middleware, demoUrl, bookingUrl, overview, dayOf };

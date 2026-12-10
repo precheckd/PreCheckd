@@ -20,13 +20,14 @@ function demoMode() {
     res.set('X-Robots-Tag', 'noindex, nofollow');
     res.locals.demoMode = true;
     res.locals.demoSignupUrl = demo.signupUrl();
+    res.locals.demoBookUrl = demo.bookUrl;
     res.locals.robotsMeta = 'noindex, nofollow';
     if (req.path === '/robots.txt') return res.type('text/plain').send('User-agent: *\nDisallow: /\n');
     if (req.method === 'GET' || req.method === 'HEAD' || req.method === 'OPTIONS') return next();
     if (ALLOWED.some((re) => re.test(req.path))) return next();
     const wantsJson = req.path.startsWith('/api/') || req.xhr || /json/.test(req.get('accept') || '');
     if (wantsJson) return res.status(403).json({ error: MESSAGE, demo: true });
-    return res.status(403).render('demo-blocked', { pageTitle: 'Demo | PreCheckd', message: MESSAGE, signupUrl: demo.signupUrl() });
+    return res.status(403).render('demo-blocked', { pageTitle: 'Demo | PreCheckd', message: MESSAGE, signupUrl: demo.signupUrl(), bookUrl: demo.bookUrl('blocked') });
   };
 }
 

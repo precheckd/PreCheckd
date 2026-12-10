@@ -114,20 +114,48 @@ function appWith(mount) {
     Candidate.aggregate = async () => [{ _id: 'li-post', n: 3 }, { _id: 'old-tag', n: 1 }];
     const o = await sources.overview({ days: 30, now: new Date('2026-12-01T12:00:00Z') });
     const byTag = Object.fromEntries(o.rows.map((r) => [r.src, r]));
-    assert.deepStrictEqual(byTag['li-dm'], { src: 'li-dm', demo: 17, site: 0, recruiters: 2, candidates: 0 });
-    assert.deepStrictEqual(byTag['li-post'], { src: 'li-post', demo: 9, site: 40, recruiters: 0, candidates: 3 });
+    assert.deepStrictEqual(byTag['li-dm'], { src: 'li-dm', demo: 17, site: 0, book: 0, recruiters: 2, candidates: 0 });
+    assert.deepStrictEqual(byTag['li-post'], { src: 'li-post', demo: 9, site: 40, book: 0, recruiters: 0, candidates: 3 });
     assert.strictEqual(byTag['old-tag'].candidates, 1);
-    assert.deepStrictEqual(o.total, { demo: 26, site: 40, recruiters: 2, candidates: 4 });
+    assert.deepStrictEqual(o.total, { demo: 26, site: 40, book: 0, recruiters: 2, candidates: 4 });
     assert.strictEqual(o.rows[0].src, 'li-post');
   });
 
   await t('staff page renders, is routed, and is linked from the dashboard', async () => {
-    const html = await ejs.renderFile(path.join(root, 'views/internal-sources.ejs'), { data: { days: 30, rows: [{ src: 'li-dm', demo: 1, site: 2, recruiters: 3, candidates: 4 }], total: { demo: 1, site: 2, recruiters: 3, candidates: 4 } } });
+    const html = await ejs.renderFile(path.join(root, 'views/internal-sources.ejs'), { data: { days: 30, rows: [{ src: 'li-dm', demo: 1, site: 2, book: 5, recruiters: 3, candidates: 4 }], total: { demo: 1, site: 2, book: 5, recruiters: 3, candidates: 4 } } });
     assert(/li-dm/.test(html) && /How to tag a link/.test(html));
     const empty = await ejs.renderFile(path.join(root, 'views/internal-sources.ejs'), { data: { days: 30, rows: [], total: {} } });
     assert(/Nothing yet/.test(empty));
     assert(/router\.get\('\/sources'/.test(read('src/routes/internal.js')));
     assert(/href: '\/sources'/.test(read('views/internal-dashboard.ejs')));
+  });
+
+  await t('/go/book counts a booking click once per visitor and place, then sends the visitor to Calendly', async () => {
+    calls.length = 0; delete process.env.CALENDLY_URL;
+    const { app } = appWith((a) => a.use('/go', require('../src/routes/go'))); const s = app.listen(0); const port = s.address().port;
+    const r = await request(port, 'GET', '/go/book?from=bar');
+    assert.strictEqual(r.status, 302); assert.strictEqual(r.headers.location, 'https://calendly.com/kent-precheckd/intro');
+    assert.strictEqual(calls.length, 1); assert.deepStrictEqual([calls[0][0].src, calls[0][0].target], ['book-bar', 'book']);
+    await request(port, 'GET', '/go/book?from=bar'); assert.strictEqual(calls.length, 1);
+    await request(port, 'GET', '/go/book?from=landing'); assert.strictEqual(calls.length, 2); assert.strictEqual(calls[1][0].src, 'book-landing');
+    await request(port, 'GET', '/go/book'); assert.strictEqual(calls[2][0].src, 'book-link');
+    await request(port, 'GET', '/go/book?from=%3Cscript%3E'); assert.strictEqual(calls.length, 3); // an unusable place falls back to book-link, already counted for this visitor
+    const before = calls.length;
+    const bot = await request(port, 'GET', '/go/book?from=bar', { 'user-agent': 'LinkedInBot/1.0', 'x-visitor': 'bot' });
+    assert.strictEqual(bot.status, 302); assert.strictEqual(bot.headers.location, 'https://calendly.com/kent-precheckd/intro'); assert.strictEqual(calls.length, before);
+    process.env.CALENDLY_URL = 'https://calendly.example.test/x'; const o = await request(port, 'GET', '/go/book?from=z', { 'x-visitor': 'v9' });
+    assert.strictEqual(o.headers.location, 'https://calendly.example.test/x'); delete process.env.CALENDLY_URL; s.close();
+  });
+
+  await t('the demo booking bar and buttons point at the real site, and appear only in demo mode', async () => {
+    const demo = require('../src/config/demo');
+    assert.strictEqual(demo.bookUrl('bar'), 'https://precheckd.com/go/book?from=bar');
+    const layout = read('views/layouts/main.ejs');
+    assert(/demoMode[^%]*%>\s*\n<div id="demo-book-bar"/.test(layout) && /demoBookUrl\('bar'\)/.test(layout) && /sessionStorage/.test(layout));
+    assert(/demoBookUrl = demo\.bookUrl/.test(read('src/middleware/demoMode.js')) && /bookUrl: demo\.bookUrl\('blocked'\)/.test(read('src/middleware/demoMode.js')));
+    assert(/bookUrl: demo\.bookUrl\('landing'\)/.test(read('src/routes/demo.js')));
+    assert(/<%= bookUrl %>/.test(read('views/demo-landing.ejs')) && /<%= bookUrl %>/.test(read('views/demo-blocked.ejs')));
+    assert(/\/go\/book\?from=invite/.test(read('views/request-invite.ejs')));
   });
 
   console.log(fail ? 'fail=' + fail : 'fail=0'); process.exit(fail ? 1 : 0);

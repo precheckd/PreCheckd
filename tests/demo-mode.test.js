@@ -93,9 +93,9 @@ function get(port, method, path, headers = {}) {
 
   await t('demo pages render', async () => {
     const ejs = require('ejs'); const path = require('path');
-    const a = await ejs.renderFile(path.join(__dirname, '../views/demo-landing.ejs'), { signupUrl: 'https://x/y', candidateSignupUrl: 'https://x/c' });
+    const a = await ejs.renderFile(path.join(__dirname, '../views/demo-landing.ejs'), { signupUrl: 'https://x/y', bookUrl: 'https://x/book', candidateSignupUrl: 'https://x/c' });
     assert(/Try the recruiter demo/.test(a) && /Start your founding spot/.test(a));
-    const b = await ejs.renderFile(path.join(__dirname, '../views/demo-blocked.ejs'), { message: 'm', signupUrl: 'https://x/y' });
+    const b = await ejs.renderFile(path.join(__dirname, '../views/demo-blocked.ejs'), { message: 'm', signupUrl: 'https://x/y', bookUrl: 'https://x/book' });
     assert(/turned off in the demo/.test(b));
   });
 

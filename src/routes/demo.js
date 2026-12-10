@@ -12,7 +12,7 @@ router.get('/', (req, res) => res.redirect('/demo'));
 router.get('/demo', (req, res) => {
   res.render('demo-landing', {
     pageTitle: 'PreCheckd Demo',
-    signupUrl: demo.signupUrl(), candidateSignupUrl: demo.candidateSignupUrl(),
+    signupUrl: demo.signupUrl(), bookUrl: demo.bookUrl('landing'), candidateSignupUrl: demo.candidateSignupUrl(),
     signedIn: Boolean(req.session.recruiterId || req.session.candidateId),
   });
 });

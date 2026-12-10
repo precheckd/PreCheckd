@@ -18,10 +18,12 @@ function lockDown() {
 }
 
 const signupUrl = () => process.env.DEMO_SIGNUP_URL || 'https://precheckd.com/founding-recruiter';
+// Booking buttons on the demo go through the real site so clicks are counted there (the demo database is wiped nightly).
+const bookUrl = (from) => `${process.env.DEMO_BOOK_URL || 'https://precheckd.com/go/book'}?from=${encodeURIComponent(from || 'link')}`;
 const candidateSignupUrl = () => process.env.DEMO_CANDIDATE_SIGNUP_URL || 'https://precheckd.com/candidate-signup';
 
 // Logins for the two shared demo accounts (created by the seed).
 const RECRUITER_EMAIL = 'recruiter@demo.invalid';
 const CANDIDATE_EMAIL = 'candidate@demo.invalid';
 
-module.exports = { enabled, lockDown, signupUrl, candidateSignupUrl, RECRUITER_EMAIL, CANDIDATE_EMAIL };
+module.exports = { enabled, lockDown, bookUrl, signupUrl, candidateSignupUrl, RECRUITER_EMAIL, CANDIDATE_EMAIL };
