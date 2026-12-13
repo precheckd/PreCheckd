@@ -241,6 +241,36 @@ function build(now = Date.now()) {
     history: [{ at: T(t.appliedDays), status: 'applied', by: 'created' }].concat(t.status === 'applied' ? [] : [{ at: T(Math.max(1, t.appliedDays - 3)), status: t.status, by: 'you' }]),
   }));
 
+  // The demo candidate's PreCheckd inbox: replies to the tracker applications above, one scam message kept out of the main
+  // list, and suggestions waiting for the member to confirm. All fictional, from example addresses.
+  const H = 3600 * 1000;
+  const dayStr = (d) => new Date(now + d * DAY).toISOString().slice(0, 10);
+  const mail = [
+    {
+      fromName: 'Northlake Health Tech Recruiting', fromAddress: 'careers@northlakehealth.example.com', subject: 'Interview invitation: Platform Engineer',
+      textBody: 'Hi Casey,\n\nThank you for your interest in the Platform Engineer role at Northlake Health Tech. We would like to invite you to a video interview with the platform team. Please reply with a time that works for you next week.\n\nNorthlake Health Tech Talent Team',
+      receivedAt: new Date(now - 3 * H), readAt: null,
+      suggestion: { action: 'status_change', kind: 'interview_request', company: 'Northlake Health Tech', role: 'Platform Engineer', status: 'interviewing', interviewDay: dayStr(5), state: 'pending', forCompany: 'Northlake Health Tech' },
+    },
+    {
+      fromName: 'Harbor Cloud Labs Careers', fromAddress: 'no-reply@jobs.harborcloud.example.com', subject: 'Thanks for applying: Cloud Platform Engineer',
+      textBody: 'Hi Casey,\n\nThank you for applying to the Cloud Platform Engineer position at Harbor Cloud Labs. We received your application and will be in touch if your background is a match.\n\nHarbor Cloud Labs Talent Team',
+      receivedAt: new Date(now - 20 * H), readAt: null,
+      suggestion: { action: 'new_application', kind: 'application_received', company: 'Harbor Cloud Labs', role: 'Cloud Platform Engineer', status: 'applied', state: 'pending' },
+    },
+    {
+      fromName: 'Redwood Analytics Hiring', fromAddress: 'hiring@redwoodanalytics.example.com', subject: 'Update on your application: Systems Engineer',
+      textBody: 'Hi Casey,\n\nThank you for taking the time to apply for the Systems Engineer role at Redwood Analytics. After careful consideration we have decided to move forward with another candidate. We wish you the best in your search.\n\nRedwood Analytics Talent Team',
+      receivedAt: new Date(now - 13 * DAY), readAt: new Date(now - 13 * DAY + H),
+      suggestion: { action: 'status_change', kind: 'rejection', company: 'Redwood Analytics', role: 'Systems Engineer', status: 'rejected', state: 'accepted', forCompany: 'Redwood Analytics' },
+    },
+    {
+      fromName: 'Quick Hire Now', fromAddress: 'offers@hire-fast.example.com', subject: 'URGENT work from home, $60/hr, no interview',
+      textBody: 'You are selected! Reply with your bank details today to receive your signing bonus. Install the remote access tool we send you to begin.',
+      receivedAt: new Date(now - 6 * H), readAt: null, flagged: true, flagReason: 'spam_verdict',
+    },
+  ].map((m) => ({ ...m, direction: 'in', senderCheck: 'unverified', isDemo: true }));
+
   // Connections for the demo recruiter: two accepted with full access granted, one waiting on the candidate.
   const connections = [
     { candidateIx: 2, status: 'accepted', full: true, note: 'Your skills look like a strong fit for a cloud role I am filling.' },
@@ -255,7 +285,7 @@ function build(now = Date.now()) {
     { status: 'sent', hoursAgo: 20 },
     { status: 'expired', hoursAgo: 100 },
   ] };
-  return { skillAssessments, recruiters, candidates, postings, applications, connections, jobTestScores, finalists, tracker };
+  return { skillAssessments, recruiters, candidates, postings, applications, connections, jobTestScores, finalists, tracker, mail };
 }
 
 module.exports = { build, SKILLS, CITIES, PERSONAS, phone };

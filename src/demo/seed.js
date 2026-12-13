@@ -98,7 +98,21 @@ async function run(now = Date.now()) {
 
   // The demo candidate's own tracker entries (the last candidate is the demo account).
   const Application = require('../models/Application');
-  for (const t of data.tracker) await Application.create({ ...t, candidateId: candidates[candidates.length - 1]._id });
+  const demoCandidate = candidates[candidates.length - 1];
+  const trackerByCompany = {};
+  for (const t of data.tracker) trackerByCompany[t.company] = await Application.create({ ...t, candidateId: demoCandidate._id });
+
+  // Its PreCheckd inbox, with tracker suggestions that point at the entries above.
+  const MailMessage = require('../models/MailMessage');
+  for (const m of data.mail) {
+    const { suggestion, ...doc } = m;
+    if (suggestion) {
+      const { forCompany, ...sug } = suggestion;
+      if (forCompany && trackerByCompany[forCompany]) sug.applicationId = trackerByCompany[forCompany]._id;
+      doc.suggestion = sug;
+    }
+    await MailMessage.create({ ...doc, namespace: 'candidate', ownerId: demoCandidate._id });
+  }
 
   return { recruiters: data.recruiters.length, candidates: candidates.length, postings: postings.length, applications: data.applications.length, connections: data.connections.length };
 }
