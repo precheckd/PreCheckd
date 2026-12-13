@@ -55,6 +55,29 @@ router.get('/candidate-landing', (req, res) => {
   res.render('candidate-landing', { pageTitle: 'PreCheckd - For Job Seekers', metaDescription: 'Prove your skills with tests, get verified, and deal only with recruiters who are verified too. No more guessing who is real.', canonicalUrl: canon('/candidate-landing') });
 });
 
+// The free-year offer page: one headline, one offer, one button. It is the page to link from posts, comments, newsletters and
+// ads (tag the link: precheckd.com/free-year?src=reddit-1 and the Link Sources page counts it). Spots left and the member
+// counts are real; if the database cannot answer, those lines are simply left out.
+router.get('/free-year', async (req, res) => {
+  const plans = require('../services/billingPlans');
+  let spotsLeft = null;
+  try { spotsLeft = await require('../services/candidateBilling').foundingSpotsLeft(); }
+  catch (e) { console.error('Could not count founding candidate spots for /free-year:', e.message); }
+  let counts = [];
+  try { counts = (await getTickerItems()).filter((i) => i.key === 'joined' || i.key === 'candidates'); }
+  catch (e) { counts = []; }
+  const offerOn = plans.candidateFreeYearOn() && (spotsLeft === null || spotsLeft > 0);
+  res.render('free-year', {
+    pageTitle: offerOn ? 'PreCheckd - Your first year free for tech professionals' : 'PreCheckd - Prove who you are and what you can do',
+    metaDescription: offerOn
+      ? 'Get your ID verified, earn skill levels from real tests and keep your applications organized. The first 1,000 tech professionals get their first year free, no card needed.'
+      : 'Get your ID verified, earn skill levels from real tests and keep your applications organized, all in one place for tech professionals.',
+    canonicalUrl: canon('/free-year'),
+    offerOn, spotsLeft, size: plans.FOUNDING_CANDIDATES, counts, video: require('../content/freeYear').video,
+    monthly: '$' + plans.PLANS.candidate_monthly.cents / 100, annual: '$' + plans.PLANS.candidate_annual.cents / 100,
+  });
+});
+
 router.get('/candidate-signup', async (req, res) => {
   try {
     const recruiterSlug = req.query.recruiter;
