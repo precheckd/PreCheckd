@@ -4,5 +4,5 @@
 // `video` to { file: 'name-without-.mp4' } (add poster: true if /img/<name>-poster.png exists). Leave it null and the page
 // simply shows no video.
 module.exports = {
-  video: null,
+  video: { file: 'PreCheckd Free Year' },
 };

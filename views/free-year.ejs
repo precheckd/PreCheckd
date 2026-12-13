@@ -56,7 +56,7 @@
     <% if (video && video.file) { %>
       <div class="fy-video">
         <video controls preload="metadata" playsinline<% if (video.poster) { %> poster="/img/<%= video.file %>-poster.png"<% } %> aria-label="What you get with PreCheckd">
-          <source src="https://precheckd-marketing.s3.us-east-2.amazonaws.com/videos/<%= video.file %>.mp4" type="video/mp4">
+          <source src="https://precheckd-marketing.s3.us-east-2.amazonaws.com/videos/<%= encodeURIComponent(video.file) %>.mp4" type="video/mp4">
           Your browser can't play this video.
         </video>
       </div>

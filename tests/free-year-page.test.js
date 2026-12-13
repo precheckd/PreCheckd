@@ -82,6 +82,8 @@ async function hit(env) {
     assert.ok(!/<video/.test(await render({})));
     const html = await render({ video: { file: 'free-year-offer' } });
     assert.ok(/<video/.test(html) && /videos\/free-year-offer\.mp4/.test(html));
+    assert.ok(/videos\/PreCheckd%20Free%20Year\.mp4/.test(await render({ video: { file: 'PreCheckd Free Year' } })), 'a file name with spaces is encoded');
+    assert.ok(require('../src/content/freeYear').video.file === 'PreCheckd Free Year', 'the live video is configured');
   });
   await t('it promises no jobs and says browsing is free', async () => {
     const html = await render({});
