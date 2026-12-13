@@ -23,7 +23,7 @@
   <% if (!enabled) { %>
     <p>Membership billing isn't switched on yet. Nothing is charged.</p>
   <% } else { %>
-    <% if (needed) { %><div class="bl-banner bl-warn"><%= signup ? 'One step before your ID check: choose a plan.' : "Your membership isn't active. Renew it to take skill tests, apply to jobs and keep your profile visible." %></div><% } %>
+    <% if (needed) { %><div class="bl-banner bl-warn"><%= signup ? (freeYearOffer ? 'One step before your ID check: start your free year.' : 'One step before your ID check: choose a plan.') : "Your membership isn't active. Renew it to take skill tests, apply to jobs and keep your profile visible." %></div><% } %>
     <% if (canceled) { %><div class="bl-banner bl-warn">Checkout was cancelled. You have not been charged.</div><% } %>
     <% if (error) { %><div class="bl-banner bl-warn">Something went wrong. Please try again, or contact support.</div><% } %>
     <% if (paid && state.status === 'active') { %><div class="bl-banner bl-ok">Thanks, you're a member.</div><% } %>
@@ -36,6 +36,9 @@
       <div class="bl-banner bl-ok">Your free months run until <%= new Date(gift.endsAt).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'America/New_York' }) %>, and then your membership continues and your card is charged.</div>
     <% } %>
     <% if (state.status === 'active' && gift && gift.status === 'active') { %>
+    <% } else if (state.status === 'active' && freeYear) { %>
+      <div class="bl-banner bl-ok"><strong>Your free year is on.</strong> It runs until <%= new Date(freeYear.endsAt).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'America/New_York' }) %>. Nothing is charged. If you don't add a card, your membership simply ends on that date.</div>
+      <p>Want to keep your membership after that? Add a card now or later. It is charged only after your free year ends: <%= monthly %> a month or <%= annual %> a year.</p>
     <% } else if (state.status === 'active') { %>
       <p>Your <%= billing.plan === 'annual' ? 'annual' : 'monthly' %> membership is active<% if (billing.currentPeriodEnd) { %> through <%= new Date(billing.currentPeriodEnd).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'America/New_York' }) %><% } %>.
         <% if (billing.cancelAtPeriodEnd) { %>It will end then and won't renew.<% } else { %>It renews automatically.<% } %></p>
@@ -44,6 +47,11 @@
       <div class="bl-banner bl-warn">Your last payment didn't go through. Update your card within <%= graceDays %> day<%= graceDays === 1 ? '' : 's' %> to keep your profile and tests active.</div>
     <% } else { %>
       <p>Browsing jobs is always free. A membership covers identity verification, skill tests and applying.</p>
+      <% if (freeYearOffer) { %>
+        <div class="bl-banner bl-ok"><strong>Founding Candidate: your first year is free, no card needed.</strong> No <%= feeAmount %> verification fee either. <%= spotsLeft + ' spot' + (spotsLeft === 1 ? '' : 's') + ' left.' %></div>
+        <p>You get the skill levels, the application tracker and your Certificate of Verification. After the year, keeping your membership is <%= monthly %> a month or <%= annual %> a year, and only if you add a card. If you don't, it just ends and nothing is charged.</p>
+        <form method="POST" action="/candidate-billing/checkout"><input type="hidden" name="interval" value="monthly"><button class="bl-btn" type="submit">Start my free year</button></form>
+      <% } else { %>
       <% if (founding || spotsLeft > 0) { %>
         <div class="bl-banner bl-ok">Founding Candidate: no <%= feeAmount %> verification fee. <%= founding ? '' : spotsLeft + ' spot' + (spotsLeft === 1 ? '' : 's') + ' left.' %></div>
       <% } else if (feeDue) { %>
@@ -63,10 +71,11 @@
           <form method="POST" action="/candidate-billing/checkout"><input type="hidden" name="interval" value="annual"><button class="bl-btn" type="submit">Choose annual</button></form>
         </div>
       </div>
+      <% } %>
     <% } %>
 
     <% if (billing.customerId) { %>
-      <form method="POST" action="/candidate-billing/portal"><button class="bl-btn bl-ghost" type="submit">Manage card, invoices or cancel</button></form>
+      <form method="POST" action="/candidate-billing/portal"><button class="bl-btn bl-ghost" type="submit"><%= freeYear ? 'Add a card to keep my membership, or cancel' : 'Manage card, invoices or cancel' %></button></form>
       <p style="margin-top:1rem;font-size:.9rem;"><a href="/account/delete" style="color:#C7D1CF;">Delete my account and all my data</a></p>
     <% } %>
   <% } %>

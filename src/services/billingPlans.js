@@ -23,6 +23,15 @@ const PLANS = {
 // The first 1,000 candidates skip the $79 verification fee ("Founding Candidates"). The ID check still runs.
 const FOUNDING_CANDIDATES = 1000;
 
+// Dec 13, Kent: the first 1,000 candidates also get their first YEAR free, with no card. It is a Stripe trial that ends by
+// itself: if they have not added a card by then the membership simply ends and nothing is charged. It rides on the same
+// 1,000 founding spots as the waived fee, so the cap is the same. Set CANDIDATE_FREE_YEAR=off to stop offering it.
+const CANDIDATE_FREE_DAYS = 365;
+function candidateFreeYearOn() {
+  const v = String(process.env.CANDIDATE_FREE_YEAR || '').trim().toLowerCase();
+  return v !== 'off' && v !== 'false' && v !== '0';
+}
+
 // Four steps, 1,000 recruiters in all. Steps 1-2 are the FOUNDERS (first 250): $349 a year, locked for as long as they stay
 // subscribed. Step 1 is INVITE ONLY (Kent, Nov 21): the first 100 get their first year free (a Stripe trial, card on file)
 // and only through a personal invite code, so the public sees $349 from day one (step 2). Steps 3-4 are EARLY ACCESS: a
@@ -126,12 +135,15 @@ async function ensureCoupon(stripe, amountOff) {
 
 // Pure: the first-checkout choices for a candidate. `feeDue` is true only for someone who has never been ID verified,
 // never paid the fee, and did not get a founding spot.
-function chooseCandidatePlan({ interval, foundingSpotsLeft, alreadyFounding, hadFee, idVerified }) {
+// `freeYear` is true only for someone who is taking a NEW founding spot (not one who already paid and came back) and has
+// never had a free year before.
+function chooseCandidatePlan({ interval, foundingSpotsLeft, alreadyFounding, hadFee, idVerified, usedFreeYear = false }) {
   if (interval !== 'monthly' && interval !== 'annual') return null;
   const plan = interval === 'monthly' ? 'candidate_monthly' : 'candidate_annual';
   const founding = alreadyFounding || foundingSpotsLeft > 0;
   const feeDue = !founding && !hadFee && !idVerified;
-  return { plan, founding, feeDue };
+  const freeYear = candidateFreeYearOn() && founding && !alreadyFounding && !usedFreeYear;
+  return { plan, founding, feeDue, freeYear };
 }
 
-module.exports = { FREE_YEAR_DAYS, CREDITS_PER_PACK, MAX_PACKS_AT_ONCE, SLOT_TIERS, tierOfPriceKey, PLANS, WAVES, FOUNDING_CANDIDATES, chooseCandidatePlan, RESERVE_MINUTES, BASE_OPEN_POSTINGS, waveStatus, choosePlan, ensurePrice, ensureCoupon, clearCache, waveCents };
+module.exports = { FREE_YEAR_DAYS, CREDITS_PER_PACK, MAX_PACKS_AT_ONCE, SLOT_TIERS, tierOfPriceKey, PLANS, WAVES, FOUNDING_CANDIDATES, CANDIDATE_FREE_DAYS, candidateFreeYearOn, chooseCandidatePlan, RESERVE_MINUTES, BASE_OPEN_POSTINGS, waveStatus, choosePlan, ensurePrice, ensureCoupon, clearCache, waveCents };

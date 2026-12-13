@@ -17,7 +17,7 @@ function costParagraphs(billingLive) {
     ];
   }
   return [
-    'Browsing jobs is free. Candidates pay a one-time $79 verification fee, then $15 a month or $120 a year. The verification fee may be waived for early candidates, so check the signup page. A card is required at signup, and the fee is non-refundable once the ID check runs.',
+    'Browsing jobs is free. The first 1,000 candidates get their first year free with no card and no $79 verification fee; check the signup page to see if spots are left. After that year, membership is $15 a month or $120 a year, and only if you add a card. With no card, it simply ends and nothing is charged. Later candidates pay a one-time $79 verification fee (non-refundable once the ID check runs), then $15 a month or $120 a year, with a card at signup.',
     'Recruiters pay $249 a month or $1,999 a year. That includes 5 open job postings at a time and 3 test credits a month. Need more open postings? Add 10 total for $79 a month ($600 a year) or 25 total for $199 a month ($1,599 a year); for more than 25, contact us. Need more test credits? Just ask from your billing page and we will add them.',
     'The first 250 recruiters are Founders: a lower yearly rate, locked in while the membership stays active. The next 750 get Early Access, a reduced first year that then renews at the standard price. Spots left are shown on the recruiter signup page.'
   ];

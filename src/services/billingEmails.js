@@ -28,7 +28,9 @@ function notice(kind, who, d = {}) {
     started: {
       subject: 'Welcome: your PreCheckd membership is active',
       headline: 'You are a PreCheckd member',
-      paragraphs: [`Your ${plan} membership is active, so you can ${what}. Stripe emails your receipt separately.`, 'You can update your card, see invoices or cancel any time from your membership page.'],
+      paragraphs: d.freeYearEnds
+        ? [`Your free year is on, so you can ${what}. It runs until ${fmt(d.freeYearEnds)}. Nothing is charged.`, 'If you want to keep your membership after that, add a card from your membership page. If you do not, it simply ends on that date and nothing is charged.']
+        : [`Your ${plan} membership is active, so you can ${what}. Stripe emails your receipt separately.`, 'You can update your card, see invoices or cancel any time from your membership page.'],
       button: 'Open my membership',
     },
     payment_trouble: {
@@ -86,7 +88,8 @@ const stateOf = (b) => ({ status: (b && b.status) || 'none', cancelAtPeriodEnd: 
 async function notifyChange(who, account, before) {
   const b = account.billing;
   for (const kind of transitions(before, stateOf(b))) {
-    await send(kind, who, account, { graceUntil: b.graceUntil, periodEnd: b.currentPeriodEnd, plan: b.plan });
+    const fyEnd = who === 'candidate' && b.candidateFreeYear && b.candidateFreeYear.endsAt && new Date(b.candidateFreeYear.endsAt).getTime() > Date.now() ? b.candidateFreeYear.endsAt : null;
+    await send(kind, who, account, { graceUntil: b.graceUntil, periodEnd: b.currentPeriodEnd, plan: b.plan, freeYearEnds: kind === 'started' ? fyEnd : null });
   }
 }
 

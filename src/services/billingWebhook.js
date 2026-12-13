@@ -74,6 +74,8 @@ async function apply(event, { stripe, now }) {
     if (owner.type === 'recruiter' && obj.metadata && obj.metadata.inviteId) { await owner.doc.save(); await require('./recruiterBilling').startFreeYearIfInvited(owner.doc, sub, obj.metadata, now); }
     // The $79 verification fee rides on a candidate's first checkout.
     if (owner.type === 'candidate' && obj.payment_status === 'paid') require('./candidateBilling').recordFee(owner.doc, obj.metadata, now);
+    // The free first year (no card, nothing due today) is remembered so it cannot be claimed twice.
+    if (owner.type === 'candidate') require('./candidateBilling').recordFreeYear(owner.doc, sub, obj.metadata, now);
   } else if (event.type.startsWith('customer.subscription.')) {
     owner = await findOwner(obj.metadata, idOf(obj.customer));
     if (!owner) return { note: 'no owner' };

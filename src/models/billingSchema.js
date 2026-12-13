@@ -57,6 +57,14 @@ const billingSchema = new mongoose.Schema({
     remind14At: { type: Date, default: null },
     remind3At: { type: Date, default: null }
   },
+  // Candidates only: the free first year for the first 1,000 (a Stripe trial with no card; services/candidateFreeYear.js).
+  // It ends by itself: with no card added the membership just ends. remind30At / remind7At guard the two reminder emails.
+  candidateFreeYear: {
+    startedAt: { type: Date, default: null },
+    endsAt: { type: Date, default: null },
+    remind30At: { type: Date, default: null },
+    remind7At: { type: Date, default: null }
+  },
   // Recruiters only: the step-up posting tier (10 or 25 open postings, monthly or yearly) as a separate subscription; the
   // plan includes 5. `quantity` is how many postings it adds beyond the 5 (the old per-slot plan used it directly).
   slots: {

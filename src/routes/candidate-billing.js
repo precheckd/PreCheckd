@@ -7,6 +7,7 @@ const billingConfig = require('../config/billing');
 const membership = require('../services/membership');
 const candidateBilling = require('../services/candidateBilling');
 const plans = require('../services/billingPlans');
+const freeYear = require('../services/candidateFreeYear');
 
 const base = () => process.env.APP_BASE_URL || 'https://precheckd.com';
 const money = (c) => '$' + (c / 100).toLocaleString('en-US', { minimumFractionDigits: c % 100 ? 2 : 0 });
@@ -35,6 +36,9 @@ router.get('/', async (req, res) => {
       monthly: money(plans.PLANS.candidate_monthly.cents), annual: money(plans.PLANS.candidate_annual.cents),
       idVerified: Boolean(candidate.isIdentityVerified),
       gift: candidate.billing.hireGift && candidate.billing.hireGift.status ? candidate.billing.hireGift : null, kept: req.query.kept === '1',
+      // The free first year: on offer to anyone who can still take a founding spot and has not had it; running while it lasts.
+      freeYearOffer: plans.candidateFreeYearOn() && !candidateBilling.usedFreeYear(candidate) && !founding && left > 0,
+      freeYear: freeYear.isRunning(candidate.billing) ? candidate.billing.candidateFreeYear : null,
     });
   } catch (e) {
     console.error('Error loading candidate billing page:', e);

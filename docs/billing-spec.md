@@ -12,7 +12,7 @@ Build with Stripe TEST keys first, then swap to live keys. All of it sits behind
 
 ## Plans
 Recruiters: $59/mo or $499/yr. Founding waves (annual only, price locked while subscribed): first 100 at $249, next 150 at $349, then $499. Payment is taken BEFORE the ID check. 5 open postings included. Add-ons: extra open-posting slot ($10 each for 1-5, $8 for 6-10, $6 for 11+, per month), test-credit pack ($39 per 3).
-Candidates: $79 one-time verification fee (waived for the first 1,000; ID check still runs; card on file required; max 2 ID attempts), then $15/mo or $120/yr from signup. Browsing jobs is free; verification, tests and applying are paid.
+Candidates: $79 one-time verification fee (waived for the first 1,000; ID check still runs; max 2 ID attempts), then $15/mo or $120/yr from signup. The first 1,000 (founding) also get their FIRST YEAR FREE with NO card (Dec 13): a 365-day Stripe trial (payment_method_collection if_required, trial_settings missing_payment_method=cancel), so with no card added the membership just ends; reminders 30 and 7 days before the end (not sent to anyone who added a card); CANDIDATE_FREE_YEAR=off stops offering it; one free year per person (billing.candidateFreeYear; deleted-and-returning people do not get a new founding spot). Later candidates: card required at signup. Browsing jobs is free; verification, tests and applying are paid.
 Lapse: unfixed payment failure after a 14-day grace period, or cancellation.
 
 ## Build phases

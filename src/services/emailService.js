@@ -829,6 +829,25 @@ async function sendHireGiftReminderEmail(candidate, { endsAt, daysLeft }) {
   });
 }
 
+// The free first year is about to end. Nothing is charged unless they add a card; with no card the membership just ends.
+async function sendFreeYearReminderEmail(candidate, { endsAt, daysLeft }) {
+  const base = process.env.APP_BASE_URL;
+  const plans = require('./billingPlans').PLANS;
+  const price = (c) => '$' + (c / 100).toLocaleString('en-US', { minimumFractionDigits: c % 100 ? 2 : 0 });
+  const date = new Date(endsAt).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'America/New_York' });
+  const url = `${base}/candidate-billing`;
+  const body = `<p style="margin:0 0 14px;">Hi ${weeklyEscape(properName(candidate.firstName))},</p>
+    <p style="margin:0 0 14px;">Your free year on PreCheckd ends on <strong>${date}</strong>${daysLeft <= 7 ? ' (just a few days from now)' : ''}.</p>
+    <p style="margin:0 0 6px;"><strong>You do not need to do anything.</strong> Nothing will be charged. If you do not add a card, your membership simply ends on that date.</p>
+    <p style="margin:0 0 6px;">If you want to keep going, add a card from your membership page. It is charged only after ${date}: ${price(plans.candidate_monthly.cents)} a month or ${price(plans.candidate_annual.cents)} a year.</p>
+    ${weeklyButton(url, 'Keep my membership')}`;
+  return sendEmail({
+    from: 'PreCheckd <noreply@precheckd.com>', to: candidate.email,
+    subject: daysLeft <= 7 ? 'Your free year ends in a few days' : `Your free year ends on ${date}`,
+    html: brandShell({ bodyHtml: body, footerHtml: 'You get this email because you have a PreCheckd membership. Nothing is charged unless you choose to keep it.' })
+  });
+}
+
 // Reminder to record how a job ended. kind 'upcoming' (applications close soon) or 'overdue' (account paused).
 async function sendOutcomeReminderEmail(recruiter, posting, { kind, daysLeft }) {
   const base = process.env.APP_BASE_URL;
@@ -993,6 +1012,7 @@ module.exports = {
   sendHireConfirmationEmail,
   sendHireAckEmail,
   sendHireGiftReminderEmail,
+  sendFreeYearReminderEmail,
   sendOutcomeReminderEmail,
   sendCheckInEmail,
   sendExtensionDecisionEmail,

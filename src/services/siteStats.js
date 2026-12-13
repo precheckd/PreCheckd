@@ -21,7 +21,10 @@ function envInt(name, fallback) {
 
 function minimums() {
   return {
-    candidates: envInt('TICKER_MIN_CANDIDATES', 1000),
+    // "joined" counts everyone who started a membership (the free year included); "candidates" counts only ID-verified ones.
+    // Both are shown once they are big enough to help (Kent, Dec 13: he wants real counts to point to). Both are real numbers.
+    joined: envInt('TICKER_MIN_JOINED', 25),
+    candidates: envInt('TICKER_MIN_CANDIDATES', 15),
     recruiters: envInt('TICKER_MIN_RECRUITERS', 1000),
     connections: envInt('TICKER_MIN_CONNECTIONS', 1000)
   };
@@ -30,7 +33,9 @@ function minimums() {
 let cache = null;
 
 async function computeCounters() {
-  const [candidates, recruiters, connections] = await Promise.all([
+  const [joined, candidates, recruiters, connections] = await Promise.all([
+    // Everyone who finished starting a membership (a free-year signup counts), whether or not they have done the ID check yet.
+    Candidate.countDocuments({ 'billing.status': { $in: ['active', 'past_due', 'unpaid', 'canceled'] } }),
     // Fully verified job seekers (phone + identity), the ones recruiters can find.
     Candidate.countDocuments({ isPhoneVerified: true, isIdentityVerified: true }),
     // Live, verified recruiters — not suspended, not an unverified fraud-report claim account.
@@ -42,7 +47,7 @@ async function computeCounters() {
     ConnectionRequest.countDocuments({ status: 'accepted' })
   ]);
 
-  return { candidates, recruiters, connections };
+  return { joined, candidates, recruiters, connections };
 }
 
 // Returns the list of ticker items to show: [{ key, value, label }], possibly
@@ -63,6 +68,9 @@ async function getTickerItems({ now = Date.now() } = {}) {
   const min = minimums();
   const items = [];
 
+  if (counters.joined >= min.joined) {
+    items.push({ key: 'joined', value: counters.joined, label: 'job seekers have joined' });
+  }
   if (counters.candidates >= min.candidates) {
     items.push({ key: 'candidates', value: counters.candidates, label: 'verified job seekers' });
   }
