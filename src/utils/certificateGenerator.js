@@ -1,4 +1,4 @@
-const { PDFDocument, rgb, StandardFonts } = require('pdf-lib');
+const { PDFDocument, PDFName, PDFString, rgb, StandardFonts } = require('pdf-lib');
 const QRCode = require('qrcode');
 const crypto = require('crypto');
 const { activeCerts } = require('./certExpiry');
@@ -207,6 +207,25 @@ async function generateCertificate(candidate, resumeBuffer, baseUrl) {
     width: qrSize,
     height: qrSize,
   });
+  // A real, clickable link too, because a QR code does nothing for someone reading the PDF on a computer.
+  const linkText = `Verify online: ${verifyUrl.replace(/^https?:\/\//, '')}`;
+  const linkSize = 10;
+  const linkW = helvetica.widthOfTextAtSize(linkText, linkSize);
+  const linkX = (PAGE_WIDTH - linkW) / 2;
+  const linkY = cursorY - metaLines.length * 14 - 4;
+  page.drawText(linkText, { x: linkX, y: linkY, size: linkSize, font: helvetica, color: VERIFIED_COLOR });
+  const linkAnnot = pdfDoc.context.obj({
+    Type: 'Annot', Subtype: 'Link', Rect: [linkX, linkY - 2, linkX + linkW, linkY + linkSize],
+    Border: [0, 0, 0], A: { Type: 'Action', S: 'URI', URI: PDFString.of(verifyUrl) },
+  });
+  // The QR image itself is clickable as well.
+  const qrX = PAGE_WIDTH - MARGIN - 8 - qrSize - 20;
+  const qrAnnot = pdfDoc.context.obj({
+    Type: 'Annot', Subtype: 'Link', Rect: [qrX, MARGIN + 20, qrX + qrSize, MARGIN + 20 + qrSize],
+    Border: [0, 0, 0], A: { Type: 'Action', S: 'URI', URI: PDFString.of(verifyUrl) },
+  });
+  page.node.set(PDFName.of('Annots'), pdfDoc.context.obj([pdfDoc.context.register(linkAnnot), pdfDoc.context.register(qrAnnot)]));
+
   page.drawText('Scan to verify', {
     x: PAGE_WIDTH - MARGIN - 8 - qrSize - 20,
     y: MARGIN + 12,
