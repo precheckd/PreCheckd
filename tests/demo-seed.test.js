@@ -41,6 +41,7 @@ const t = async (n, f) => { try { await f(); console.log('ok -', n); } catch (e)
     data.candidates.forEach((c) => { check(M('Candidate'), c.doc, 'candidate ' + c.doc.slug); c.results.forEach((x) => check(M('SkillResult'), { ...x, candidateId: oid() }, 'result ' + x.inviteRef)); });
     data.postings.forEach((p, i) => { const { recruiterKey, ...d } = p; check(M('JobPosting'), { ...d, recruiterId: oid() }, 'posting ' + i); });
     data.applications.forEach((a, i) => check(M('JobApplication'), { jobId: oid(), candidateId: oid(), recruiterId: oid(), status: a.status, appliedAt: a.appliedAt }, 'application ' + i));
+    data.tracker.forEach((x, i) => check(M('Application'), { ...x, candidateId: oid() }, 'tracker ' + i));
     data.connections.forEach((c, i) => check(M('ConnectionRequest'), { candidateId: oid(), recruiterId: oid(), note: c.note, status: c.status, initiatedBy: 'recruiter' }, 'connection ' + i));
     assert.deepStrictEqual(bad, []);
   });
@@ -77,7 +78,7 @@ const t = async (n, f) => { try { await f(); console.log('ok -', n); } catch (e)
       listCollections: () => ({ toArray: async () => [{ name: 'candidates' }, { name: 'sessions' }, { name: 'system.views' }] }),
       collection: (n) => ({ deleteMany: async () => { wiped.push(n); } }),
     } });
-    const names = ['Candidate', 'Recruiter', 'SkillResult', 'JobPosting', 'JobApplication', 'ConnectionRequest', 'FinalistTest'];
+    const names = ['Candidate', 'Recruiter', 'SkillResult', 'JobPosting', 'JobApplication', 'ConnectionRequest', 'FinalistTest', 'Application'];
     for (const n of names) { const M = require('../src/models/' + n); M.create = async (d) => { created[n] = (created[n] || 0) + 1; return { _id: oid(), ...d, save: async () => {} }; }; }
     require('../src/models/ConnectionRequest').findOne = async () => null;
     require('../src/models/SkillAssessment').insertMany = async (d) => { created.SkillAssessment = d.length; };
@@ -87,6 +88,7 @@ const t = async (n, f) => { try { await f(); console.log('ok -', n); } catch (e)
     assert.strictEqual(created.Candidate, 37); assert.strictEqual(created.Recruiter, 3); assert.strictEqual(created.JobPosting, 9);
     assert.strictEqual(created.ConnectionRequest, 3 + data.applications.length); assert.strictEqual(counts.candidates, 37);
     assert.strictEqual(created.FinalistTest, 3);
+    assert.strictEqual(created.Application, data.tracker.length);
     assert.strictEqual(created.SkillResult, data.candidates.reduce((n, c) => n + c.results.length, 0));
   });
   await t('run() on a non-demo database wipes nothing', async () => {

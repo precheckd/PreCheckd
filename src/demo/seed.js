@@ -96,6 +96,10 @@ async function run(now = Date.now()) {
     await app.save();
   }
 
+  // The demo candidate's own tracker entries (the last candidate is the demo account).
+  const Application = require('../models/Application');
+  for (const t of data.tracker) await Application.create({ ...t, candidateId: candidates[candidates.length - 1]._id });
+
   return { recruiters: data.recruiters.length, candidates: candidates.length, postings: postings.length, applications: data.applications.length, connections: data.connections.length };
 }
 

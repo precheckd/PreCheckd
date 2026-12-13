@@ -227,6 +227,20 @@ function build(now = Date.now()) {
   // The demo candidate has one application in progress.
   applications.push({ postingIx: 0, candidateIx: 36, status: 'screening', appliedAt: new Date(now - 4 * DAY) });
 
+  // The demo candidate's own job tracker (Casey Morgan), so the tracker is never empty in a demo. All fictional companies.
+  const T = (days) => new Date(now - days * DAY);
+  const tracker = [
+    { company: 'Brightwave Software', roleTitle: 'Cloud Engineer', status: 'applied', appliedDays: 2, notes: 'Applied through their careers page.' },
+    { company: 'Summit Data Systems', roleTitle: 'DevOps Engineer', status: 'interviewing', appliedDays: 9, interviewInDays: 2, notes: 'Phone screen went well. Technical round next.' },
+    { company: 'Northlake Health Tech', roleTitle: 'Platform Engineer', status: 'screening', appliedDays: 6, notes: 'Recruiter call booked.' },
+    { company: 'Clearpath Networks', roleTitle: 'Site Reliability Engineer', status: 'offer', appliedDays: 21, notes: 'Offer received. Reviewing the details.' },
+    { company: 'Redwood Analytics', roleTitle: 'Systems Engineer', status: 'rejected', appliedDays: 16, notes: 'Went with another candidate.' },
+  ].map((t) => ({
+    company: t.company, roleTitle: t.roleTitle, status: t.status, appliedAt: T(t.appliedDays), notes: t.notes, source: 'manual',
+    interviewAt: t.interviewInDays ? new Date(now + t.interviewInDays * DAY) : null, lastActivityAt: T(Math.max(1, t.appliedDays - 3)),
+    history: [{ at: T(t.appliedDays), status: 'applied', by: 'created' }].concat(t.status === 'applied' ? [] : [{ at: T(Math.max(1, t.appliedDays - 3)), status: t.status, by: 'you' }]),
+  }));
+
   // Connections for the demo recruiter: two accepted with full access granted, one waiting on the candidate.
   const connections = [
     { candidateIx: 2, status: 'accepted', full: true, note: 'Your skills look like a strong fit for a cloud role I am filling.' },
@@ -241,7 +255,7 @@ function build(now = Date.now()) {
     { status: 'sent', hoursAgo: 20 },
     { status: 'expired', hoursAgo: 100 },
   ] };
-  return { skillAssessments, recruiters, candidates, postings, applications, connections, jobTestScores, finalists };
+  return { skillAssessments, recruiters, candidates, postings, applications, connections, jobTestScores, finalists, tracker };
 }
 
 module.exports = { build, SKILLS, CITIES, PERSONAS, phone };
