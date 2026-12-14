@@ -142,13 +142,21 @@ async function attach(posting, ref, { name, lookup } = {}) {
 
 // Postings that need a custom test, oldest first, with how many applicants are waiting on each.
 async function customQueue() {
-  const postings = await JobPosting.find({ customTestRequestedAt: { $ne: null }, customTestAssessmentId: { $in: [null, ''] } }).sort({ customTestRequestedAt: 1 });
+  const postings = await JobPosting.find({ customTestRequestedAt: { $ne: null }, customTestDismissedAt: null, status: { $nin: ['closed', 'removed'] }, customTestAssessmentId: { $in: [null, ''] } }).sort({ customTestRequestedAt: 1 });
   const out = [];
   for (const p of postings) {
     const waiting = await JobApplication.countDocuments({ jobId: p._id, roleTestStatus: 'waiting' });
     out.push({ posting: p, waiting, description: descriptionFor(p) });
   }
   return out;
+}
+
+// Staff chose not to build a test for this posting (a test job, say): it leaves the queue and the daily email.
+async function dismiss(posting) {
+  if (!posting) return false;
+  posting.customTestDismissedAt = new Date();
+  await posting.save();
+  return true;
 }
 
 async function queue() {
@@ -215,4 +223,4 @@ async function onResult(result) {
   return app;
 }
 
-module.exports = { pendingFor, start, onResult, onApplied, requestForPosting, attach, customQueue, parseTestRef, descriptionFor, releaseWaiting, queue, digest, promiseText, PROMISE_DAYS };
+module.exports = { pendingFor, start, onResult, onApplied, requestForPosting, attach, dismiss, customQueue, parseTestRef, descriptionFor, releaseWaiting, queue, digest, promiseText, PROMISE_DAYS };

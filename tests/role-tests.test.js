@@ -13,7 +13,8 @@ const delivered = [];
 Candidate.findById = async (id) => ({ _id: id, email: null, firstName: 'Pat', slug: 'pat' });
 const postings = [];
 JobPosting.findById = async (id) => postings.find((p) => p._id === id) || null;
-JobPosting.find = () => { const rows = postings.filter((p) => p.customTestRequestedAt && !p.customTestAssessmentId); const pr = Promise.resolve(rows); pr.sort = () => pr; return pr; };
+let lastFind = null;
+JobPosting.find = (f) => { lastFind = f; const rows = postings.filter((p) => p.customTestRequestedAt && !p.customTestAssessmentId && !p.customTestDismissedAt && !['closed', 'removed'].includes(p.status)); const pr = Promise.resolve(rows); pr.sort = () => pr; return pr; };
 JobApplication.findOne = async (f) => apps.find((a) => (f._id === undefined || a._id === f._id) && (f.candidateId === undefined || a.candidateId === f.candidateId) && (f.roleTestResultId === undefined || String(a.roleTestResultId) === String(f.roleTestResultId))) || null;
 SkillAssessment.findOne = ((orig) => async (f) => (f.assessmentId && !f.kind ? tests.find((t) => t.assessmentId === f.assessmentId) || null : orig(f)))(SkillAssessment.findOne);
 skills.startAttempt = async (c, id) => ({ _id: 'att-' + c._id, inviteUrl: 'https://cb.test/' + id });
@@ -84,6 +85,20 @@ const posting = (label, id = 'j1') => {
     assert.strictEqual(notes.length, before + 3);   // two candidates + the recruiter
     assert.ok(apps.every((x) => x.roleTestStatus === 'ready' && x.roleTestAssessmentId === 'technical-assessment-custom01'));
     assert.strictEqual((await rt.customQueue()).length, 0);
+  });
+  await t('closed, removed or dismissed postings leave the custom test queue', async () => {
+    const live = posting('Mid-level', 'jq1'), shut = posting('Mid-level', 'jq2'), gone = posting('Mid-level', 'jq3'), skip = posting('Mid-level', 'jq4');
+    for (const p of [live, shut, gone, skip]) p.customTestRequestedAt = new Date();
+    shut.status = 'closed'; gone.status = 'removed';
+    assert.deepStrictEqual((await rt.customQueue()).map((r) => r.posting._id).sort(), ['jq1', 'jq4']);
+    assert.strictEqual(await rt.dismiss(skip), true);
+    assert.ok(skip.customTestDismissedAt instanceof Date);
+    assert.deepStrictEqual((await rt.customQueue()).map((r) => r.posting._id), ['jq1']);
+    // the real query asks for the same thing
+    assert.strictEqual(lastFind.customTestDismissedAt, null);
+    assert.deepStrictEqual(lastFind.status, { $nin: ['closed', 'removed'] });
+    assert.strictEqual(await rt.dismiss(null), false);
+    for (const p of [live, shut, gone, skip]) { p.customTestRequestedAt = null; p.customTestDismissedAt = null; p.status = undefined; }
   });
   await t('attach reads the CoderByte list in the same shape the seed script does', async () => {
     const cb = require('../src/services/coderbyte'); const orig = cb.api;

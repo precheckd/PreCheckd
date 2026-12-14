@@ -38,6 +38,10 @@
         <input type="text" name="testRef" placeholder="CoderByte test id or link" required>
         <button class="sr-btn" type="submit">Save and send</button>
       </form>
+      <form method="POST" action="/custom-tests/<%= r.id %>/dismiss" style="margin-top:8px;" onsubmit="return confirm('Remove this from the list? No test will be built for it.');">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <button class="sr-btn" type="submit" style="background:#fff;color:#B42318;border:1px solid #B42318;">Dismiss (no test needed)</button>
+      </form>
     </div>
   <% }) %>
   <% if (!rows.length) { %><p class="sr-sub">Nothing waiting. Every live posting has its test.</p><% } %>

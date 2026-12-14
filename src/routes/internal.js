@@ -408,6 +408,19 @@ router.get('/custom-tests', async (req, res) => {
   }
 });
 
+router.post('/custom-tests/:id/dismiss', async (req, res) => {
+  try {
+    if (!/^[0-9a-f]{24}$/i.test(req.params.id)) return res.status(404).send('Not found');
+    const posting = await require('../models/JobPosting').findById(req.params.id);
+    if (!posting) return res.status(404).send('Not found');
+    await require('../services/roleTests').dismiss(posting);
+    res.redirect(`/custom-tests?notice=${encodeURIComponent('Removed from the list. No test will be built for that posting.')}`);
+  } catch (error) {
+    console.error('Error dismissing custom test:', error);
+    res.redirect(`/custom-tests?error=${encodeURIComponent('Could not remove that one.')}`);
+  }
+});
+
 router.post('/custom-tests/:id', async (req, res) => {
   try {
     if (!/^[0-9a-f]{24}$/i.test(req.params.id)) return res.status(404).send('Not found');
