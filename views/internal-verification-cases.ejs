@@ -15,20 +15,21 @@
 <div class="sr-wrap">
   <a class="sr-back" href="/">&larr; Dashboard</a>
   <h1>Verification Cases</h1>
-  <p class="sr-sub">Employment and education checks. The routine is automatic where it can be: the candidate is told on day 0, the employer or school is emailed on business days 1, 3 and 5 (if you saved a contact email), you phone on days 3 and 5, and on day <%= openDay %> the case opens to the candidate for help. Start a case from a candidate's verify screen. Needs-you items are at the top.</p>
+  <p class="sr-sub">Employment and education checks. The routine is automatic where it can be: the candidate is told on day 0, the employer or school is emailed on business days 1, 3 and 5 (if you saved a contact email), you phone on days 3 and 5, and on day <%= openDay %> the case opens to the candidate for help. Cases start by themselves once a candidate has finished signing up (email, phone, ID, membership and the signed release); newest jobs come first, so an old one that has gone nowhere is easy to close. Needs-you items are at the top.</p>
   <table class="sr-table">
-    <thead><tr><th>Candidate</th><th>Check</th><th>Day</th><th>Next</th><th></th></tr></thead>
+    <thead><tr><th>Candidate</th><th>Check</th><th>Dates</th><th>Day</th><th>Next</th><th></th></tr></thead>
     <tbody>
       <% rows.forEach((r) => { %>
         <tr>
           <td><%= r.candidate %><% if (conduct.has(r.candidateId)) { %> <span style="font-size:0.7rem;font-weight:700;text-transform:uppercase;border:1px solid #C0392B;color:#C0392B;border-radius:999px;padding:0.05rem 0.5rem;">Conduct</span><% } %></td>
           <td><%= r.kind %>: <%= r.subject %><%= r.detail ? ' (' + r.detail + ')' : '' %></td>
+          <td><%= r.dates %><% if (r.age) { %><br><span style="color:#7A8B91;font-size:0.8rem;"><%= r.age %></span><% } %></td>
           <td><%= r.day %></td>
           <td class="sr-act <%= r.action.kind %>"><%= r.action.label %></td>
           <td><a href="/verification-cases/<%= r.id %>">Open</a></td>
         </tr>
       <% }) %>
-      <% if (!rows.length) { %><tr><td colspan="5">No open cases.</td></tr><% } %>
+      <% if (!rows.length) { %><tr><td colspan="6">No open cases.</td></tr><% } %>
     </tbody>
   </table>
   <% if (closed.length) { %>

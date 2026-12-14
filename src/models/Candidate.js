@@ -522,6 +522,8 @@ const candidateSchema = new mongoose.Schema({
 
   // Which tagged link they arrived through (services/sources.js), if any.
   source: { type: String, default: null },
+  // How many work and school entries the automatic case start (services/autoCases.js) has already looked at.
+  autoCasesCount: { type: Number, default: 0 },
   createdAt: {
     type: Date,
     default: Date.now

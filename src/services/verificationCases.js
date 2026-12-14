@@ -58,13 +58,13 @@ const logLine = (c, text) => { c.log.push({ at: new Date(), text }); };
 
 // ---- sending into the candidate's inbox --------------------------------
 
-async function toCandidate(c, text) {
+async function toCandidate(c, text, { email = true } = {}) {
   const cand = await Candidate.findById(c.candidateId);
   if (!cand) return null;
   const m = await Message.create({ verificationCaseId: c._id, senderType: 'system', recipientType: 'candidate', recipientId: cand._id, body: text });
   c.turn = 'candidate';
   await notify('candidate', cand._id, 'verification', 'You have a message from PreCheckd Verification', `/messages/verification/${c._id}`);
-  if (cand.email) {
+  if (cand.email && email) {
     try { await require('./emailService').sendVerificationNoticeEmail(cand.email, cand.firstName, c._id); }
     catch (e) { console.error('[verification] candidate email failed:', e.message); }
   }
@@ -81,8 +81,10 @@ function snapshot(candidate, category, index) {
     : { subject: e.schoolName, detail: e.degree, dates: e.graduationDate || '', verified: e.verified };
 }
 
-// Throws .code: no_entry | already_verified | exists.
-async function start(candidate, category, index, contact = {}) {
+// Throws .code: no_entry | already_verified | exists. opts.quietEmail skips the candidate's "you have a message" email
+// (used for the 2nd, 3rd... case of an automatic batch so one person is not sent seventeen emails); the inbox message and
+// bell still happen.
+async function start(candidate, category, index, contact = {}, opts = {}) {
   if (!['workHistory', 'educationHistory'].includes(category)) throw fail('no_entry');
   const snap = snapshot(candidate, category, index);
   const k = cleanContact(contact);
@@ -126,7 +128,7 @@ async function start(candidate, category, index, contact = {}) {
     logLine(c, `Contact came from the candidate (${c.contact.email})${require('./jobContacts').isFreeMail(c.contact.email) ? ': heads up, this is a personal email address, not a work one' : ''}`);
     if (c.wantsReference) logLine(c, 'Candidate also asked us to ask whether this contact would be a reference');
   }
-  await toCandidate(c, TEXT.start(c));
+  await toCandidate(c, TEXT.start(c), { email: !opts.quietEmail });
   await sendDueEmails(c, Date.now(), candidate); // the first email goes out now, not tomorrow
   await c.save();
   return c;

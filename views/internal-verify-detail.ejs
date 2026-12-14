@@ -133,9 +133,10 @@
   </div>
 
   <div class="internal-wrapper">
-    <% const cn = locals.caseNotice; %>
+    <% const cn = locals.caseNotice; const locked = Boolean(locals.readiness && !locals.readiness.ready); %>
+    <% if (locked) { %><div class="internal-section" style="background:#3A2A12;border:1px solid #D69E2E;color:#F3C97A;"><strong>Not finished signing up.</strong> Still missing: <%= readiness.missing.join(', ') %>. Nothing on this profile can be verified and no case can be started until they finish. Their row is on the admin home under New members.</div><% } %>
     <% if (cn) { %><div class="internal-section" style="color:#F3C97A;">
-      <%= cn === 'exists' ? 'A case is already open for that entry.' : cn === 'already_verified' ? 'That entry is already verified.' : cn === 'bad_email' ? 'That email does not look right.' : cn === 'on_hold' ? 'The candidate asked us not to contact that employer yet.' : 'Could not start a case for that entry.' %>
+      <%= cn === 'exists' ? 'A case is already open for that entry.' : cn === 'already_verified' ? 'That entry is already verified.' : cn === 'bad_email' ? 'That email does not look right.' : cn === 'on_hold' ? 'The candidate asked us not to contact that employer yet.' : cn === 'not_ready' ? 'This candidate has not finished signing up yet, so nothing can be verified.' : 'Could not start a case for that entry.' %>
     </div><% } %>
 
     <% if (conductCount > 0) { %><div style="background:#5A2222;border:1px solid #FF6B6B;color:#FFD0D0;border-radius:8px;padding:0.7rem 1rem;margin:0 0 1rem;font-weight:600;">Conduct notes on file: <%= conductCount %>. See the notes below.</div><% } %>
@@ -166,11 +167,11 @@
               <input type="hidden" name="_csrf" value="<%= csrfToken %>">
               <input type="hidden" name="category" value="workHistory">
               <input type="hidden" name="index" value="<%= index %>">
-              <button type="submit" class="toggle-btn <%= job.verified ? 'is-verified' : 'is-pending' %>">
+              <button type="submit" class="toggle-btn <%= job.verified ? 'is-verified' : 'is-pending' %>"<%- (locked && !job.verified) ? ' disabled style="opacity:0.45;cursor:not-allowed;" title="Not finished signing up"' : '' %>>
                 <%= job.verified ? '✓ Verified — click to undo' : 'Mark Verified' %>
               </button>
             </form>
-            <% if (!job.verified && job.contactChoice !== 'hold') { %>
+            <% if (!locked && !job.verified && job.contactChoice !== 'hold') { %>
             <details class="case-start"><summary>Start verification case</summary>
               <form method="POST" action="/verify/<%= candidate._id %>/case">
                 <input type="hidden" name="_csrf" value="<%= csrfToken %>">
@@ -205,11 +206,11 @@
               <input type="hidden" name="_csrf" value="<%= csrfToken %>">
               <input type="hidden" name="category" value="educationHistory">
               <input type="hidden" name="index" value="<%= index %>">
-              <button type="submit" class="toggle-btn <%= edu.verified ? 'is-verified' : 'is-pending' %>">
+              <button type="submit" class="toggle-btn <%= edu.verified ? 'is-verified' : 'is-pending' %>"<%- (locked && !edu.verified) ? ' disabled style="opacity:0.45;cursor:not-allowed;" title="Not finished signing up"' : '' %>>
                 <%= edu.verified ? '✓ Verified — click to undo' : 'Mark Verified' %>
               </button>
             </form>
-            <% if (!edu.verified) { %>
+            <% if (!locked && !edu.verified) { %>
             <details class="case-start"><summary>Start verification case</summary>
               <form method="POST" action="/verify/<%= candidate._id %>/case">
                 <input type="hidden" name="_csrf" value="<%= csrfToken %>">
@@ -244,7 +245,7 @@
               <input type="hidden" name="_csrf" value="<%= csrfToken %>">
               <input type="hidden" name="category" value="certifications">
               <input type="hidden" name="index" value="<%= index %>">
-              <button type="submit" class="toggle-btn <%= cert.verified ? 'is-verified' : 'is-pending' %>">
+              <button type="submit" class="toggle-btn <%= cert.verified ? 'is-verified' : 'is-pending' %>"<%- (locked && !cert.verified) ? ' disabled style="opacity:0.45;cursor:not-allowed;" title="Not finished signing up"' : '' %>>
                 <%= cert.verified ? '✓ Verified — click to undo' : 'Mark Verified' %>
               </button>
             </form>

@@ -225,7 +225,9 @@ router.get('/', async (req, res) => {
       candidateSignupsByDay,
       pageViewsByDay,
     ] = await Promise.all([
+      // Only people who finished signing up (see services/verificationReady.js); the rest are in the New members panel.
       Candidate.countDocuments({
+        ...require('../services/verificationReady').readyFilter(),
         $or: [
           { 'workHistory.0': { $exists: true } },
           { 'educationHistory.0': { $exists: true } },
@@ -754,6 +756,7 @@ router.post('/verify/:candidateId/case', async (req, res) => {
     const vc = require('../services/verificationCases');
     const candidate = await Candidate.findById(req.params.candidateId);
     if (!candidate) return res.status(404).send('Candidate not found.');
+    if (!require('../services/verificationReady').isReady(candidate).ready) return res.redirect(`/verify/${req.params.candidateId}?case=not_ready`);
     const created = await vc.start(candidate, req.body.category, Number(req.body.index), {
       name: req.body.contactName, email: req.body.contactEmail, phone: req.body.contactPhone
     });
@@ -806,11 +809,13 @@ router.get('/verification-cases', async (req, res) => {
     const cases = await VerificationCase.find({ status: { $in: ['outreach', 'with_candidate'] } });
     const cands = new Map((await Candidate.find({ _id: { $in: cases.map((c) => c.candidateId) } })).map((c) => [String(c._id), c]));
     const rank = { reply: 0, call: 1, contact: 2, wait: 3 };
+    const ready = require('../services/verificationReady');
     const rows = cases.map((c) => {
       const cand = cands.get(String(c.candidateId));
       return { id: c._id, candidateId: String(c.candidateId), candidate: cand ? `${cand.firstName} ${cand.lastName || ''}`.trim() : '?', kind: c.category === 'workHistory' ? 'Employment' : 'Education',
-        subject: c.subject, detail: c.detail, day: vc.dayOf(c), status: c.status, action: vc.nextAction(c) };
-    }).sort((a, b) => rank[a.action.kind] - rank[b.action.kind] || b.day - a.day);
+        subject: c.subject, detail: c.detail, day: vc.dayOf(c), status: c.status, action: vc.nextAction(c),
+        dates: c.dates || '', age: ready.ageLabel(c.dates), year: ready.endYear(c.dates) };
+    }).sort((a, b) => rank[a.action.kind] - rank[b.action.kind] || (b.year || 0) - (a.year || 0) || b.day - a.day);
     const closed = await VerificationCase.find({ status: { $in: ['verified', 'unable'] } }).sort({ closedAt: -1 }).limit(15);
     res.render('internal-verification-cases', {
       rows, openDay: vc.OPEN_DAY, conduct: await staffNotes.conductIds('candidate', cases.map((c) => c.candidateId)),
@@ -971,7 +976,9 @@ router.post('/skill-requests/status', async (req, res) => {
 // List all candidates who have at least one work/education/certification entry
 router.get('/verify', async (req, res) => {
   try {
+    // Only candidates who have finished signing up appear here; anyone who has not is on the admin home under New members.
     const candidates = await Candidate.find({
+      ...require('../services/verificationReady').readyFilter(),
       $or: [
         { 'workHistory.0': { $exists: true } },
         { 'educationHistory.0': { $exists: true } },
@@ -994,7 +1001,7 @@ router.get('/verify/:candidateId', async (req, res) => {
       return res.status(404).send('Candidate not found.');
     }
     const items = await staffNotes.candidateTimeline(candidate._id);
-    res.render('internal-verify-detail', { candidate, caseNotice: req.query.case || null, items, kinds: staffNotes.KINDS, outcomes: staffNotes.OUTCOMES, noteMsg: noteFlash(req.query.note), noteSaved: req.query.note === 'saved', conductCount: items.filter((i) => i.kind === 'conduct').length });
+    res.render('internal-verify-detail', { candidate, readiness: require('../services/verificationReady').isReady(candidate), caseNotice: req.query.case || null, items, kinds: staffNotes.KINDS, outcomes: staffNotes.OUTCOMES, noteMsg: noteFlash(req.query.note), noteSaved: req.query.note === 'saved', conductCount: items.filter((i) => i.kind === 'conduct').length });
   } catch (error) {
     console.error('Error loading candidate for internal verify:', error);
     res.status(500).send('Server error');
@@ -1021,6 +1028,8 @@ router.post('/verify/:candidateId/toggle', async (req, res) => {
       return res.status(400).send('Entry not found at that index.');
     }
 
+    // Marking something verified needs a finished signup. Undoing a verification is always allowed.
+    if (!entry.verified && !require('../services/verificationReady').isReady(candidate).ready) return res.redirect(`/verify/${candidate._id}?case=not_ready`);
     entry.verified = !entry.verified;
     entry.verifiedAt = entry.verified ? new Date() : null;
 
