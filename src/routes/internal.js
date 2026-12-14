@@ -277,6 +277,11 @@ router.get('/', async (req, res) => {
     const linkedInShareCount = await require('../services/linkedInShares').waitingCount();
     const customTestCount = (await require('../services/roleTests').customQueue()).length;
 
+    // Every new account with how far it got, so a signup (or one that stalled) is visible the day it happens.
+    const newMembers = await require('../services/newMembers').listNewMembers().catch((error) => {
+      console.error('Failed to load new members:', error);
+      return { rows: [], summary: { total: 0, new24h: 0, members: 0, stalled: 0 }, failed: true };
+    });
     const outsideUsCount = await require('../models/OutsideInterest').countDocuments({});
     const chatGapCount = await require('../models/ChatLog').countDocuments({ noAnswer: true, createdAt: { $gte: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000) } });
     const integrityCount = await SkillResult.countDocuments({ status: 'completed', held: true, reviewDecision: null });
@@ -284,6 +289,8 @@ router.get('/', async (req, res) => {
     const extensionReviewCount = await require('../services/postingExtension').pendingCount();
 
     res.render('internal-dashboard', {
+      newMembers,
+      newMembersHelpers: { fmtWhen: require('../services/newMembers').fmtWhen, ago: require('../services/newMembers').ago },
       integrityCount,
       chatGapCount,
       outsideUsCount,

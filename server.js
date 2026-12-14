@@ -10,6 +10,7 @@ const { startApplicantDigestJob } = require('./src/jobs/applicantDigestJob');
 const { startOutcomeReminderJob } = require('./src/jobs/outcomeReminderJob');
 const { startConnectionSurveyJob } = require('./src/jobs/connectionSurveyJob');
 const { startFreeYearJob } = require('./src/jobs/freeYearJob');
+const { startNewMembersDigestJob } = require('./src/jobs/newMembersDigestJob');
 
 const PORT = process.env.PORT || 3000;
 
@@ -28,6 +29,7 @@ async function start() {
   startOutcomeReminderJob();
   startConnectionSurveyJob();
   startFreeYearJob();
+  startNewMembersDigestJob();
 }
 
 start().catch((err) => {

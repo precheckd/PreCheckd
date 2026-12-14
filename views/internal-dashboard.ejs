@@ -125,12 +125,71 @@
   .id-chart-empty a {
     color: #1F7A4C;
   }
+
+  .nm-card { background: #F7F9F8; border: 1px solid #DCE4E2; border-radius: 10px; padding: 1.25rem 1.4rem; margin-bottom: 2rem; }
+  .nm-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.8rem; }
+  .nm-title { color: #1F363C; font-size: 1.1rem; font-weight: 700; }
+  .nm-pills { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+  .nm-pill { background: #E8EEEC; color: #1F363C; font-size: 0.82rem; font-weight: 700; padding: 0.25rem 0.7rem; border-radius: 10px; }
+  .nm-pill.nm-good { background: rgba(46, 204, 113, 0.2); color: #1F7A4C; }
+  .nm-pill.nm-bad { background: rgba(248, 113, 113, 0.18); color: #B91C1C; }
+  .nm-empty { color: #7A8B91; font-size: 0.9rem; margin: 0.4rem 0 0; }
+  .nm-row { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1.2fr) minmax(0, 1.6fr); gap: 0.4rem 1rem; padding: 0.75rem 0.85rem; margin-top: 0.5rem; background: #fff; border: 1px solid #E6ECEA; border-radius: 8px; text-decoration: none; color: #1F363C; }
+  .nm-row:hover { border-color: #2ECC71; }
+  .nm-row.nm-fresh { border-left: 4px solid #2ECC71; background: #F1FBF5; }
+  .nm-row.nm-stalled { border-left: 4px solid #DC2626; background: #FEF4F4; }
+  .nm-name { font-weight: 700; font-size: 0.95rem; overflow-wrap: anywhere; }
+  .nm-kind { color: #7A8B91; font-weight: 400; font-size: 0.8rem; }
+  .nm-sub { color: #7A8B91; font-size: 0.82rem; overflow-wrap: anywhere; }
+  .nm-flag { display: inline-block; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; border-radius: 999px; padding: 0.05rem 0.5rem; margin-left: 0.35rem; }
+  .nm-flag.nm-flag-new { background: #2ECC71; color: #fff; }
+  .nm-flag.nm-flag-stalled { background: #DC2626; color: #fff; }
+  .nm-steps { display: flex; gap: 0.35rem; flex-wrap: wrap; margin-top: 0.15rem; }
+  .nm-step { font-size: 0.75rem; padding: 0.1rem 0.5rem; border-radius: 999px; background: #EEF1F0; color: #7A8B91; }
+  .nm-step.nm-done { background: rgba(46, 204, 113, 0.2); color: #1F7A4C; font-weight: 700; }
+  @media (max-width: 640px) { .nm-row { grid-template-columns: 1fr; } }
 </style>
 
 <div class="id-wrap">
   <div class="id-header">
     <h1>PreCheckd Internal</h1>
     <a href="/logout">Log Out</a>
+  </div>
+
+  <div class="nm-card" id="new-members">
+    <div class="nm-head">
+      <div class="nm-title">New members</div>
+      <div class="nm-pills">
+        <span class="nm-pill <%= newMembers.summary.new24h > 0 ? 'nm-good' : '' %>"><%= newMembers.summary.new24h %> new in 24 hours</span>
+        <span class="nm-pill"><%= newMembers.summary.total %> in the last <%= newMembers.days || 30 %> days</span>
+        <span class="nm-pill <%= newMembers.summary.members > 0 ? 'nm-good' : '' %>"><%= newMembers.summary.members %> with a membership</span>
+        <span class="nm-pill <%= newMembers.summary.stalled > 0 ? 'nm-bad' : '' %>"><%= newMembers.summary.stalled %> stalled</span>
+      </div>
+    </div>
+    <% if (newMembers.failed) { %>
+      <p class="nm-empty">The member list could not load just now. Reload the page; if it keeps happening, check the server log.</p>
+    <% } else if (!newMembers.rows.length) { %>
+      <p class="nm-empty">No new accounts in the last <%= newMembers.days || 30 %> days.</p>
+    <% } else { %>
+      <% newMembers.rows.forEach((m) => { %>
+        <a class="nm-row <%= m.isNew ? 'nm-fresh' : (m.stalled ? 'nm-stalled' : '') %>" href="<%= m.link %>">
+          <div>
+            <div class="nm-name"><%= m.name %> <span class="nm-kind">(<%= m.kind %>)</span><% if (m.isNew) { %><span class="nm-flag nm-flag-new">New</span><% } else if (m.stalled) { %><span class="nm-flag nm-flag-stalled">Stalled</span><% } %></div>
+            <div class="nm-sub"><%= m.email %><% if (m.company) { %> &middot; <%= m.company %><% } %></div>
+          </div>
+          <div>
+            <div class="nm-sub"><strong><%= newMembersHelpers.fmtWhen(m.createdAt) %></strong> ET</div>
+            <div class="nm-sub"><%= newMembersHelpers.ago(m.createdAt) %> &middot; <%= m.source ? 'source: ' + m.source : 'untagged' %></div>
+          </div>
+          <div>
+            <div class="nm-sub"><%= m.stage %><% if (!m.complete && m.nextStep) { %> &middot; waiting on <%= m.nextStep === 'ID' ? 'ID' : m.nextStep.toLowerCase() %><% } %></div>
+            <div class="nm-steps">
+              <% m.steps.forEach((s) => { %><span class="nm-step <%= s.done ? 'nm-done' : '' %>"><%= s.done ? '✓' : '○' %> <%= s.label %></span><% }) %>
+            </div>
+          </div>
+        </a>
+      <% }) %>
+    <% } %>
   </div>
 
   <div class="id-charts">
@@ -216,8 +275,13 @@
     </div>
   <% }) %>
 </div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+<script src="/js/vendor/chart.umd.js"></script>
 <script>
+  // The chart library is served from our own site (public/js/vendor), so an ad blocker or tracking-prevention setting
+  // cannot blank the charts. If it still did not load, say so instead of leaving an empty box.
+  if (typeof Chart === 'undefined') {
+    document.querySelectorAll('.id-chart-card canvas').forEach((c) => { const p = document.createElement('p'); p.className = 'id-chart-empty'; p.textContent = 'The chart could not load. Reload the page (Ctrl+F5).'; c.replaceWith(p); });
+  } else {
   const signupLabels = <%- JSON.stringify(signupChart.labels) %>;
 
   new Chart(document.getElementById('signupChart'), {
@@ -250,4 +314,5 @@
       },
     });
   <% } %>
+  }
 </script>

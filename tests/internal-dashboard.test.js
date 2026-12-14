@@ -9,6 +9,8 @@ const base = {
   chatGapCount: 0, outsideUsCount: 0, hireReviewCount: 0, verificationCount: 0, verificationOpen: 0, inviteRequestCount: 0,
   linkedInShareCount: 0, creditRequestCount: 0, disputeAttentionCount: 0,
   signupChart: { labels: [], recruiters: [], candidates: [] }, trafficChart: null,
+  newMembers: { rows: [], summary: { total: 0, new24h: 0, members: 0, stalled: 0 }, days: 30 },
+  newMembersHelpers: { fmtWhen: (d) => String(d), ago: () => '' },
 };
 const file = path.join(__dirname, '..', 'views', 'internal-dashboard.ejs');
 const render = (o) => ejs.renderFile(file, { ...base, ...o });

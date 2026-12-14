@@ -753,6 +753,11 @@ async function sendAdminLoginCodeEmail(code) {
 // the admin-login rate limit — a burst of wrong passwords/codes against
 // the one shared admin secret. Debounced per IP so it's one heads-up per
 // hour of continued hammering, not one email per rejected attempt.
+// The daily "who joined" email to Kent (services/newMembers.js builds the subject and body).
+async function sendStaffDigestEmail({ subject, html }) {
+  return sendEmail({ from: 'PreCheckd <noreply@precheckd.com>', to: 'kent@precheckd.com', subject, html });
+}
+
 async function sendAdminLoginAlertEmail(ip, attemptCount) {
   return sendEmail({
     from: 'PreCheckd <noreply@precheckd.com>',
@@ -1024,6 +1029,7 @@ module.exports = {
   sendFraudReportThankYouEmail,
   sendLookupNudgeEmail,
   sendAdminLoginAlertEmail,
+  sendStaffDigestEmail,
   sendAdminLoginCodeEmail,
   generateSixDigitCode
 };

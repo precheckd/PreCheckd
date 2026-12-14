@@ -15,7 +15,7 @@
   <h1><%= doc.firstName %> <%= doc.lastName || '' %> <span style="color:#8FA6AC;font-size:0.9rem;font-weight:400;">(<%= type %>)</span></h1>
   <p class="pp-sub">
     <%= doc.email %><% if (type === 'recruiter' && doc.company) { %> &middot; <%= doc.company %><% } %>
-    <% if (doc.createdAt) { %> &middot; joined <%= new Date(doc.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) %><% } %>
+    <% if (doc.createdAt) { %> &middot; joined <%= new Date(doc.createdAt).toLocaleString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }) %> ET<% } %><% if (doc.source) { %> &middot; source: <%= doc.source %><% } %>
     <% if (type === 'recruiter' && doc.isSuspended) { %> &middot; <strong style="color:#FFB3B3;">suspended</strong><% } %>
   </p>
   <% if (conductCount > 0) { %><div class="pp-flag">Conduct notes on file: <%= conductCount %>. Read the timeline below before taking any action.</div><% } %>

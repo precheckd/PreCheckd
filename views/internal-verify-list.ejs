@@ -100,7 +100,7 @@
         <a href="/verify/<%= c._id %>" class="candidate-row">
           <div>
             <div class="candidate-name"><%= c.firstName %> <%= c.lastName %><% if (conduct.has(String(c._id))) { %> <span style="font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;border:1px solid #FF6B6B;color:#FFB3B3;background:#5A2222;border-radius:999px;padding:0.05rem 0.5rem;">Conduct</span><% } %></div>
-            <div class="candidate-email"><%= c.email %></div>
+            <div class="candidate-email"><%= c.email %><% if (c.createdAt) { %> &middot; joined <%= new Date(c.createdAt).toLocaleString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) %> ET<% } %></div>
           </div>
           <div class="candidate-counts">
             <span><%= c.workHistory.length %> job<%= c.workHistory.length !== 1 ? 's' : '' %></span>
