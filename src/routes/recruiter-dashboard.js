@@ -194,6 +194,7 @@ router.get('/requests/:id/candidate', require('../services/membership').requireR
       pane,
       requestId: request._id,
       fullAccessStatus: request.fullAccessStatus,
+      references: await require('../services/references').approvedFor(candidate._id),
       skillsView: await skillsService.recruiterView(candidate, { recruiterId: req.session.recruiterId }),
       candidate: getFullCandidateView(candidate, sharedContactFor(request, 'recruiter', candidate)),
       video: hasFullAccess ? {

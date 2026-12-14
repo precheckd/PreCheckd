@@ -71,6 +71,7 @@ async function deleteAccount(kind, doc, { stripe, s3 } = {}) {
     }
     await M('Message').deleteMany({ verificationCaseId: { $in: caseIds } });
     await M('VerificationCase').deleteMany({ candidateId: id });
+    await M('Reference').deleteMany({ candidateId: id });
     await M('CatalogRequest').deleteMany({ requestedByType: 'candidate', requestedById: id });
     await M('FraudReport').updateMany({ reporterCandidateId: id }, { $set: { reporterCandidateId: null, reporterEmail: 'deleted@deleted.invalid' } });
   } else {

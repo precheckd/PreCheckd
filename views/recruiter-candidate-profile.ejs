@@ -257,6 +257,20 @@
     </div>
     <% } %>
 
+    <% if (typeof references !== 'undefined' && references.length) { %>
+    <div class="cprofile-section">
+      <h3>References</h3>
+      <p class="detail-dates" style="margin-bottom:0.6rem;">Chosen by the candidate and reviewed by PreCheckd. A reference is one person's opinion and is not part of verification.</p>
+      <% references.forEach(function(r) { %>
+        <div class="detail-entry">
+          <div class="detail-title">&ldquo;<%= r.note %>&rdquo;</div>
+          <div class="detail-sub"><%= r.managerName %>, <%= r.managerTitle %> &middot; <%= r.employer %></div>
+          <div class="detail-dates">About their time as <%= r.jobTitle %><%= r.personalEmail ? '' : ' &middot; reached at a work email address' %></div>
+        </div>
+      <% }); %>
+    </div>
+    <% } %>
+
     <% if (candidate.educationHistory && candidate.educationHistory.length > 0) { %>
     <div class="cprofile-section">
       <h3>Education</h3>

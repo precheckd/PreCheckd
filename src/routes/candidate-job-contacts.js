@@ -17,7 +17,8 @@ async function loadOwnedCandidate(req, res) {
   return candidate;
 }
 
-const show = (res, candidate, extra = {}) => res.render('candidate-job-contacts', {
+const show = async (res, candidate, extra = {}) => res.render('candidate-job-contacts', {
+  references: await require('../services/references').forCandidate(candidate._id),
   candidate, title: 'Who can confirm your jobs | PreCheckd', choices: jobContacts.CHOICES,
   fingerprint: jobContacts.fingerprint, error: null, saved: false, ...extra
 });
@@ -27,7 +28,7 @@ router.get('/:slug/job-contacts', async (req, res) => {
   try {
     const candidate = await loadOwnedCandidate(req, res);
     if (!candidate) return;
-    show(res, candidate, { saved: req.query.saved === '1' });
+    await show(res, candidate, { saved: req.query.saved === '1' });
   } catch (error) {
     console.error('Error loading job contacts page:', error);
     res.status(500).send('Server error');
@@ -40,11 +41,25 @@ router.post('/:slug/job-contacts', async (req, res) => {
     const candidate = await loadOwnedCandidate(req, res);
     if (!candidate) return;
     const result = jobContacts.apply(candidate, jobContacts.parseForm(req.body));
-    if (result.error) return show(res.status(400), candidate, { error: result.error, posted: req.body });
+    if (result.error) return await show(res.status(400), candidate, { error: result.error, posted: req.body });
     await candidate.save();
     res.redirect(`/candidate/${candidate.slug}/job-contacts?saved=1`);
   } catch (error) {
     console.error('Error saving job contacts:', error);
+    res.status(500).send('Server error');
+  }
+});
+
+// POST /candidate/:slug/references/:id/hide|show: the candidate chooses whether recruiters with access see a reference.
+router.post('/:slug/references/:id/:action', async (req, res) => {
+  try {
+    const candidate = await loadOwnedCandidate(req, res);
+    if (!candidate) return;
+    if (!/^[0-9a-f]{24}$/i.test(req.params.id) || !['hide', 'show'].includes(req.params.action)) return res.status(404).send('Not found');
+    await require('../services/references').setHidden(candidate._id, req.params.id, req.params.action === 'hide');
+    res.redirect(`/candidate/${candidate.slug}/job-contacts`);
+  } catch (error) {
+    console.error('Error updating reference visibility:', error);
     res.status(500).send('Server error');
   }
 });

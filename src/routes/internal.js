@@ -278,6 +278,7 @@ router.get('/', async (req, res) => {
     const inviteRequestCount = await require('../models/FoundingInvite').countDocuments({ status: 'requested' });
     const linkedInShareCount = await require('../services/linkedInShares').waitingCount();
     const customTestCount = (await require('../services/roleTests').customQueue()).length;
+    const referenceCount = await require('../services/references').pendingCount();
 
     // Every new account with how far it got, so a signup (or one that stalled) is visible the day it happens.
     const newMembers = await require('../services/newMembers').listNewMembers().catch((error) => {
@@ -299,7 +300,7 @@ router.get('/', async (req, res) => {
       hireReviewCount,
       extensionReviewCount,
       skillRequestCount,
-      customTestCount, creditRequestCount, inviteRequestCount, linkedInShareCount,
+      customTestCount, referenceCount, creditRequestCount, inviteRequestCount, linkedInShareCount,
       catalogRequestCount,
       verificationCount,
       verificationOpen: vcDigest.open,
@@ -404,6 +405,35 @@ router.get('/custom-tests', async (req, res) => {
     res.render('internal-custom-tests', { rows, notice: req.query.notice || '', error: req.query.error || '' });
   } catch (error) {
     console.error('Error loading custom tests:', error);
+    res.status(500).send('Server error');
+  }
+});
+
+// Manager references wait here until staff approve them; only then can recruiters with access see them.
+router.get('/reference-reviews', async (req, res) => {
+  try {
+    const refs = require('../services/references');
+    const Candidate = require('../models/Candidate');
+    const list = await refs.pendingQueue();
+    const rows = [];
+    for (const r of list) {
+      const cand = await Candidate.findById(r.candidateId).select('firstName lastName');
+      rows.push({ id: String(r._id), candidate: cand ? `${cand.firstName} ${cand.lastName || ''}`.trim() : 'Unknown', candidateId: String(r.candidateId), employer: r.employer, jobTitle: r.jobTitle, managerName: r.managerName, managerTitle: r.managerTitle, note: r.note, personalEmail: r.personalEmail, submittedAt: r.submittedAt });
+    }
+    res.render('internal-reference-reviews', { rows, notice: req.query.notice || '' });
+  } catch (error) {
+    console.error('Error loading reference reviews:', error);
+    res.status(500).send('Server error');
+  }
+});
+
+router.post('/reference-reviews/:id/:decision', async (req, res) => {
+  try {
+    if (!/^[0-9a-f]{24}$/i.test(req.params.id) || !['approve', 'reject'].includes(req.params.decision)) return res.status(404).send('Not found');
+    await require('../services/references').review(req.params.id, req.params.decision);
+    res.redirect(`/reference-reviews?notice=${encodeURIComponent(req.params.decision === 'approve' ? 'Approved. Recruiters with access can see it now.' : 'Rejected. It stays hidden.')}`);
+  } catch (error) {
+    console.error('Error reviewing reference:', error);
     res.status(500).send('Server error');
   }
 });

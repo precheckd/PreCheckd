@@ -248,7 +248,7 @@ async function answerManager(token, body, { now = new Date() } = {}) {
   const c = await VerificationCase.findById(id).catch(() => null);
   if (!c || c.category !== 'workHistory') return { found: false };
   const cand = await Candidate.findById(c.candidateId);
-  const info = { name: cand ? `${cand.firstName} ${cand.lastName || ''}`.trim() : 'A PreCheckd member', title: c.detail, employer: c.subject, dates: c.dates, wantsReference: Boolean(c.wantsReference) };
+  const info = { name: cand ? `${cand.firstName} ${cand.lastName || ''}`.trim() : 'A PreCheckd member', title: c.detail, employer: c.subject, dates: c.dates, wantsReference: Boolean(c.wantsReference), contactName: (c.contact && c.contact.name) || '' };
   if (['verified', 'unable'].includes(c.status)) return { found: true, closed: true, info };
   if (c.managerAnswer && c.managerAnswer.answeredAt) return { found: true, already: true, info };
   if (body === undefined) return { found: true, info };
@@ -257,6 +257,13 @@ async function answerManager(token, body, { now = new Date() } = {}) {
   const correctedTitle = clipText(body.correctedTitle, 200); const correctedDates = clipText(body.correctedDates, 200);
   if (answer === 'different' && !correctedTitle && !correctedDates) return { found: true, needsAnswer: true, error: 'Tell us what is different: the title, the dates, or both.', info };
   const ref = c.wantsReference ? (body.referenceWilling === 'yes' ? true : body.referenceWilling === 'no' ? false : null) : null;
+  // An optional written reference: only with a yes, and only from someone who confirmed the job.
+  let refInput = null;
+  if (ref === true && answer !== 'cannot') {
+    const chk = require('./references').check({ name: body.refName, title: body.refTitle, note: body.refNote });
+    if (chk.error) return { found: true, needsAnswer: true, error: chk.error, info };
+    if (!chk.empty) refInput = chk;
+  }
   c.managerAnswer = { answer, correctedTitle: answer === 'different' ? correctedTitle : '', correctedDates: answer === 'different' ? correctedDates : '', referenceWilling: ref, answeredAt: now };
   if (answer !== 'cannot') c.contactStatus = 'confirmed';
   logLine(c, `The contact answered on the confirm page: ${answer === 'accurate' ? 'accurate' : answer === 'different' ? `different (${[correctedTitle && `title: ${correctedTitle}`, correctedDates && `dates: ${correctedDates}`].filter(Boolean).join('; ')})` : 'cannot confirm'}${ref === true ? '; willing to be a reference' : ref === false ? '; not willing to be a reference' : ''}`);
@@ -268,7 +275,18 @@ async function answerManager(token, body, { now = new Date() } = {}) {
       buttonUrl: `https://${process.env.ADMIN_HOSTNAME || 'admin.precheckd.com'}/verification-cases/${c._id}`, buttonLabel: 'Open the case'
     });
   } catch (e) { console.error('[verification] staff alert failed:', e.message); }
-  return { found: true, answered: true, info };
+  let reference = null;
+  if (refInput) {
+    try {
+      reference = await require('./references').submit(c, refInput, { personalEmail: require('./jobContacts').isFreeMail(c.contact && c.contact.email) });
+      await require('./emailService').sendStaffAlertEmail({
+        subject: 'A reference is waiting for review', headline: 'A manager left a reference',
+        paragraphs: [`${refInput.name}, ${refInput.title}, about ${info.name} (${info.title} at ${info.employer}). It stays hidden until you approve it.`],
+        buttonUrl: `https://${process.env.ADMIN_HOSTNAME || 'admin.precheckd.com'}/reference-reviews`, buttonLabel: 'Review references'
+      });
+    } catch (e) { console.error('[verification] reference save or alert failed:', e.message); }
+  }
+  return { found: true, answered: true, info, reference };
 }
 
 // ---- staff actions -----------------------------------------------------

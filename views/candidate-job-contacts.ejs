@@ -54,6 +54,24 @@
     <% if (saved) { %><div class="jc-banner ok">Saved.</div><% } %>
     <% if (error) { %><div class="jc-banner err"><%= error %></div><% } %>
 
+    <% if (typeof references !== 'undefined' && references.length) { %>
+    <div class="jc-job">
+      <div class="jc-job-title">References written about you</div>
+      <p class="jc-hint">Managers you asked wrote these. Our staff review each one first. Once approved, recruiters who have your profile (applicants and accepted connections) can see it. It is never public. You can hide any of them.</p>
+      <% references.forEach(function (r) { %>
+        <div style="border-top:1px solid #3B5860;padding:0.7rem 0;">
+          <div>&ldquo;<%= r.note %>&rdquo;</div>
+          <div class="jc-job-sub"><%= r.managerName %>, <%= r.managerTitle %> &middot; <%= r.employer %> &middot;
+            <%= r.status === 'pending' ? 'waiting for review' : (r.hiddenByCandidate ? 'hidden from recruiters' : 'visible to recruiters with access') %></div>
+          <form method="POST" action="/candidate/<%= candidate.slug %>/references/<%= r._id %>/<%= r.hiddenByCandidate ? 'show' : 'hide' %>" style="margin-top:0.4rem;">
+            <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+            <button type="submit" style="background:transparent;border:1px solid #8FA6AC;color:#F2F4F3;border-radius:6px;padding:0.3rem 0.8rem;cursor:pointer;"><%= r.hiddenByCandidate ? 'Show to recruiters' : 'Hide from recruiters' %></button>
+          </form>
+        </div>
+      <% }); %>
+    </div>
+    <% } %>
+
     <% if (jobs.length === 0) { %>
       <p class="jc-lead">You have not added any jobs yet. <a href="/candidate/<%= candidate.slug %>/edit" style="color:#4ADE80;">Add your work history</a> and come back here.</p>
     <% } else if (open.length === 0) { %>

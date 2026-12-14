@@ -23,8 +23,14 @@
   <h1>Link not found</h1><p>This link is not valid. If you think this is a mistake, you can ignore the email it came from.</p>
 <% } else if (state === 'closed') { %>
   <h1>Thank you</h1><p>This request has already been taken care of, so nothing more is needed from you.</p>
+<% } else if (state === 'retract_ask') { %>
+  <h1>Take back your reference?</h1><p>It will be removed and no recruiter will see it.</p>
+  <form method="POST" action="/confirm-job/retract/<%= token %>"><button class="jf-btn" type="submit">Yes, remove my reference</button></form>
+<% } else if (state === 'retracted') { %>
+  <h1>Your reference has been removed</h1><p>It will not be shown to anyone. Thank you for letting us know.</p>
 <% } else if (state === 'done') { %>
   <h1>Thank you</h1><p>Your answer has been recorded. We only use it to confirm this record.</p>
+  <% if (typeof retractUrl !== 'undefined' && retractUrl) { %><p>Your reference note is reviewed by our staff before anyone sees it. If you change your mind, you can <a href="<%= retractUrl %>" style="color:#4ADE80;">take it back here</a> at any time. Save this link, because it is the only copy.</p><% } %>
 <% } else { %>
   <h1>Can you confirm this job?</h1>
   <p>A PreCheckd member listed this job and asked us to confirm it. Please tell us whether it is accurate. Title and dates are all we need.</p>
@@ -46,12 +52,23 @@
     <% if (info.wantsReference) { %>
       <p style="margin-top:1rem;"><strong style="color:#F2F4F3;">One more question.</strong> The person also asked whether you would be willing to be a reference for them. Answering yes only records it for them and for us; nothing is shown publicly.</p>
       <label class="jf-choice"><input type="radio" name="referenceWilling" value="yes"> Yes, I would be willing</label>
+      <div class="jf-more" id="jf-ref" hidden>
+        <input type="text" name="refName" maxlength="100" placeholder="Your name" value="<%= info.contactName || '' %>">
+        <input type="text" name="refTitle" maxlength="100" placeholder="Your job title">
+        <textarea name="refNote" maxlength="500" rows="4" placeholder="Optional: a few sentences on what it was like to work with them (500 characters)" style="background:#1F363C;border:1px solid #3B5860;border-radius:6px;padding:0.55rem 0.7rem;color:#F2F4F3;font-size:0.95rem;font-family:inherit;width:100%;"></textarea>
+        <span class="jf-small">If you add a note, recruiters who have this person's profile will see it with your name and job title, after our staff review it. It is never public. You can take it back later. Please leave out salary, performance ratings, health and other personal details, and contact details.</span>
+      </div>
       <label class="jf-choice"><input type="radio" name="referenceWilling" value="no"> No</label>
     <% } %>
     <p class="jf-small">We never publish your name. Please don't send salary, performance or other personal details.</p>
     <button class="jf-btn" type="submit">Send my answer</button>
   </form>
   <script>
+    <% if (info.wantsReference) { %>
+    document.querySelectorAll('input[name=referenceWilling]').forEach(function (r) {
+      r.addEventListener('change', function () { var b = document.getElementById('jf-ref'); if (b) b.hidden = r.value !== 'yes'; });
+    });
+    <% } %>
     document.querySelectorAll('input[name=answer]').forEach(function (r) {
       r.addEventListener('change', function () { document.getElementById('jf-more').hidden = r.value !== 'different'; });
     });
