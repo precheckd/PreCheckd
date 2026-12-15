@@ -67,7 +67,7 @@ async function hit(env) {
   await t('offer on: the free year, no card, spots left and the after-the-year rule are all stated', async () => {
     const html = await render({});
     assert.ok(/Free for a year/.test(html) && /No card needed/.test(html));
-    assert.ok(/874 of 1,000 founding spots left/.test(html));
+    assert.ok(!/founding spots left/.test(html), 'no public spots counter');
     assert.ok(/only if you add a card/.test(html) && /nothing is charged/.test(html));
     assert.ok(/href="\/candidate-signup"/.test(html));
     assert.ok(/Start my free year/.test(html));
