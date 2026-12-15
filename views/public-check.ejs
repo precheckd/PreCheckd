@@ -38,6 +38,17 @@
   @media (max-width: 640px) { .pc-form { flex-direction: column; } .pc-form input { flex: none; } }
   .pc-report { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
   .pc-report-hint { color: #9FB4BA; font-size: 0.85rem; }
+  .pc-lower { display: block; }
+  .pc-offer { background: #24404A; border: 1px solid #2ECC71; border-radius: 12px; padding: 1.25rem 1.4rem; margin: 0 0 1.25rem; }
+  .pc-offer h2 { margin: 0 0 0.5rem; font-size: 1.15rem; }
+  .pc-offer p { margin: 0 0 0.75rem; line-height: 1.5; }
+  .pc-offer .pc-offer-big { font-weight: 700; color: #4ADE80; }
+  .pc-offer .btn { display: block; text-align: center; }
+  @media (min-width: 980px) {
+    .pc-lower { display: grid; grid-template-columns: minmax(0, 1fr) 320px; column-gap: 2rem; align-items: start; }
+    .pc-lower > .content-card { grid-column: 1; grid-row: 1; }
+    .pc-lower > .pc-offer { grid-column: 2; grid-row: 1; position: sticky; top: 1.25rem; margin: 0; }
+  }
 </style>
 <div class="legal-page pc-wide">
   <h1 class="page-title">Is this recruiter real?</h1>
@@ -55,6 +66,13 @@
     <div class="lk-btns" id="public-check-lookup"></div>
   </div>
 
+  <div class="pc-lower">
+  <aside class="pc-offer" aria-label="Free first year for candidates">
+    <h2>Tired of checking every recruiter?</h2>
+    <p>On PreCheckd, every recruiter is verified before they can contact you.</p>
+    <p class="pc-offer-big">The first 1,000 candidates get their first year free. No card needed.</p>
+    <a href="/free-year?src=checker" class="btn btn-primary">Claim your free year</a>
+  </aside>
   <div class="content-card">
     <h2>Signs of a fake recruiter</h2>
     <ul>
@@ -79,11 +97,12 @@
     <h2>If you've been scammed or targeted</h2>
     <p>You can report it to the FTC at <a href="https://reportfraud.ftc.gov" rel="noopener noreferrer" target="_blank">reportfraud.ftc.gov</a> and to the FBI's Internet Crime Complaint Center at <a href="https://www.ic3.gov" rel="noopener noreferrer" target="_blank">ic3.gov</a>. If you've sent money or bank details, contact your bank right away. You can also <a href="/fraud">report the sender to PreCheckd</a>.</p>
   </div>
+  </div>
 
   <div class="content-card">
     <h2>Why PreCheckd exists</h2>
     <p>Checking every email shouldn't be your job. On PreCheckd, a recruiter can't contact you until we've verified their identity, phone, email and company, so you know who is really writing to you.</p>
-    <p><a href="/recruiter-search" class="btn btn-primary">Browse verified recruiters</a> &nbsp; <a href="/candidate-signup">Create a free candidate profile</a></p>
+    <p><a href="/recruiter-search" class="btn btn-primary">Browse verified recruiters</a> &nbsp; <a href="/free-year?src=checker-bottom">Create a candidate profile (first year free for the first 1,000)</a></p>
   </div>
 </div>
 <script src="/js/sender-lookup.js"></script>
