@@ -2,6 +2,7 @@
 // Reddit Replies: parsing F5Bot mail, saving, triage and drafts, limits, brand mentions, the staff queue. Nothing posts anywhere.
 process.env.RESEND_API_KEY = process.env.RESEND_API_KEY || 're_test';
 process.env.ANTHROPIC_API_KEY = 'test-key';
+process.env.REDDIT_DRAFTS = 'on';
 process.env.MOCK_EMAIL = 'true';
 const assert = require('assert');
 const ejs = require('ejs');
@@ -145,6 +146,19 @@ const good = { relevance: 'high', target: 'post', needs_context: true, why: 'Som
     assert(/MENTIONS PRECHECKD/.test(html) && /Nothing here posts anything/.test(html) && /redditalerts@in\.precheckd\.com/.test(html) && /draft one text/.test(html));
     assert(/Open on Reddit/.test(html) && (html.match(/Open on Reddit/g) || []).length === 1);
     assert(!/<b>s<\/b>/.test(html), 'snippet is escaped');
+  });
+  await t('with drafts switched off (the default) no AI call is made and the page just shows the post', async () => {
+    const keep = process.env.REDDIT_DRAFTS;
+    delete process.env.REDDIT_DRAFTS;
+    let called = false;
+    const out = await ra.draftFor({ save: async () => {}, title: 't', snippet: 's' }, { fetchImpl: async () => { called = true; return { ok: false }; } });
+    assert.deepStrictEqual(out, { skipped: 'off' });
+    assert.strictEqual(called, false);
+    const card = { _id: 'a1', isBrand: false, kind: 'post', relevance: '', source: 'Reddit', subreddit: 'jobsearchhacks', keyword: 'ghost jobs', receivedAt: new Date(), title: 'Not commonly known job boards', url: 'https://www.reddit.com/r/x', author: 'u', snippet: 'the whole post text', drafts: [] };
+    const html = await ejs.renderFile(path.join(__dirname, '../views/internal-reddit-replies.ejs'), { waiting: [card], ignored: [], other: [], recent: [], notes: [], notice: '', alias: 'redditalerts', hasKey: true, draftsOn: false, dailyLimit: 20, csrfToken: 'x' });
+    assert(/the whole post text/.test(html) && /Open on Reddit/.test(html) && /I posted it/.test(html) && /Skip/.test(html));
+    assert(!/Write drafts|No drafts yet|Subreddit notes|Drafts only see/.test(html), 'no draft parts on the page');
+    process.env.REDDIT_DRAFTS = keep;
   });
   console.log(`\n${n} passed, ${failed} failed`);
   process.exit(failed ? 1 : 0);

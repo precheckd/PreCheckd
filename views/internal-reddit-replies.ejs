@@ -19,13 +19,14 @@
   .rd-input { width: 100%; box-sizing: border-box; border: 1px solid #DCE4E2; border-radius: 6px; padding: 0.5rem 0.7rem; font: inherit; font-size: 0.9rem; margin-bottom: 0.5rem; }
   details > summary { cursor: pointer; font-weight: 600; margin: 1.2rem 0 0.5rem; }
 </style>
+<% const showDrafts = typeof draftsOn !== 'undefined' ? draftsOn : true; %>
 <div class="rd-wrap">
   <a class="rd-back" href="/">&larr; Dashboard</a>
   <h1>Reddit Replies</h1>
-  <p class="rd-sub">F5Bot alerts that mention your keywords, with draft replies. Open the thread, read it, rewrite the draft in your own words, and post it yourself. Nothing here posts anything. Drafts only see a short snippet, so check the context first.
+  <p class="rd-sub"><%= showDrafts ? 'F5Bot alerts that mention your keywords, with draft replies. Open the thread, read it, rewrite the draft in your own words, and post it yourself. Nothing here posts anything. Drafts only see a short snippet, so check the context first.' : 'F5Bot alerts that mention your keywords. Open the thread, read it, and post yourself. Nothing here posts anything.' %>
     Alerts arrive at <strong><%= alias %>@in.precheckd.com</strong>.
-    <% if (!hasKey) { %><span class="rd-warn"> No Anthropic key is set, so drafts are off.</span><% } %>
-    Up to <%= dailyLimit %> drafts a day.</p>
+    <% if (showDrafts && !hasKey) { %><span class="rd-warn"> No Anthropic key is set, so drafts are off.</span><% } %>
+    <% if (showDrafts) { %>Up to <%= dailyLimit %> drafts a day.<% } %></p>
   <% if (notice) { %><div class="rd-ok"><%= notice %></div><% } %>
 
   <% waiting.forEach(function (a) { %>
@@ -40,16 +41,18 @@
       <div class="rd-snippet"><%= a.snippet %></div>
       <% if (a.why) { %><div class="rd-why"><strong>Why:</strong> <%= a.why %><% if (a.replyTarget) { %> Better to reply to the <strong><%= a.replyTarget %></strong>.<% } %></div><% } %>
       <% if (a.needsContext) { %><div class="rd-warn">The reply depends on context we can't see. Read the thread first.</div><% } %>
+      <% if (showDrafts || (a.drafts || []).length) { %>
       <% (a.drafts || []).forEach(function (d, i) { %>
         <div class="rd-meta" style="margin-top:0.6rem;">Draft <%= i + 1 %> (a starting point, rewrite it in your own words)</div>
         <textarea class="rd-draft" id="d<%= a._id %>-<%= i %>"><%= d %></textarea>
         <button class="rd-btn" type="button" onclick="var t=document.getElementById('d<%= a._id %>-<%= i %>');navigator.clipboard.writeText(t.value);this.textContent='Copied';">Copy</button>
       <% }); %>
       <% if (!(a.drafts || []).length) { %><div class="rd-meta" style="margin-top:0.5rem;">No drafts yet.</div><% } %>
+      <% } %>
       <div style="margin-top:0.6rem;">
         <form method="POST" action="/reddit-replies/<%= a._id %>/posted" style="display:inline"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="rd-btn" type="submit">I posted it</button></form>
         <form method="POST" action="/reddit-replies/<%= a._id %>/skipped" style="display:inline"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="rd-btn no" type="submit">Skip</button></form>
-        <form method="POST" action="/reddit-replies/<%= a._id %>/redraft" style="display:inline"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="rd-btn no" type="submit"><%= (a.drafts || []).length ? 'Write new drafts' : 'Write drafts' %></button></form>
+        <% if (showDrafts) { %><form method="POST" action="/reddit-replies/<%= a._id %>/redraft" style="display:inline"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="rd-btn no" type="submit"><%= (a.drafts || []).length ? 'Write new drafts' : 'Write drafts' %></button></form> <% } %>
       </div>
     </div>
   <% }); %>
@@ -64,6 +67,7 @@
   <% }); %>
   <% } %>
 
+  <% if (showDrafts) { %>
   <details><summary>Subreddit notes (rules the drafts follow)</summary>
     <p class="rd-sub">Paste each subreddit's rules here. Drafts follow them. With no notes saved, drafts stay cautious.</p>
     <% notes.forEach(function (n) { %>
@@ -82,6 +86,7 @@
       <button class="rd-btn" type="submit">Save</button>
     </form>
   </details>
+  <% } %>
 
   <details><summary>Add one by hand (paste a post or comment)</summary>
     <form method="POST" action="/reddit-replies/paste" class="rd-card">
@@ -91,7 +96,7 @@
       <input class="rd-input" name="url" placeholder="Link (optional)">
       <select class="rd-input" name="kind"><option value="post">Post</option><option value="comment">Comment</option></select>
       <textarea class="rd-draft" name="text" placeholder="Paste the text you want to reply to"></textarea>
-      <button class="rd-btn" type="submit">Add and write drafts</button>
+      <button class="rd-btn" type="submit"><%= showDrafts ? 'Add and write drafts' : 'Add' %></button>
     </form>
   </details>
 

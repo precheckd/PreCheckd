@@ -415,7 +415,7 @@ const redditAlerts = () => require('../services/redditAlerts');
 router.get('/reddit-replies', async (req, res) => {
   try {
     const q = await redditAlerts().listQueue();
-    res.render('internal-reddit-replies', { ...q, notes: await redditAlerts().listNotes(), notice: req.query.notice || '', alias: redditAlerts().ALIAS, hasKey: Boolean(process.env.ANTHROPIC_API_KEY), dailyLimit: redditAlerts().DAILY_DRAFTS });
+    res.render('internal-reddit-replies', { ...q, notes: await redditAlerts().listNotes(), notice: req.query.notice || '', alias: redditAlerts().ALIAS, hasKey: Boolean(process.env.ANTHROPIC_API_KEY), draftsOn: redditAlerts().draftsOn(), dailyLimit: redditAlerts().DAILY_DRAFTS });
   } catch (error) {
     console.error('Error loading Reddit replies:', error);
     res.status(500).send('Server error');
@@ -446,7 +446,7 @@ router.post('/reddit-replies/:id/:action', async (req, res) => {
     let msg = 'Done.';
     if (action === 'redraft') {
       const r = await redditAlerts().redraft(id);
-      msg = r && r.ok ? 'New drafts written.' : (r && r.skipped === 'daily limit' ? 'Daily draft limit reached. Try tomorrow.' : 'Could not write drafts right now.');
+      msg = r && r.skipped === 'off' ? 'Drafts are switched off.' : r && r.ok ? 'New drafts written.' : (r && r.skipped === 'daily limit' ? 'Daily draft limit reached. Try tomorrow.' : 'Could not write drafts right now.');
     } else if (['posted', 'skipped', 'restore', 'done'].includes(action)) await redditAlerts().setStatus(id, action);
     else return res.status(404).send('Not found');
     res.redirect(`/reddit-replies?notice=${encodeURIComponent(msg)}`);

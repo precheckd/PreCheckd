@@ -14,6 +14,8 @@ const API_URL = 'https://api.anthropic.com/v1/messages';
 const DAILY_DRAFTS = Number(process.env.REDDIT_DRAFTS_PER_DAY) || 30;
 const BRAND = /pre-?checkd/i;
 const apiKey = () => process.env.ANTHROPIC_API_KEY || '';
+// Draft replies are OFF unless REDDIT_DRAFTS=on (Kent, Dec 15: just show him the post and he works on the reply with Claude).
+const draftsOn = () => process.env.REDDIT_DRAFTS === 'on';
 const adminBase = () => `https://${process.env.ADMIN_HOSTNAME || 'admin.precheckd.com'}`;
 const esc = (s) => String(s || '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -143,6 +145,7 @@ async function draftsToday(now = new Date()) {
 
 // Triage and write drafts for one alert. Fills the alert in and saves it; never throws on AI trouble.
 async function draftFor(alert, { fetchImpl = fetch, now = new Date() } = {}) {
+  if (!draftsOn()) return { skipped: 'off' };
   if (!apiKey()) return { skipped: 'no key' };
   if (await draftsToday(now) >= DAILY_DRAFTS) return { skipped: 'daily limit' };
   try {
@@ -243,4 +246,4 @@ async function redraft(id, opts) {
   return r;
 }
 
-module.exports = { ALIAS, SENDERS, parseAlert, htmlToLinkedText, keyFor, addAlert, handleMessage, addPasted, draftFor, parseResult, clean, prompt, noteFor, saveNote, listNotes, waitingCount, listQueue, setStatus, redraft, cleanSub, DAILY_DRAFTS, DEFAULT_NOTES };
+module.exports = { draftsOn, ALIAS, SENDERS, parseAlert, htmlToLinkedText, keyFor, addAlert, handleMessage, addPasted, draftFor, parseResult, clean, prompt, noteFor, saveNote, listNotes, waitingCount, listQueue, setStatus, redraft, cleanSub, DAILY_DRAFTS, DEFAULT_NOTES };
