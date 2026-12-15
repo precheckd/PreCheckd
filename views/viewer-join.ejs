@@ -1,0 +1,105 @@
+<%# The page behind the link in a profile invitation. Route: src/routes/viewer.js %>
+<%- include('partials/viewer-styles') %>
+<div class="vw-wrap"><div class="vw-inner">
+<% if (state === 'invalid') { %>
+  <div class="vw-card"><h1>Link not found</h1><p>This link is not valid. If you think this is a mistake, you can ignore the email it came from.</p></div>
+<% } else if (state === 'closed') { %>
+  <div class="vw-card"><h1>This invitation is closed</h1><p>It has expired, was already used, or was withdrawn. If you have a PreCheckd account, <a href="/login" style="color:#4ADE80;">log in</a> to see the candidates you can view.</p></div>
+<% } else if (state === 'stopped') { %>
+  <div class="vw-card"><h1>No more invitations</h1><p>You asked us to stop, so we will not email you about profile invitations again.</p></div>
+<% } else if (state === 'stop_ask') { %>
+  <div class="vw-card"><h1>Stop these invitations?</h1><p>We will not email you about profile invitations again, from anyone.</p>
+    <form method="POST" action="/viewer/i/<%= token %>/stop"><button class="vw-btn" type="submit">Yes, stop</button></form></div>
+<% } else if (state === 'stopped_done') { %>
+  <div class="vw-card"><h1>Done. No more emails.</h1><p>We will not email you about profile invitations again.</p></div>
+<% } else if (state === 'login') { %>
+  <div class="vw-card">
+    <h1><%= candidateName %> invited you to see their profile</h1>
+    <% if (error) { %><div class="vw-err"><%= error %></div><% } %>
+    <p>You already have a PreCheckd recruiter account. Log in, then open the link in your email again and the profile is added to your list.</p>
+    <a class="vw-btn" href="/login">Log in</a>
+    <% if (code) { %><p style="margin-top:1.2rem;">Or, once you are logged in, go to <b>Your candidates</b> and enter their code:</p><div class="vw-code"><%= code %></div><% } %>
+  </div>
+<% } else { %>
+  <h1><%= candidateName %> invited you to see their verified profile</h1>
+  <p class="vw-lead">It is free, and you do not need a plan. Confirm your phone number, set a password, and you can see their profile and message them.</p>
+  <% if (invite && invite.message) { %><div class="vw-card"><p style="margin:0;">&ldquo;<%= invite.message %>&rdquo;</p></div><% } %>
+  <div class="vw-card" id="step-account">
+    <h2>Create your free account</h2>
+    <div id="vw-error" class="vw-err" hidden></div>
+    <form id="vw-form" autocomplete="on">
+      <div class="vw-row">
+        <div><label for="firstName">First name</label><input type="text" id="firstName" name="firstName" maxlength="60" required></div>
+        <div><label for="lastName">Last name</label><input type="text" id="lastName" name="lastName" maxlength="60" required></div>
+      </div>
+      <label for="email">Email (the one this invitation was sent to)</label>
+      <input type="email" id="email" value="<%= invite.toEmail %>" readonly>
+      <div class="vw-row">
+        <div><label for="company">Company</label><input type="text" id="company" name="company" maxlength="120"></div>
+        <div><label for="phone">Mobile phone (US)</label><input type="tel" id="phone" name="phone" required placeholder="(555) 555-5555"></div>
+      </div>
+      <label for="password">Password (at least 8 characters)</label>
+      <input type="password" id="password" name="password" minlength="8" required autocomplete="new-password">
+      <label class="vw-check"><input type="checkbox" id="acceptTerms"> <span>I agree to the <a href="/terms" target="_blank" rel="noopener" style="color:#4ADE80;">Terms of Service</a> and <a href="/privacy" target="_blank" rel="noopener" style="color:#4ADE80;">Privacy Policy</a>.</span></label>
+      <button class="vw-btn" type="submit" id="vw-go">Text me a code</button>
+    </form>
+    <p class="vw-sub" style="margin-top:0.9rem;">A free account sees only the candidates who invite you and your messages with them. Searching candidates, posting jobs and asking for videos or resumes need a verified, paid account.</p>
+  </div>
+  <div class="vw-card" id="step-code" hidden>
+    <h2>Enter the code we texted you</h2>
+    <div id="vw-code-error" class="vw-err" hidden></div>
+    <form id="vw-code-form">
+      <label for="code">6-digit code</label>
+      <input type="text" id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required>
+      <button class="vw-btn" type="submit" id="vw-verify">Confirm and see the profile</button>
+      <button class="vw-btn quiet" type="button" id="vw-resend">Send a new code</button>
+    </form>
+    <p class="vw-sub" id="vw-code-note"></p>
+  </div>
+  <p class="vw-sub">Not for you? <a href="/viewer/i/<%= token %>/stop" style="color:#4ADE80;">Stop these invitations</a>.</p>
+  <script>
+    (function () {
+      var token = <%- JSON.stringify(token) %>;
+      var $ = function (id) { return document.getElementById(id); };
+      function show(el, msg) { el.textContent = msg; el.hidden = !msg; }
+      function post(url, body) {
+        return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) })
+          .then(function (r) { return r.json().then(function (d) { d.__ok = r.ok; return d; }); });
+      }
+      $('vw-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        show($('vw-error'), '');
+        $('vw-go').disabled = true;
+        post('/viewer/i/' + token + '/join', {
+          firstName: $('firstName').value, lastName: $('lastName').value, company: $('company').value,
+          phone: $('phone').value, password: $('password').value, acceptTerms: $('acceptTerms').checked ? 'yes' : ''
+        }).then(function (d) {
+          $('vw-go').disabled = false;
+          if (!d.__ok) return show($('vw-error'), d.error || 'Something went wrong. Please try again.');
+          $('step-account').hidden = true; $('step-code').hidden = false; $('vw-code-note').textContent = d.message || '';
+          $('code').focus();
+        }).catch(function () { $('vw-go').disabled = false; show($('vw-error'), 'Something went wrong. Please try again.'); });
+      });
+      $('vw-code-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        show($('vw-code-error'), '');
+        $('vw-verify').disabled = true;
+        post('/api/founding-recruiter/verify-phone', { code: $('code').value.trim() }).then(function (d) {
+          if (!d.__ok) { $('vw-verify').disabled = false; return show($('vw-code-error'), d.message || d.error || 'That code did not work.'); }
+          return post('/viewer/i/' + token + '/finish').then(function (f) {
+            if (!f.__ok) { $('vw-verify').disabled = false; return show($('vw-code-error'), f.error || 'Something went wrong. Please try again.'); }
+            window.location.href = f.redirect || '/viewer';
+          });
+        }).catch(function () { $('vw-verify').disabled = false; show($('vw-code-error'), 'Something went wrong. Please try again.'); });
+      });
+      $('vw-resend').addEventListener('click', function () {
+        show($('vw-code-error'), '');
+        post('/api/founding-recruiter/resend-code').then(function (d) {
+          if (!d.__ok) return show($('vw-code-error'), d.error || 'Please wait a moment and try again.');
+          $('vw-code-note').textContent = d.message || 'A new code is on its way.';
+        });
+      });
+    })();
+  </script>
+<% } %>
+</div></div>

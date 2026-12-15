@@ -1,0 +1,77 @@
+<%# A free viewer's home (and anyone's "add a candidate with a code" page). Route: src/routes/viewer.js %>
+<%- include('partials/viewer-styles') %>
+<div class="vw-wrap"><div class="vw-inner">
+  <h1>Your candidates</h1>
+  <p class="vw-lead">The people who invited you to see their verified profile. Open a profile to read it and message them.</p>
+  <% if (notice) { %><div class="vw-ok"><%= notice %></div><% } %>
+  <% if (error) { %><div class="vw-err"><%= error %></div><% } %>
+
+  <% if (!phoneVerified) { %>
+  <div class="vw-card">
+    <h2>Confirm your phone number</h2>
+    <p>We need to confirm your phone (ending <%= phoneTail %>) before you can see profiles.</p>
+    <div id="vw-pv-error" class="vw-err" hidden></div>
+    <form id="vw-pv-form">
+      <label for="pv-code">6-digit code</label>
+      <input type="text" id="pv-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required>
+      <button class="vw-btn" type="submit">Confirm</button>
+      <button class="vw-btn quiet" type="button" id="vw-pv-resend">Text me a code</button>
+    </form>
+    <p class="vw-sub" id="vw-pv-note"></p>
+  </div>
+  <script>
+    (function () {
+      var $ = function (id) { return document.getElementById(id); };
+      function post(url, body) { return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) }).then(function (r) { return r.json().then(function (d) { d.__ok = r.ok; return d; }); }); }
+      function err(m) { $('vw-pv-error').textContent = m; $('vw-pv-error').hidden = !m; }
+      $('vw-pv-resend').addEventListener('click', function () {
+        err(''); post('/api/founding-recruiter/resend-code').then(function (d) { if (!d.__ok) return err(d.error || 'Please wait a moment and try again.'); $('vw-pv-note').textContent = d.message || 'A code is on its way.'; });
+      });
+      $('vw-pv-form').addEventListener('submit', function (e) {
+        e.preventDefault(); err('');
+        post('/api/founding-recruiter/verify-phone', { code: $('pv-code').value.trim() }).then(function (d) { if (!d.__ok) return err(d.message || d.error || 'That code did not work.'); window.location.reload(); });
+      });
+    })();
+  </script>
+  <% } else { %>
+
+  <div class="vw-card">
+    <% if (people.length === 0) { %>
+      <p style="margin:0;">No candidates yet. When a candidate invites you, they show up here. Got a code from one? Add them below.</p>
+    <% } else { people.forEach(function (p) { %>
+      <div class="vw-item">
+        <div class="vw-avatar"><% if (p.photoUrl) { %><img src="<%= p.photoUrl %>" alt=""><% } else { %><%= p.initials %><% } %></div>
+        <div class="vw-grow">
+          <div><b><%= p.name %></b><% if (p.unread) { %><span class="vw-badge"><%= p.unread %> new</span><% } %></div>
+          <div class="vw-sub"><% if (p.titles.length) { %><%= p.titles[0] %> &middot; <% } %>
+            <span class="vw-pill<%= p.verification.phoneVerified ? '' : ' off' %>">Phone <%= p.verification.phoneVerified ? 'verified' : 'not verified' %></span><span class="vw-pill<%= p.verification.identityVerified ? '' : ' off' %>">ID <%= p.verification.identityVerified ? 'verified' : 'not verified' %></span></div>
+        </div>
+        <% if (p.unavailable) { %>
+          <span class="vw-sub">Not sharing right now</span>
+        <% } else { %>
+          <a class="vw-btn quiet" style="margin:0;" href="/viewer/candidate/<%= p.id %>">View profile</a>
+          <a class="vw-btn quiet" style="margin:0;" href="/viewer/candidate/<%= p.id %>?tab=messages">Message</a>
+        <% } %>
+      </div>
+    <% }); } %>
+  </div>
+
+  <div class="vw-card">
+    <h2>Add a candidate with their code</h2>
+    <p>If another candidate invites you later, log in here and enter the code from their email. They appear on this page.</p>
+    <form method="POST" action="/viewer/add">
+      <label for="code">Invitation code</label>
+      <input type="text" id="code" name="code" maxlength="12" placeholder="ABCD-2345" autocomplete="off" style="text-transform:uppercase;max-width:14rem;" required>
+      <br><button class="vw-btn" type="submit">Add candidate</button>
+    </form>
+  </div>
+
+  <% if (limited) { %>
+  <div class="vw-card">
+    <h2>Want to find and hire candidates yourself?</h2>
+    <p>This free account is for the candidates who invite you. A verified, paid account adds candidate search, job postings, and the option to ask candidates for videos, interview answers and resumes.</p>
+    <a class="vw-btn" href="/viewer/upgrade">See what upgrading unlocks</a>
+  </div>
+  <% } %>
+  <% } %>
+</div></div>

@@ -415,7 +415,7 @@
         <div class="logo-tagline">Fixing hiring one verification at a time</div>
       </div>
     </a>
-    <% if ((typeof loggedInRecruiterSlug !== 'undefined' && loggedInRecruiterSlug && !(typeof commandCenterIsClaimAccount !== 'undefined' && commandCenterIsClaimAccount)) || (typeof loggedInCandidateSlug !== 'undefined' && loggedInCandidateSlug)) { %>
+    <% if ((typeof loggedInRecruiterSlug !== 'undefined' && loggedInRecruiterSlug && !(typeof commandCenterIsClaimAccount !== 'undefined' && commandCenterIsClaimAccount) && !(typeof commandCenterIsViewer !== 'undefined' && commandCenterIsViewer)) || (typeof loggedInCandidateSlug !== 'undefined' && loggedInCandidateSlug)) { %>
       <% const hdrIsCandidate = typeof loggedInCandidateSlug !== 'undefined' && loggedInCandidateSlug; %>
       <form class="hdr-search" action="<%= hdrIsCandidate ? '/recruiter-search' : '/candidate-search' %>" method="get" role="search">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -427,6 +427,7 @@
         const navLoggedInRecruiter = typeof loggedInRecruiterSlug !== 'undefined' && loggedInRecruiterSlug;
         const navLoggedInCandidate = typeof loggedInCandidateSlug !== 'undefined' && loggedInCandidateSlug;
         const navIsClaim = typeof commandCenterIsClaimAccount !== 'undefined' && commandCenterIsClaimAccount;
+        const navIsViewer = typeof commandCenterIsViewer !== 'undefined' && commandCenterIsViewer;
         const navUnreadCount = typeof commandCenterUnreadCount !== 'undefined' ? commandCenterUnreadCount : 0;
         const navPendingRequestCount = typeof commandCenterPendingRequestCount !== 'undefined' ? commandCenterPendingRequestCount : 0;
         const navFraudReportCount = typeof commandCenterFraudReportCount !== 'undefined' ? commandCenterFraudReportCount : 0;
@@ -437,6 +438,12 @@
         <div class="nav-btn-group">
           <% if (navIsClaim) { %>
             <a href="/recruiter-dashboard/claim" class="nav-btn-outline is-active">My Account</a>
+            <a href="/logout" class="nav-btn-outline">Log Out</a>
+          <% } else if (navIsViewer) { %>
+            <% const vPath = typeof currentPath !== 'undefined' ? String(currentPath) : ''; %>
+            <a href="/viewer" class="nav-btn-outline<%= (vPath === '/viewer' || vPath.startsWith('/viewer/candidate')) ? ' is-active' : '' %>">Your candidates<%- navBadge(navUnreadCount) %></a>
+            <a href="/messages" class="nav-btn-outline<%= vPath.startsWith('/messages') ? ' is-active' : '' %>">Messages</a>
+            <a href="/viewer/upgrade" class="nav-btn-outline<%= vPath === '/viewer/upgrade' ? ' is-active' : '' %>">Upgrade</a>
             <a href="/logout" class="nav-btn-outline">Log Out</a>
           <% } else { %>
             <%

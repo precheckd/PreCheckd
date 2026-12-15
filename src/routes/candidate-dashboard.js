@@ -62,9 +62,10 @@ router.get('/my-reports', (req, res) => res.redirect('/safety?tab=reports'));
 // status — only the candidate's own identity gets hidden pre-connection,
 // and that's handled on the recruiter's side of the request, not here.
 async function buildRequestsData(candidateId) {
-  const requests = await ConnectionRequest.find({ candidateId })
+  // Recruiters the candidate invited by email or code are managed on the share page, not as requests.
+  const requests = (await ConnectionRequest.find({ candidateId })
     .populate('recruiterId')
-    .sort({ createdAt: -1 });
+    .sort({ createdAt: -1 })).filter((r) => !r.viaInvite && r.recruiterId);
 
   for (const r of requests) {
     await expireStaleFullAccessRequest(r);

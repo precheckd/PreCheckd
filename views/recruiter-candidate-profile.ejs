@@ -161,6 +161,7 @@
 
 <%
   const hasBio = candidate.bio && candidate.bio.trim();
+  const isViewer = typeof viewerMode !== 'undefined' && viewerMode;
 %>
 
 <div class="cprofile-content">
@@ -233,10 +234,16 @@
             <span class="status-badge status-denied">Full Access Denied</span>
             <p style="margin-top: 0.75rem;"><%= candidate.displayName %> declined this request.</p>
           <% } else { %>
+            <% if (isViewer) { %>
+            <p>Video introductions, interview answers, and the resume on file stay private until <%= candidate.displayName %> approves full access.</p>
+            <p style="margin-top:0.6rem;">Asking for them is part of a verified, paid recruiter account.</p>
+            <a href="/viewer/upgrade?from=access" class="btn-request-access" style="display:inline-block;text-decoration:none;">Verify and upgrade to request access</a>
+            <% } else { %>
             <p>Video introductions, interview answers, and the resume on file stay private until <%= candidate.displayName %> approves full access.</p>
             <form action="/recruiter-dashboard/requests/<%= requestId %>/request-full-access" method="POST">
               <button type="submit" class="btn-request-access">Request Full Access</button>
             </form>
+            <% } %>
           <% } %>
         </div>
       <% } %>
@@ -293,6 +300,13 @@
     </div>
     <% } %>
 
+    <% if (isViewer) { %>
+    <div class="cprofile-section" id="test-request">
+      <h3>Request a job title test</h3>
+      <p style="color:#C7D1CF;font-size:0.9rem;line-height:1.5;margin-bottom:0.9rem;">Ask <%= candidate.firstName %> to take a role-based test and see their exact score. This is part of a verified, paid recruiter account.</p>
+      <a href="/viewer/upgrade?from=tests" class="btn-request-access" style="display:inline-block;text-decoration:none;">Verify and upgrade</a>
+    </div>
+    <% } else { %>
     <div class="cprofile-section" id="test-request">
       <h3>Request a job title test</h3>
       <% const tn = testPanel.notice; %>
@@ -320,6 +334,7 @@
       </div>
       <% } %>
     </div>
+    <% } %>
 
     <% if (skillsView && (skillsView.tested > 0 || (skillsView.titles && skillsView.titles.length))) { %>
     <div class="cprofile-section">

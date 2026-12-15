@@ -49,12 +49,14 @@ const recruiterSchema = new mongoose.Schema({
     amount: { type: Number, default: 0 }
   },
   // 'standard': the normal founding/paid recruiter signup flow.
+  // 'viewer': a recruiter a candidate invited. Free, lifetime, limited to the candidates who invited them and the
+  // messages with them, until they verify and pay (then this becomes 'standard'; see middleware/viewerGate.js).
   // 'unverified_claim': created automatically when a fraud report names an
   // email with no matching recruiter — can only ever see the report(s)
   // tied to them until they verify + pay, same as a standard account.
   accountTier: {
     type: String,
-    enum: ['standard', 'unverified_claim'],
+    enum: ['standard', 'unverified_claim', 'viewer'],
     default: 'standard'
   },
   company: {

@@ -1,0 +1,75 @@
+<%# Send your profile to a recruiter. Route: src/routes/candidate-share.js %>
+<%- include('partials/viewer-styles') %>
+<%
+  const when = (d) => d ? new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '';
+  const stateText = { sent: 'Waiting for them to open it', joined: 'They joined', stopped: 'They asked us not to email them' };
+%>
+<div class="vw-wrap"><div class="vw-inner">
+  <a class="vw-back" href="/candidate/<%= candidate.slug %>">&larr; Back to my profile</a>
+  <h1>Send your profile to a recruiter</h1>
+  <p class="vw-lead">Know a recruiter? Invite them by email. They get a free account that lets them see your profile and message you. They see no one else, and they cannot search other candidates.</p>
+  <% if (notice) { %><div class="vw-ok"><%= notice %></div><% } %>
+  <% if (error) { %><div class="vw-err"><%= error %></div><% } %>
+
+  <% if (blocked) { %>
+  <div class="vw-card"><h2>Not available yet</h2><p><%= blocked %></p></div>
+  <% } else { %>
+
+  <div class="vw-card">
+    <h2>Invite a recruiter</h2>
+    <form method="POST" action="/candidate/<%= candidate.slug %>/share">
+      <div class="vw-row">
+        <div><label for="name">Their name</label><input type="text" id="name" name="name" maxlength="100" value="<%= form.name || '' %>" required></div>
+        <div><label for="email">Their company email</label><input type="email" id="email" name="email" maxlength="200" value="<%= form.email || '' %>" required></div>
+      </div>
+      <label for="message">A short note (optional, up to <%= limits.message %> characters, no phone numbers or links)</label>
+      <textarea id="message" name="message" rows="3" maxlength="<%= limits.message %>"><%= form.message || '' %></textarea>
+      <label class="vw-check"><input type="checkbox" name="consent" value="yes" <%= form.consent ? 'checked' : '' %>> <span>I want this person to see my name, photo, work history, education, certifications, skills, references and verification status, and to message me. They will not see my video, interview answers, resume or contact details unless I approve it. I can remove them at any time.</span></label>
+      <button class="vw-btn" type="submit">Send invitation</button>
+    </form>
+    <p class="vw-sub" style="margin-top:0.8rem;">You can send up to <%= limits.perDay %> invitations a day. Personal email addresses (Gmail, Yahoo and similar) are not accepted.</p>
+  </div>
+
+  <div class="vw-card">
+    <h2>Your invitation code</h2>
+    <div class="vw-code"><%= code %></div>
+    <p style="margin-top:0.6rem;">It is inside every invitation you send. A recruiter who already has a PreCheckd account can type it in to add you to their list. Anyone with this code can add themselves, so only share it with people you trust. If it gets out, replace it. Everyone you already added keeps access until you remove them.</p>
+    <form method="POST" action="/candidate/<%= candidate.slug %>/share/code" onsubmit="return confirm('Replace your code? The old one stops working for adding people.');">
+      <button class="vw-btn quiet" type="submit" style="margin-left:0;">Replace my code</button>
+    </form>
+  </div>
+
+  <div class="vw-card">
+    <h2>Recruiters who can see your profile</h2>
+    <% if (!people.length) { %><p style="margin:0;">No one yet.</p><% } %>
+    <% people.forEach(function (p) { const r = p.recruiterId; %>
+    <div class="vw-item">
+      <div class="vw-grow">
+        <b><%= r.firstName %> <%= r.lastName %></b><% if (r.company && r.company !== 'Not provided') { %> &middot; <%= r.company %><% } %>
+        <div class="vw-sub">Added <%= when(p.respondedAt || p.createdAt) %> &middot;
+          <% if (r.accountTier === 'viewer') { %><span class="vw-pill off">Free account, ID not verified</span><% } else { %><span class="vw-pill<%= r.isIdentityVerified ? '' : ' off' %>">ID <%= r.isIdentityVerified ? 'verified' : 'not verified' %></span><% } %>
+        </div>
+      </div>
+      <form method="POST" action="/candidate/<%= candidate.slug %>/share/people/<%= p._id %>/remove" onsubmit="return confirm('Remove this recruiter? They will no longer see your profile or be able to message you.');">
+        <button class="vw-btn quiet" type="submit" style="margin:0;">Remove</button>
+      </form>
+    </div>
+    <% }); %>
+  </div>
+
+  <% if (invites.length) { %>
+  <div class="vw-card">
+    <h2>Invitations you sent</h2>
+    <% invites.forEach(function (i) { %>
+    <div class="vw-item">
+      <div class="vw-grow"><b><%= i.toName || 'Recruiter' %></b> &middot; <%= i.toEmail %>
+        <div class="vw-sub">Sent <%= when(i.sentAt || i.createdAt) %> &middot; <%= stateText[i.status] || i.status %></div></div>
+      <% if (i.status === 'sent') { %>
+      <form method="POST" action="/candidate/<%= candidate.slug %>/share/invites/<%= i._id %>/cancel"><button class="vw-btn quiet" type="submit" style="margin:0;">Cancel</button></form>
+      <% } %>
+    </div>
+    <% }); %>
+  </div>
+  <% } %>
+  <% } %>
+</div></div>

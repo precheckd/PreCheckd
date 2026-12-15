@@ -110,7 +110,8 @@ async function renderCandidateConnections(req, res) {
         key: recruiter.slug,
         name: `${recruiter.firstName} ${recruiter.lastName}`,
         company: realCompany(recruiter.company),
-        slug: recruiter.slug,
+        // An invited free viewer has no public profile page to link to.
+        slug: recruiter.accountTier === 'viewer' ? null : recruiter.slug,
         photoUrl: recruiter.profilePhotoUrl || null,
         initials: `${(recruiter.firstName || '?').charAt(0)}${(recruiter.lastName || '').charAt(0)}`.toUpperCase(),
         contact: null,

@@ -44,6 +44,10 @@ const connectionRequestSchema = new mongoose.Schema({
     default: () => Date.now() + 30 * 24 * 60 * 60 * 1000
   },
 
+  // True when the recruiter was added through the candidate's own invite (an emailed link or the candidate's invite code),
+  // not through a request. See services/profileInvites.js.
+  viaInvite: { type: Boolean, default: false },
+
   // Ending a connection (either side, with a required reason). Ended connections no longer pass any
   // status === 'accepted' check, so messaging and shared access stop by themselves.
   endedAt: { type: Date, default: null },

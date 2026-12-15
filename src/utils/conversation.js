@@ -48,7 +48,7 @@ async function loadConversationContext(currentUser, connectionRequestId) {
   const SelfModel = type === 'recruiter' ? Recruiter : Candidate;
 
   const otherFields = otherType === 'recruiter'
-    ? 'firstName lastName email phone slug isActive isSuspended'
+    ? 'firstName lastName email phone slug isActive isSuspended accountTier'
     : 'firstName lastName email phone';
 
   const [other, self] = await Promise.all([
@@ -58,7 +58,8 @@ async function loadConversationContext(currentUser, connectionRequestId) {
 
   if (!other || !self) return null;
 
-  const otherUnavailable = otherType === 'recruiter' && (other.isSuspended || other.isActive === false);
+  // A free viewer (invited by the candidate) is never "active" in the public sense, but can message the candidate who invited them.
+  const otherUnavailable = otherType === 'recruiter' && (other.isSuspended || (other.isActive === false && other.accountTier !== 'viewer'));
 
   return { connection, type, id, otherType, otherId, other, self, otherUnavailable };
 }
@@ -149,7 +150,9 @@ async function buildPane(currentUser, connectionRequestId, { markRead = false } 
     // recruiter page).
     profileUrl: ctx.type === 'recruiter'
       ? `/recruiter-dashboard/requests/${ctx.connection._id}/candidate`
-      : (ctx.other.slug ? `/recruiter/${ctx.other.slug}` : null),
+      : (ctx.other.slug && ctx.other.accountTier !== 'viewer' ? `/recruiter/${ctx.other.slug}` : null),
+    // Shown to a candidate so they know who they are talking to: an invited recruiter whose ID PreCheckd has not checked.
+    otherIsViewer: ctx.otherType === 'recruiter' && ctx.other.accountTier === 'viewer',
     canSend: !ctx.otherUnavailable,
     messages: messages.map((m) => messageToJson(m, ctx)),
     lastId: last ? last._id.toString() : null,

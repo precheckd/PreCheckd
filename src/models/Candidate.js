@@ -348,6 +348,11 @@ const candidateSchema = new mongoose.Schema({
     default: true
   },
 
+  // The code a candidate gives recruiters they choose to share their profile with (services/profileInvites.js).
+  // Anyone who enters it can add this candidate to their list, so the candidate can replace it or remove people at any time.
+  inviteCode: { type: String, unique: true, sparse: true, uppercase: true, trim: true },
+  inviteCodeCreatedAt: { type: Date, default: null },
+
   // Whether this candidate has a public /verify/:slug page. Off by default
   // and always an explicit opt-in: the page shows they're on PreCheckd, which
   // is exactly what the pre-connection anonymization otherwise hides.

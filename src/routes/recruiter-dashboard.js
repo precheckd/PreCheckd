@@ -116,9 +116,10 @@ router.get('/reports', async (req, res) => {
 });
 
 async function buildRequestsData(recruiterId) {
-  const requests = await ConnectionRequest.find({ recruiterId })
+  // Candidates who invited this recruiter by email or code are listed on their Connections tab, not as requests.
+  const requests = (await ConnectionRequest.find({ recruiterId })
     .populate('candidateId')
-    .sort({ createdAt: -1 });
+    .sort({ createdAt: -1 })).filter((r) => !r.viaInvite && r.candidateId);
 
   for (const r of requests) {
     await expireStaleFullAccessRequest(r);

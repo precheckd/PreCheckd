@@ -72,7 +72,15 @@ async function deleteAccount(kind, doc, { stripe, s3 } = {}) {
     await M('Message').deleteMany({ verificationCaseId: { $in: caseIds } });
     await M('VerificationCase').deleteMany({ candidateId: id });
     await M('Reference').deleteMany({ candidateId: id });
-    await M('ReferenceRequest').deleteMany({ candidateId: id });
+    // "Stop emailing me" answers outlive the candidate who triggered them: keep only the address and the flag, drop the rest.
+    const scrub = {
+      ReferenceRequest: { toName: '', message: '', refName: '', refTitle: '', refOrg: '', about: '', strength: '', growth: '' },
+      ProfileInvite: { toName: '', message: '' }
+    };
+    for (const name of Object.keys(scrub)) {
+      await M(name).deleteMany({ candidateId: id, optOutAll: { $ne: true } });
+      await M(name).updateMany({ candidateId: id }, { $set: scrub[name] });
+    }
     await M('CatalogRequest').deleteMany({ requestedByType: 'candidate', requestedById: id });
     await M('FraudReport').updateMany({ reporterCandidateId: id }, { $set: { reporterCandidateId: null, reporterEmail: 'deleted@deleted.invalid' } });
   } else {

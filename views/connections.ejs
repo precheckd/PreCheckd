@@ -21,6 +21,7 @@
       <a href="/connections?tab=requests" class="net-tab<%= tab === 'requests' ? ' is-on' : '' %>">Requests<% if (waitingCount > 0) { %><span class="net-pill<%= pendingCount > 0 ? ' alert' : '' %>"><%= waitingCount %></span><% } %></a>
       <a href="/connections?tab=updates" class="net-tab<%= tab === 'updates' ? ' is-on' : '' %>">Updates<% if (feed.unread > 0 && tab !== 'updates') { %><span class="net-pill alert"><%= feed.unread %></span><% } %></a>
     </div>
+    <% if (!isCandidate) { %><p style="color:#8FA6AC;font-size:0.88rem;margin:0 0 1rem;">Did a candidate give you an invitation code? <a href="/viewer" style="color:#4ADE80;">Add them here</a>.</p><% } %>
     <% if (tab === 'updates') { %>
       <%- include('partials/updates-list', { feed: feed, full: true, isCandidate: isCandidate }) %>
     <% } else if (tab === 'requests') { %>

@@ -116,6 +116,7 @@ app.use(async (req, res, next) => {
   res.locals.commandCenterPendingRequestCount = 0;
   res.locals.commandCenterFraudReportCount = 0;
   res.locals.commandCenterIsClaimAccount = false;
+  res.locals.commandCenterIsViewer = false;
 
   // Set below if a suspended recruiter's session turns up — handled after
   // the try/catch so it doesn't short-circuit the candidate-session check
@@ -136,6 +137,11 @@ app.use(async (req, res, next) => {
         res.locals.navInitials = `${(recruiter.firstName || '?').charAt(0)}${(recruiter.lastName || '').charAt(0)}`.toUpperCase();
         res.locals.navName = [recruiter.firstName, recruiter.lastName].filter(Boolean).join(' ');
         res.locals.commandCenterIsClaimAccount = recruiter.accountTier === 'unverified_claim';
+        // A free viewer (a recruiter a candidate invited) stays inside /viewer until they pay; paying makes them a normal account.
+        const viewerTier = require('./services/viewerTier');
+        await viewerTier.upgradeIfPaid(recruiter);
+        req.viewerLimited = viewerTier.isLimited(recruiter);
+        res.locals.commandCenterIsViewer = req.viewerLimited;
 
         res.locals.commandCenterFraudReportCount = await FraudReport.countDocuments({ matchedRecruiterId: recruiter._id });
 
@@ -205,7 +211,7 @@ app.use(async (req, res, next) => {
     }
     const bellOwner = req.session.candidateId && res.locals.loggedInCandidateSlug
       ? ['candidate', req.session.candidateId]
-      : (req.session.recruiterId && res.locals.loggedInRecruiterSlug && !res.locals.commandCenterIsClaimAccount ? ['recruiter', req.session.recruiterId] : null);
+      : (req.session.recruiterId && res.locals.loggedInRecruiterSlug && !res.locals.commandCenterIsClaimAccount && !res.locals.commandCenterIsViewer ? ['recruiter', req.session.recruiterId] : null);
     if (bellOwner) res.locals.navNotifications = await require('./services/notifications').latestFor(bellOwner[0], bellOwner[1]);
   } catch (error) {
     console.error('Error resolving logged-in nav data:', error);
@@ -240,6 +246,8 @@ if (process.env.NODE_ENV !== 'production') {
 if (require('./config/demo').enabled()) app.use('/', require('./routes/demo'));
 
 app.use(require('./middleware/outcomeGate').outcomeGate({ adminHost: ADMIN_HOSTNAME }));
+app.use(require('./middleware/viewerGate').gate);
+app.use('/viewer', require('./routes/viewer'));
 
 app.get('/founding-recruiter-landing', (req, res) => {
   res.render('recruiter-landing', { pageTitle: 'PreCheckd - Become a Verified Recruiter', metaDescription: 'Get verified once and stand out to candidates. Founding recruiters lock in a lower price and meet job seekers who have proven their skills.', canonicalUrl: (process.env.PUBLIC_BASE_URL || 'https://precheckd.com').replace(/\/$/, '') + '/recruiter-landing' });
@@ -268,6 +276,7 @@ app.use('/candidate', candidateWorkAreasRoutes);
 app.use('/candidate', candidateJobPreferencesRoutes);
 app.use('/candidate', require('./routes/candidate-job-contacts'));
 app.use('/candidate', require('./routes/candidate-references'));
+app.use('/candidate', require('./routes/candidate-share'));
 app.use('/fraud', fraudRoutes);
 app.use('/safety', require('./routes/safety'));
 app.use('/notifications', require('./routes/notifications'));

@@ -515,3 +515,5 @@ router.post('/verify-identity-session', async (req, res) => {
 });
 
 module.exports = router;
+// Shared with the free viewer signup (routes/viewer.js) so there is one phone-code and one phone-format implementation.
+module.exports.helpers = { makeSlug, generateSixDigitCode, normalizePhoneToE164, sendVerificationCode, MOCK_SMS };

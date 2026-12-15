@@ -329,6 +329,7 @@
 <section class="convo" id="convo" aria-label="Conversation with <%= pane.otherName %>">
   <div class="convo-head">
     <div class="convo-title">Conversation with <%= pane.otherName %></div>
+    <% if (pane.otherIsViewer) { %><div class="convo-contact-line" style="display:block;">Invited by you. A free account: PreCheckd has not checked this person's ID.</div><% } %>
     <div class="convo-contact-line" id="convo-contact-line" hidden></div>
     <button type="button" class="convo-ask" id="convo-ask" hidden>Request contact info</button>
   </div>

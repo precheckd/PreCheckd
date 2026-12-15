@@ -318,8 +318,10 @@
               <% } %>
               <div>
                 <div class="conn-name">
-                  <% if (isCandidate) { %>
+                  <% if (isCandidate && entry.slug) { %>
                     <a href="/recruiter/<%= entry.slug %>"><%= entry.name %></a>
+                  <% } else if (isCandidate) { %>
+                    <%= entry.name %> <span class="conn-sub" style="font-size:0.8rem;opacity:0.8;">(invited by you, ID not verified)</span>
                   <% } else { %>
                     <a href="/recruiter-dashboard/requests/<%= entry.requestId %>/candidate"><%= entry.name %></a>
                   <% } %>

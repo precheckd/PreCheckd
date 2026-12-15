@@ -387,6 +387,30 @@ async function sendReferenceRequestEmail({ to, toName, candidateName, message, u
   });
 }
 
+// A candidate invited a recruiter to see their profile (src/services/profileInvites.js). Goes to a third party, so it says who
+// sent it, exactly what the recruiter will and will not see, and how to stop these emails for good.
+async function sendProfileInviteEmail({ to, toName, candidateName, message, url, stopUrl, code, existingAccount = false }) {
+  const bodyHtml = `
+    <p style="margin:0 0 6px;font-size:13px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#1B7F4B;">Profile invitation</p>
+    <h1 style="margin:0 0 16px;font-size:22px;line-height:1.25;color:#1F2A2E;">${escapeHtml(candidateName)} invited you to see their verified profile</h1>
+    <p style="margin:0 0 14px;">Hello ${escapeHtml(toName)},</p>
+    <p style="margin:0 0 14px;">${escapeHtml(candidateName)} is on PreCheckd, a hiring platform where a person's phone, identity, jobs and education are checked before a recruiter sees them. They chose to share their profile with you and to be able to message you.</p>
+    ${message ? `<p style="margin:0 0 14px;padding:10px 14px;background:#F3F6F5;border-radius:6px;">&ldquo;${escapeHtml(message)}&rdquo;</p>` : ''}
+    <p style="margin:0 0 14px;">${existingAccount
+      ? 'You already have a PreCheckd recruiter account. Log in and open the link below to add them to your list.'
+      : 'It takes about two minutes: confirm your phone number and set a password. It is free and you do not need a plan to see this profile and message them.'}</p>
+    ${emailButton(url, existingAccount ? 'See the profile' : 'See the profile (free)')}
+    <p style="margin:14px 0 14px;font-size:14px;color:#5A6B70;">${escapeHtml(candidateName)}'s invitation code is <b>${escapeHtml(code)}</b>. If you ever have an account and get another invitation, you can enter a code on your PreCheckd candidates page to add that person.</p>
+    <p style="margin:0 0 14px;font-size:14px;color:#5A6B70;">Their videos, interview answers, resume and contact details stay private unless they approve sharing them. A free account cannot search other candidates or post jobs.</p>
+    <p style="margin:0 0 14px;font-size:14px;color:#5A6B70;">Not for you, or you would rather not hear from us? <a href="${stopUrl}" style="color:#1B7F4B;">Stop these invitations</a>.</p>`;
+  return sendEmail({
+    from: 'PreCheckd <noreply@precheckd.com>',
+    to,
+    subject: `${candidateName} invited you to see their verified profile`,
+    html: brandShell({ bodyHtml, preheader: 'Free to view. Phone confirmation takes about two minutes.', footerHtml: 'You are receiving this because someone invited you by name on PreCheckd. Use the link above to stop these invitations.' })
+  });
+}
+
 // A plain alert to the staff mailbox (STAFF_ALERT_EMAIL). Without it the alert is only logged.
 async function sendStaffAlertEmail({ subject, headline, paragraphs, buttonUrl, buttonLabel }) {
   const to = process.env.STAFF_ALERT_EMAIL;
@@ -1010,6 +1034,7 @@ async function sendJobClosedEmail(recruiter, posting, { outcomeLabel, reasonLabe
 module.exports = {
   brandedHtml,
   sendReferenceRequestEmail,
+  sendProfileInviteEmail,
   sendJobEditedEmail,
   sendJobClosedEmail,
   sendJobPostedEmail,

@@ -160,7 +160,7 @@ router.get('/thread/:connectionRequestId', async (req, res) => {
 
     const sideBySideUrl = ctx.type === 'recruiter'
       ? `/recruiter-dashboard/requests/${ctx.connection._id}/candidate`
-      : (ctx.other.slug ? `/recruiter/${ctx.other.slug}` : null);
+      : (ctx.other.slug && ctx.other.accountTier !== 'viewer' ? `/recruiter/${ctx.other.slug}` : null);
 
     if (sideBySideUrl && req.query.standalone !== '1') {
       return res.redirect(`${sideBySideUrl}?tab=messages`);

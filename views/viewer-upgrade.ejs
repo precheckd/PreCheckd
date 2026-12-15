@@ -1,0 +1,37 @@
+<%# Where every locked thing in a free viewer account points. Route: src/routes/viewer.js %>
+<%- include('partials/viewer-styles') %>
+<div class="vw-wrap"><div class="vw-inner">
+  <a class="vw-back" href="/viewer">&larr; Your candidates</a>
+  <h1>Verify and upgrade</h1>
+  <p class="vw-lead">Your free account lets you see the profiles of candidates who invite you and message them. That never expires. The rest is for verified, paid recruiters.</p>
+  <% if (!limited) { %><div class="vw-ok">Your account is already a full account. <a href="/billing" style="color:#CFF5DD;">Manage your membership</a>.</div><% } %>
+  <div class="vw-twocol">
+    <div class="vw-card">
+      <h2>Free (what you have)</h2>
+      <ul class="vw-list">
+        <li>See the profile of every candidate who invites you</li>
+        <li>Message them</li>
+        <li>Add more candidates with their invitation codes</li>
+      </ul>
+    </div>
+    <div class="vw-card" style="border-color:#4ADE80;">
+      <h2>Verified and paid</h2>
+      <ul class="vw-list">
+        <li>Search verified candidates</li>
+        <li>Post jobs and get applicants</li>
+        <li>Ask candidates for their video, interview answers and resume</li>
+        <li>Send job-title tests</li>
+        <li>A verified recruiter profile candidates can check</li>
+      </ul>
+    </div>
+  </div>
+  <div class="vw-card">
+    <h2>How to upgrade</h2>
+    <ol class="vw-list">
+      <li>Choose a plan on the membership page.</li>
+      <li>Verify your identity with a quick ID check.</li>
+      <li>Everything above opens up. The candidates who already invited you stay on your list.</li>
+    </ol>
+    <a class="vw-btn" href="/billing">Choose a plan</a>
+  </div>
+</div></div>
