@@ -108,6 +108,7 @@ async function write(token, input) {
     const Candidate = require('../models/Candidate');
     const c = await Candidate.findById(r.candidateId).select('slug');
     await require('./notifications').notify('candidate', r.candidateId, 'reference_written', 'Someone wrote you a reference', c ? `/candidate/${c.slug}/references` : '/');
+    if (c) await require('./updates').referenceWritten(r.candidateId, c.slug, r._id);
   } catch (e) { /* a missing bell item must not undo the reference */ }
   return { request: r };
 }

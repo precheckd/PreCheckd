@@ -29,9 +29,18 @@ const mk = (over) => Object.assign({
   educationHistory: [{ schoolName: 'WGU', degree: 'BS Computer Science', verified: true }]
 }, over);
 
-const { sweepCandidate, jobForCandidate } = require('../src/services/updates');
+const { sweepCandidate, jobForCandidate, referenceWritten } = require('../src/services/updates');
 
 (async () => {
+  await t('a written reference tells the candidate once, with a link to their references page', async () => {
+    assert.strictEqual(await referenceWritten('c9', 'dana-lee', 'ref1'), true);
+    assert.strictEqual(await referenceWritten('c9', 'dana-lee', 'ref1'), false);
+    const item = feed.find((f) => f.kind === 'reference_written' && f.ownerId === 'c9');
+    assert.strictEqual(item.ownerType, 'candidate');
+    assert.strictEqual(item.url, '/candidate/dana-lee/references');
+    assert.ok(/waiting for our review/.test(item.text));
+  });
+
   await t('verified cert and degree go to each connected recruiter once; unverified ones do not', async () => {
     const c = mk();
     const sent = await sweepCandidate(c);

@@ -6,6 +6,10 @@
     min-height: 100vh;
   }
 
+  .cprofile-links { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin-top: 1rem; }
+  .cprofile-link-btn { display: flex; align-items: center; justify-content: center; text-align: center; min-height: 2.6rem; padding: 0.5rem 0.75rem; border: 1px solid #4ADE80; border-radius: 8px; color: #4ADE80; background: transparent; font-size: 0.9rem; font-weight: 600; text-decoration: none; line-height: 1.25; }
+  .cprofile-link-btn:hover { background: rgba(74, 222, 128, 0.12); }
+  @media (max-width: 420px) { .cprofile-links { grid-template-columns: 1fr; } }
   .view-counts {
     display: inline-flex;
     flex-wrap: wrap;
@@ -505,15 +509,11 @@
           <% if (viewCounts.signatureAllTime > 0) { %><span class="view-counts-sep">·</span><span><strong><%= viewCounts.signatureAllTime.toLocaleString('en-US') %></strong> from your email signature</span><% } %>
         </div>
       <% } %>
-      <p style="margin-top: 0.85rem;">
-        <a href="/candidate/<%= candidate.slug %>/videos" style="color: #4ADE80; font-size: 0.9rem; font-weight: 600; text-decoration: none;">
-          <%= candidate.introVideoUrl ? 'Edit your video introduction' : '+ Add a video introduction' %>
-        </a>
-        <br>
-        <a href="/candidate/<%= candidate.slug %>/references" style="color: #4ADE80; font-size: 0.9rem; font-weight: 600; text-decoration: none;">+ Ask for a reference</a>
-        <br>
-        <a href="/signature" style="color: #4ADE80; font-size: 0.9rem; font-weight: 600; text-decoration: none;">Get your verified email signature</a>
-      </p>
+      <div class="cprofile-links">
+        <a class="cprofile-link-btn" href="/candidate/<%= candidate.slug %>/videos"><%= candidate.introVideoUrl ? 'Edit your video introduction' : 'Add a video introduction' %></a>
+        <a class="cprofile-link-btn" href="/candidate/<%= candidate.slug %>/references">Ask for a reference</a>
+        <a class="cprofile-link-btn" href="/signature">Get your email signature</a>
+      </div>
     </div>
   </div>
   <% if (typeof feed !== 'undefined' && feed) { %><%- include('partials/updates-list', { feed: feed, full: false, isCandidate: true }) %><% } %>

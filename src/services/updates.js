@@ -76,6 +76,12 @@ async function jobForCandidate(candidate, posting, url) {
   return put('candidate', candidate._id, 'new_job', `A recruiter you're connected to posted ${posting.title} at ${posting.hiringCompany}. You qualify.`, url, `job:${posting._id}`);
 }
 
+// Someone wrote the candidate a reference (it still waits for staff review before recruiters can see it).
+async function referenceWritten(candidateId, slug, referenceId) {
+  if (off() || !candidateId) return false;
+  return put('candidate', candidateId, 'reference_written', 'Someone wrote you a reference. It is waiting for our review before recruiters can see it.', `/candidate/${slug}/references`, `ref:${referenceId}`);
+}
+
 async function latest(ownerType, ownerId, limit = 30) {
   const { ago } = require('./notifications');
   const [items, unread] = await Promise.all([
@@ -89,4 +95,4 @@ async function markRead(ownerType, ownerId) {
   await FeedItem.updateMany({ ownerType, ownerId, readAt: null }, { $set: { readAt: new Date() } });
 }
 
-module.exports = { sweepCandidate, sweepCandidateLater, jobForCandidate, latest, markRead, candidateFacts };
+module.exports = { sweepCandidate, sweepCandidateLater, jobForCandidate, referenceWritten, latest, markRead, candidateFacts };

@@ -26,7 +26,7 @@
     <ul class="upd-list">
       <% feed.items.forEach((i) => { %>
         <li class="upd-item<%= i.unread ? ' is-new' : '' %>">
-          <span><%= i.text %><% if (i.url && i.kind === 'new_job') { %> <a href="<%= i.url %>">View job</a><% } %></span>
+          <span><%= i.text %><% if (i.url && i.kind === 'new_job') { %> <a href="<%= i.url %>">View job</a><% } %><% if (i.url && i.kind === 'reference_written') { %> <a href="<%= i.url %>">See it</a><% } %></span>
           <span class="upd-ago"><%= i.ago %></span>
         </li>
       <% }) %>
@@ -43,7 +43,7 @@
       <ul class="upd-list">
         <% feed.items.forEach((i) => { %>
           <li class="upd-item<%= i.unread ? ' is-new' : '' %>" style="flex-direction:column;gap:0.15rem;">
-            <span><%= i.text %><% if (i.url && i.kind === 'new_job') { %> <a href="<%= i.url %>">View job</a><% } %></span>
+            <span><%= i.text %><% if (i.url && i.kind === 'new_job') { %> <a href="<%= i.url %>">View job</a><% } %><% if (i.url && i.kind === 'reference_written') { %> <a href="<%= i.url %>">See it</a><% } %></span>
             <span class="upd-ago"><%= i.ago %></span>
           </li>
         <% }) %>
