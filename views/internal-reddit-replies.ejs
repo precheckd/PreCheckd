@@ -33,15 +33,15 @@
     <div class="rd-card<%= a.isBrand ? ' brand' : '' %>">
       <% if (a.isBrand) { %><span class="rd-badge brand">MENTIONS PRECHECKD</span><% } %>
       <span class="rd-badge"><%= a.kind === 'comment' ? 'COMMENT' : 'POST' %></span>
-      <% if (a.relevance === 'high') { %><span class="rd-badge high">WORTH A REPLY</span><% } else if (a.relevance === 'low') { %><span class="rd-badge low">LOW VALUE</span><% } %>
+      <% if (!showDrafts) { %><% } else if (a.relevance === 'high') { %><span class="rd-badge high">WORTH A REPLY</span><% } else if (a.relevance === 'low') { %><span class="rd-badge low">LOW VALUE</span><% } %>
       <span class="rd-meta"><%= a.source %><%= a.subreddit ? ' r/' + a.subreddit : '' %> &middot; keyword: <%= a.keyword %> &middot; <%= new Date(a.receivedAt).toLocaleString('en-US', { timeZone: 'America/New_York', dateStyle: 'medium', timeStyle: 'short' }) %> ET</span>
       <div style="margin-top:0.5rem;"><strong><%= a.title %></strong>
         <% if (/^https?:\/\//i.test(a.url)) { %> &nbsp;<a href="<%= a.url %>" target="_blank" rel="noopener noreferrer" style="color:#1F7A4C;">Open on Reddit &#8599;</a><% } %></div>
       <div class="rd-meta"><%= a.kind === 'comment' ? 'Comment by' : 'Post by' %> <%= a.author %></div>
       <div class="rd-snippet"><%= a.snippet %></div>
-      <% if (a.why) { %><div class="rd-why"><strong>Why:</strong> <%= a.why %><% if (a.replyTarget) { %> Better to reply to the <strong><%= a.replyTarget %></strong>.<% } %></div><% } %>
+      <% if (showDrafts && a.why) { %><div class="rd-why"><strong>Why:</strong> <%= a.why %><% if (a.replyTarget) { %> Better to reply to the <strong><%= a.replyTarget %></strong>.<% } %></div><% } %>
       <% if (a.needsContext) { %><div class="rd-warn">The reply depends on context we can't see. Read the thread first.</div><% } %>
-      <% if (showDrafts || (a.drafts || []).length) { %>
+      <% if (showDrafts) { %>
       <% (a.drafts || []).forEach(function (d, i) { %>
         <div class="rd-meta" style="margin-top:0.6rem;">Draft <%= i + 1 %> (a starting point, rewrite it in your own words)</div>
         <textarea class="rd-draft" id="d<%= a._id %>-<%= i %>"><%= d %></textarea>

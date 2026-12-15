@@ -154,10 +154,10 @@ const good = { relevance: 'high', target: 'post', needs_context: true, why: 'Som
     const out = await ra.draftFor({ save: async () => {}, title: 't', snippet: 's' }, { fetchImpl: async () => { called = true; return { ok: false }; } });
     assert.deepStrictEqual(out, { skipped: 'off' });
     assert.strictEqual(called, false);
-    const card = { _id: 'a1', isBrand: false, kind: 'post', relevance: '', source: 'Reddit', subreddit: 'jobsearchhacks', keyword: 'ghost jobs', receivedAt: new Date(), title: 'Not commonly known job boards', url: 'https://www.reddit.com/r/x', author: 'u', snippet: 'the whole post text', drafts: [] };
+    const card = { _id: 'a1', isBrand: false, kind: 'post', relevance: '', source: 'Reddit', subreddit: 'jobsearchhacks', keyword: 'ghost jobs', receivedAt: new Date(), title: 'Not commonly known job boards', url: 'https://www.reddit.com/r/x', author: 'u', snippet: 'the whole post text', drafts: ['an old draft'], relevance: 'high', why: 'old triage note' };
     const html = await ejs.renderFile(path.join(__dirname, '../views/internal-reddit-replies.ejs'), { waiting: [card], ignored: [], other: [], recent: [], notes: [], notice: '', alias: 'redditalerts', hasKey: true, draftsOn: false, dailyLimit: 20, csrfToken: 'x' });
     assert(/the whole post text/.test(html) && /Open on Reddit/.test(html) && /I posted it/.test(html) && /Skip/.test(html));
-    assert(!/Write drafts|No drafts yet|Subreddit notes|Drafts only see/.test(html), 'no draft parts on the page');
+    assert(!/Write drafts|No drafts yet|Subreddit notes|Drafts only see|an old draft|old triage note|WORTH A REPLY/.test(html), 'no draft or AI triage parts on the page');
     process.env.REDDIT_DRAFTS = keep;
   });
   await t('alerts written by Kent himself are never added or listed', async () => {
