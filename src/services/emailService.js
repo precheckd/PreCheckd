@@ -27,8 +27,30 @@ function brandedHtml(html, subject) {
   });
 }
 
+// Plain-text twin of an HTML email (mail without one scores worse with spam filters). Links keep their address.
+function htmlToText(html) {
+  return String(html || '')
+    .replace(/<(style|script|head)[\s\S]*?<\/\1>/gi, '')
+    .replace(/<a\b[^>]*href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/gi, (m, href, label) => {
+      const t = label.replace(/<[^>]+>/g, '').trim();
+      return /^https?:/i.test(href) && t && t !== href ? `${t} (${href})` : (t || href);
+    })
+    .replace(/<\/(p|div|h[1-6]|tr|li|table)>/gi, '\n\n').replace(/<br\s*\/?>/gi, '\n').replace(/<\/td>/gi, ' ')
+    .replace(/<[^>]+>/g, '')
+    .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;|&rsquo;/g, "'").replace(/&ldquo;|&rdquo;/g, '"').replace(/&middot;/g, '-')
+    .replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+}
+
+// "Jane Doe via PreCheckd" sender name for mail sent on someone's behalf. The address stays ours; the person's own email is never shown.
+function viaSender(name) {
+  const clean = String(name || '').replace(/[\r\n"<>,;:@\\]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60);
+  return clean ? `${clean} via PreCheckd <noreply@precheckd.com>` : 'PreCheckd <noreply@precheckd.com>';
+}
+const THIRD_PARTY_REPLY_TO = () => process.env.CHECKIN_REPLY_TO || 'kent@precheckd.com';
+
 async function sendEmail(rawParams) {
   const params = { ...rawParams, html: brandedHtml(rawParams.html, rawParams.subject) };
+  if (!params.text) params.text = htmlToText(params.html);
   if (MOCK_EMAIL) {
     console.log(`[MOCK EMAIL] To: ${params.to} | Subject: ${params.subject}`);
     console.log(params.html);
@@ -380,7 +402,8 @@ async function sendReferenceRequestEmail({ to, toName, candidateName, message, u
     <p style="margin:14px 0 14px;font-size:14px;color:#5A6B70;">Our staff read every reference before anyone sees it. Only recruiters ${escapeHtml(candidateName)} has shared their profile with can read it, with your name and job title. It is never public, and you can take it back at any time.</p>
     <p style="margin:0 0 14px;font-size:14px;color:#5A6B70;">Not for you, or you would rather not? <a href="${stopUrl}" style="color:#1B7F4B;">Stop these requests</a>. We will not email you about references again.</p>`;
   return sendEmail({
-    from: 'PreCheckd <noreply@precheckd.com>',
+    from: viaSender(candidateName),
+    replyTo: THIRD_PARTY_REPLY_TO(),
     to,
     subject: `${candidateName} asked you for a reference`,
     html: brandShell({ bodyHtml, preheader: 'A two-minute reference, no account needed', footerHtml: 'You are receiving this because someone listed you as a reference on PreCheckd. If it reached you in error, use the link above to stop these requests.' })
@@ -404,7 +427,8 @@ async function sendProfileInviteEmail({ to, toName, candidateName, message, url,
     <p style="margin:0 0 14px;font-size:14px;color:#5A6B70;">Their videos, interview answers, resume and contact details stay private unless they approve sharing them. A free account cannot search other candidates or post jobs.</p>
     <p style="margin:0 0 14px;font-size:14px;color:#5A6B70;">Not for you, or you would rather not hear from us? <a href="${stopUrl}" style="color:#1B7F4B;">Stop these invitations</a>.</p>`;
   return sendEmail({
-    from: 'PreCheckd <noreply@precheckd.com>',
+    from: viaSender(candidateName),
+    replyTo: THIRD_PARTY_REPLY_TO(),
     to,
     subject: `${candidateName} invited you to see their verified profile`,
     html: brandShell({ bodyHtml, preheader: 'Free to view. Phone confirmation takes about two minutes.', footerHtml: 'You are receiving this because someone invited you by name on PreCheckd. Use the link above to stop these invitations.' })
@@ -1032,6 +1056,8 @@ async function sendJobClosedEmail(recruiter, posting, { outcomeLabel, reasonLabe
 }
 
 module.exports = {
+  htmlToText,
+  viaSender,
   brandedHtml,
   sendReferenceRequestEmail,
   sendProfileInviteEmail,
