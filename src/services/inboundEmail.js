@@ -315,6 +315,16 @@ async function processRecipient({ emailId, full, aliasRow, sender }) {
 // --- Webhook entry points -------------------------------------------------
 
 async function handleReceived(data) {
+  // F5Bot keyword alerts go to the Reddit Replies queue, never to a member's mail.
+  const reddit = require('./redditAlerts');
+  const addrs = [...(data.received_for || []), ...(data.to || []), ...(data.cc || [])];
+  if (addrs.some((a) => { const p = parseAddress(a); return p && p.namespace === 'candidate' && p.alias === reddit.ALIAS; })) {
+    const { data: full, error } = await resend.emails.receiving.get(data.email_id);
+    if (error || !full) throw new Error(`Could not fetch received email: ${error && error.message}`);
+    const r = await reddit.handleMessage({ emailId: data.email_id, from: full.from || data.from, subject: full.subject || data.subject, html: full.html, text: full.text });
+    console.log(`[inbound] reddit alert id=${data.email_id} added=${r.added || 0} parsed=${r.parsed || 0} dropped=${r.dropped ? 1 : 0}`);
+    return { delivered: 0, held: 0, dropped: 0, duplicate: 0, unknown: 0 };
+  }
   // Every address this message was delivered to on our domains.
   const targets = new Map();
   for (const addr of [...(data.received_for || []), ...(data.to || []), ...(data.cc || [])]) {

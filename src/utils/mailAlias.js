@@ -22,7 +22,7 @@ const RESERVED = new Set([
   'donotreply', 'info', 'security', 'billing', 'legal', 'privacy', 'hr', 'careers', 'jobs',
   'hello', 'contact', 'team', 'press', 'sales', 'root', 'webmaster', 'hostmaster', 'mailer-daemon',
   'mailerdaemon', 'bounce', 'bounces', 'unsubscribe', 'verify', 'verification', 'trust', 'safety',
-  'precheckd', 'staff', 'system', 'test'
+  'precheckd', 'staff', 'system', 'test', 'redditalerts'
 ]);
 
 const NAME_SUFFIXES = new Set(['jr', 'sr', 'ii', 'iii', 'iv', 'v', 'phd', 'md', 'esq']);

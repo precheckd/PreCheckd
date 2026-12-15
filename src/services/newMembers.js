@@ -140,6 +140,10 @@ async function runNewMembersDigest({ now = new Date(), send, claim, list } = {})
   if (!(await claimDay(day))) return { sent: 0, reason: 'already sent' };
   const data = await (list ? list({ now }) : listNewMembers({ now }));
   const mail = buildDigest(data, now);
+  if (!list) try {
+    const waiting = await require('./redditAlerts').waitingCount();
+    if (waiting) mail.html += `<p><a href="${adminBase()}/reddit-replies">${waiting} Reddit repl${waiting === 1 ? 'y' : 'ies'} waiting</a></p>`;
+  } catch (e) { /* the digest still goes out */ }
   await (send || require('./emailService').sendStaffDigestEmail)(mail);
   return { sent: 1, summary: data.summary };
 }

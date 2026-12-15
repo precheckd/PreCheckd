@@ -279,6 +279,7 @@ router.get('/', async (req, res) => {
     const linkedInShareCount = await require('../services/linkedInShares').waitingCount();
     const customTestCount = (await require('../services/roleTests').customQueue()).length;
     const referenceCount = await require('../services/references').pendingCount();
+    const redditCount = await require('../services/redditAlerts').waitingCount();
 
     // Every new account with how far it got, so a signup (or one that stalled) is visible the day it happens.
     const newMembers = await require('../services/newMembers').listNewMembers().catch((error) => {
@@ -300,7 +301,7 @@ router.get('/', async (req, res) => {
       hireReviewCount,
       extensionReviewCount,
       skillRequestCount,
-      customTestCount, referenceCount, creditRequestCount, inviteRequestCount, linkedInShareCount,
+      customTestCount, referenceCount, redditCount, creditRequestCount, inviteRequestCount, linkedInShareCount,
       catalogRequestCount,
       verificationCount,
       verificationOpen: vcDigest.open,
@@ -405,6 +406,52 @@ router.get('/custom-tests', async (req, res) => {
     res.render('internal-custom-tests', { rows, notice: req.query.notice || '', error: req.query.error || '' });
   } catch (error) {
     console.error('Error loading custom tests:', error);
+    res.status(500).send('Server error');
+  }
+});
+
+// Reddit Replies: F5Bot alerts with AI draft replies. Kent reads the thread and posts by hand; nothing here posts anywhere.
+const redditAlerts = () => require('../services/redditAlerts');
+router.get('/reddit-replies', async (req, res) => {
+  try {
+    const q = await redditAlerts().listQueue();
+    res.render('internal-reddit-replies', { ...q, notes: await redditAlerts().listNotes(), notice: req.query.notice || '', alias: redditAlerts().ALIAS, hasKey: Boolean(process.env.ANTHROPIC_API_KEY), dailyLimit: redditAlerts().DAILY_DRAFTS });
+  } catch (error) {
+    console.error('Error loading Reddit replies:', error);
+    res.status(500).send('Server error');
+  }
+});
+router.post('/reddit-replies/paste', async (req, res) => {
+  try {
+    const a = await redditAlerts().addPasted(req.body || {});
+    res.redirect(`/reddit-replies?notice=${encodeURIComponent(a ? 'Added.' : 'Paste the post or comment text first.')}`);
+  } catch (error) {
+    console.error('Error adding pasted Reddit text:', error);
+    res.redirect(`/reddit-replies?notice=${encodeURIComponent('Could not add that one.')}`);
+  }
+});
+router.post('/reddit-replies/notes', async (req, res) => {
+  try {
+    const saved = await redditAlerts().saveNote(req.body.subreddit, req.body.notes);
+    res.redirect(`/reddit-replies?notice=${encodeURIComponent(saved ? 'Notes saved.' : 'Enter a subreddit name.')}`);
+  } catch (error) {
+    console.error('Error saving subreddit notes:', error);
+    res.redirect(`/reddit-replies?notice=${encodeURIComponent('Could not save the notes.')}`);
+  }
+});
+router.post('/reddit-replies/:id/:action', async (req, res) => {
+  try {
+    const { id, action } = req.params;
+    if (!/^[0-9a-f]{24}$/i.test(id)) return res.status(404).send('Not found');
+    let msg = 'Done.';
+    if (action === 'redraft') {
+      const r = await redditAlerts().redraft(id);
+      msg = r && r.ok ? 'New drafts written.' : (r && r.skipped === 'daily limit' ? 'Daily draft limit reached. Try tomorrow.' : 'Could not write drafts right now.');
+    } else if (['posted', 'skipped', 'restore', 'done'].includes(action)) await redditAlerts().setStatus(id, action);
+    else return res.status(404).send('Not found');
+    res.redirect(`/reddit-replies?notice=${encodeURIComponent(msg)}`);
+  } catch (error) {
+    console.error('Error updating Reddit reply:', error);
     res.status(500).send('Server error');
   }
 });

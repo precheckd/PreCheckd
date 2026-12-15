@@ -14,7 +14,7 @@ const base = {
 };
 const file = path.join(__dirname, '..', 'views', 'internal-dashboard.ejs');
 const render = (o) => ejs.renderFile(file, { ...base, ...o });
-const ALL = ['/verify', '/notes', '/fraud', '/integrity-review', '/custom-tests', '/reference-reviews', '/skill-requests', '/catalog-requests', '/chat-logs', '/outside-us',
+const ALL = ['/verify', '/notes', '/fraud', '/integrity-review', '/custom-tests', '/reference-reviews', '/reddit-replies', '/skill-requests', '/catalog-requests', '/chat-logs', '/outside-us',
   '/hire-review', '/extension-review', '/verification-cases', '/billing-overview', '/sources', '/test-credits', '/invites', '/linkedin-shares', '/credit-requests', '/disputes'];
 let n = 0;
 async function t(name, fn) { await fn(); n++; console.log('ok  ' + name); }
@@ -26,7 +26,7 @@ async function t(name, fn) { await fn(); n++; console.log('ok  ' + name); }
     assert.ok(html.includes('Nothing waiting on you right now.'));
   });
   await t('every staff page is linked when everything is waiting', async () => {
-    const html = await render({ flaggedCount: 2, integrityCount: 1, customTestCount: 3, referenceCount: 1, hireReviewCount: 1, verificationCount: 2, verificationOpen: 5,
+    const html = await render({ flaggedCount: 2, integrityCount: 1, customTestCount: 3, referenceCount: 1, redditCount: 1, hireReviewCount: 1, verificationCount: 2, verificationOpen: 5,
       inviteRequestCount: 4, linkedInShareCount: 1, creditRequestCount: 1, disputeAttentionCount: 1, catalogRequestCount: 2, skillRequestCount: 1, extensionReviewCount: 1,
       newMembers: { rows: [], summary: { total: 1, new24h: 0, members: 0, stalled: 1 }, days: 30 } });
     ALL.forEach((h) => assert.ok(html.includes(`href="${h}"`), h + ' missing'));
@@ -39,8 +39,8 @@ async function t(name, fn) { await fn(); n++; console.log('ok  ' + name); }
     assert.ok(todo.includes('4 waiting') && todo.includes('2 need you') && todo.includes('5 open'));
     assert.ok(todo.includes('1 call') && todo.includes('1 reply'));
     assert.strictEqual((todo.match(/class="td-row"/g) || []).length, 2);
-    assert.ok(todo.includes('Nothing waiting (10)'));
-    assert.strictEqual((todo.match(/class="td-quiet-row"/g) || []).length, 10);
+    assert.ok(todo.includes('Nothing waiting (11)'));
+    assert.strictEqual((todo.match(/class="td-quiet-row"/g) || []).length, 11);
   });
   await t('stalled signups show as a To do row that jumps to the New members list', async () => {
     const html = await render({ newMembers: { rows: [], summary: { total: 2, new24h: 0, members: 0, stalled: 2 }, days: 30 } });
