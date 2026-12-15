@@ -3,7 +3,7 @@ const mongoose = require('mongoose');
 const router = express.Router();
 const Application = require('../models/Application');
 const MailMessage = require('../models/MailMessage');
-const { acceptSuggestion } = require('../services/applicationTracker');
+const { acceptSuggestion, undoAuto } = require('../services/applicationTracker');
 const { fetchPosting } = require('../utils/postingFetch');
 
 // The candidate application tracker (roadmap #5). Entries are added by hand or
@@ -111,6 +111,25 @@ async function pendingSuggestions(candidateId) {
   return mails.map(suggestionCard);
 }
 
+// What the tracker changed by itself from emails in the last two weeks, newest first.
+async function recentAutoUpdates(candidateId) {
+  const since = new Date(Date.now() - 14 * DAY_MS);
+  const mails = await MailMessage.find({
+    namespace: 'candidate', ownerId: candidateId, direction: 'in', deletedAt: null,
+    'suggestion.state': 'auto', receivedAt: { $gte: since }
+  }).sort({ receivedAt: -1 }).limit(30);
+  return mails.map((m) => ({
+    mailId: m._id.toString(),
+    subject: m.subject || '(no subject)',
+    receivedAt: m.receivedAt,
+    company: m.suggestion.company || '',
+    role: m.suggestion.role || '',
+    created: Boolean(m.suggestion.undoCreated),
+    statusLabel: STATUS_LABELS[m.suggestion.autoStatus || m.suggestion.status] || '',
+    applicationId: m.suggestion.applicationId ? m.suggestion.applicationId.toString() : null
+  }));
+}
+
 function renderTracker(req, res, extra = {}) {
   return res.render('tracker', { pageTitle: 'Application tracker | PreCheckd', STATUSES, STATUS_LABELS, ...extra });
 }
@@ -120,9 +139,10 @@ const FILTERS = ['active', 'all', 'rejected', 'withdrawn'];
 // Everything the list page shows: counters over ALL entries, then the entries
 // narrowed by the status filter and the search text.
 async function listData(candidateId, { filter, q }) {
-  const [apps, suggestions] = await Promise.all([
+  const [apps, suggestions, autoUpdates] = await Promise.all([
     Application.find({ candidateId }).sort({ lastActivityAt: -1 }).limit(1000),
-    pendingSuggestions(candidateId)
+    pendingSuggestions(candidateId),
+    recentAutoUpdates(candidateId)
   ]);
   const weekAgo = Date.now() - 7 * DAY_MS;
   const decorated = apps.map(decorate);
@@ -143,7 +163,7 @@ async function listData(candidateId, { filter, q }) {
     .filter((a) => (filter === 'all' ? true : filter === 'active' ? ACTIVE.includes(a.status) : a.status === filter))
     .filter((a) => !needle || [a.company, a.roleTitle, a.notes, a.reqId].some((f) => String(f || '').toLowerCase().includes(needle)))
     .map(decorate);
-  return { rows, suggestions, counts, stats, filter, q: needle };
+  return { rows, suggestions, autoUpdates, counts, stats, filter, q: needle };
 }
 
 // "2026-10-16" for a date input's default.
@@ -155,7 +175,7 @@ router.get('/', async (req, res) => {
     const filter = FILTERS.includes(req.query.filter) ? req.query.filter : 'active';
     const q = String(req.query.q || '').slice(0, 100);
     const data = await listData(req.session.candidateId, { filter, q });
-    return renderTracker(req, res, { ...data, error: null, form: {}, today: todayValue(), added: req.query.added === '1' });
+    return renderTracker(req, res, { ...data, error: null, form: {}, today: todayValue(), added: req.query.added === '1', undo: req.query.undo || '' });
   } catch (error) {
     console.error('Error loading tracker:', error);
     return res.status(500).send('Server error');
@@ -252,6 +272,25 @@ router.post('/suggestions/:mailId/accept', async (req, res) => {
     return res.redirect(`/tracker/${result.application._id}?saved=1`);
   } catch (error) {
     console.error('Error accepting tracker suggestion:', error);
+    return res.status(500).send('Server error');
+  }
+});
+
+// POST /tracker/updates/:mailId/undo — take back something the tracker did by itself
+router.post('/updates/:mailId/undo', async (req, res) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.mailId)) return res.status(404).send('Not found.');
+    const mail = await MailMessage.findOne({
+      _id: req.params.mailId, namespace: 'candidate', ownerId: req.session.candidateId, direction: 'in', deletedAt: null
+    });
+    if (!mail) return res.redirect('/tracker');
+    const result = await undoAuto({ ownerId: req.session.candidateId, mail });
+    if (result.error === 'changed_since') {
+      return res.redirect('/tracker?undo=changed');
+    }
+    return res.redirect(req.body.returnTo === 'mail' ? `/mail/${mail._id}` : '/tracker?undo=ok');
+  } catch (error) {
+    console.error('Error undoing automatic tracker update:', error);
     return res.status(500).send('Server error');
   }
 });

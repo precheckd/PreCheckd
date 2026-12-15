@@ -95,9 +95,29 @@
 <div class="tracker-content">
   <div class="tracker-container">
     <h1>Application tracker</h1>
-    <p class="tracker-sub">Every job you apply for, in one place, with the role and what happened. When mail arrives that looks like a confirmation, interview request or rejection, we suggest an update here. Nothing changes until you confirm it.</p>
+    <p class="tracker-sub">Every job you apply for, in one place, with the role and what happened. When an email arrives that is clearly a confirmation, interview request or rejection, your tracker updates itself and lists what changed below. If we are not sure, we ask first. You can undo anything we did.</p>
 
     <% if (error) { %><div class="notice err"><%= error %></div><% } %>
+
+    <% if (typeof undo !== 'undefined' && undo === 'ok') { %><div class="notice ok">Undone.</div><% } %>
+    <% if (typeof undo !== 'undefined' && undo === 'changed') { %><div class="notice err">That entry has changed since, so we left it alone. Open it and adjust it by hand.</div><% } %>
+
+    <% if (typeof autoUpdates !== 'undefined' && autoUpdates.length) { %>
+      <div class="sug-card" style="border-color:#2ECC71">
+        <h2>Updated automatically</h2>
+        <div class="sug-from">From your recent emails. Not right? Undo it, or open the entry and change it.</div>
+        <% autoUpdates.forEach(function(u) { %>
+          <form method="post" action="/tracker/updates/<%= u.mailId %>/undo" style="display:flex;gap:0.75rem;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:0.5rem 0;border-top:1px solid #3B5860">
+            <div>
+              <strong><%= u.company %></strong><%= u.role ? ' · ' + u.role : '' %>
+              <span style="color:#4ADE80"> &rarr; <%= u.created ? 'Added as ' : '' %><%= u.statusLabel %></span><br>
+              <a href="/mail/<%= u.mailId %>" style="font-size:0.85rem"><%= u.subject %></a>
+            </div>
+            <button type="submit" class="btn">Undo</button>
+          </form>
+        <% }); %>
+      </div>
+    <% } %>
 
     <% suggestions.forEach(function(s) { %>
       <div class="sug-card">
@@ -171,7 +191,7 @@
 
     <% if (rows.length === 0) { %>
       <div class="empty">
-        <%= q ? 'No applications match that search.' : (counts.all === 0 ? 'No applications yet. Add one above, or use your PreCheckd address on job applications and the confirmations will show up here as suggestions.' : 'Nothing in this view.') %>
+        <%= q ? 'No applications match that search.' : (counts.all === 0 ? 'No applications yet. Add one above, or use your PreCheckd address on job applications and the confirmations will show up here on their own.' : 'Nothing in this view.') %>
       </div>
     <% } else { %>
       <div class="app-table">

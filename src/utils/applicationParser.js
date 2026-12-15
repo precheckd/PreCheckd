@@ -273,7 +273,7 @@ function parseMail({ fromAddress, fromName, subject, textBody }) {
 // applications: [{ _id, company, roleTitle, senderDomain, messageIds: [] }].
 // Returns the single best entry or null. Ties between different entries return
 // null: asking the member beats guessing.
-function matchApplication(mail, applications) {
+function matchApplicationScored(mail, applications) {
   const refs = `${mail.referencesHeader || ''} ${mail.inReplyToHeader || ''}`;
   const text = norm(`${mail.subject || ''} ${String(mail.textBody || '').slice(0, 3000)} ${mail.fromName || ''}`);
   const domain = employerDomain(mail.fromAddress);
@@ -300,11 +300,17 @@ function matchApplication(mail, applications) {
   if (scored.length === 0) return null;
   scored.sort((a, b) => b.score - a.score);
   if (scored.length > 1 && scored[0].score === scored[1].score) return null;
-  return scored[0].app;
+  return scored[0];
+}
+
+// The one entry this mail is about, or null (see matchApplicationScored for how sure we are).
+function matchApplication(mail, applications) {
+  const hit = matchApplicationScored(mail, applications);
+  return hit ? hit.app : null;
 }
 
 module.exports = {
   parseInterviewDate,
-  parseMail, matchApplication, employerDomain, isAtsDomain, norm,
+  parseMail, matchApplication, matchApplicationScored, employerDomain, isAtsDomain, norm,
   STATUS_FOR_KIND, ATS_DOMAINS
 };

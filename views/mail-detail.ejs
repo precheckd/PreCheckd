@@ -272,6 +272,13 @@
     <% } %>
 
     <% const sug = message.suggestion; %>
+    <% if (sug && sug.state === 'auto') { %>
+      <div class="tracker-suggest">
+        <h2>Your tracker was updated from this email</h2>
+        <p class="ts-hint"><%= sug.company || 'This job' %> was <%= sug.undoCreated ? 'added as ' : 'moved to ' %><%= sug.autoStatus || sug.status %>. <a href="/tracker">See your tracker</a>.</p>
+        <form method="post" action="/tracker/updates/<%= message._id %>/undo"><input type="hidden" name="returnTo" value="mail"><button type="submit" class="btn">Undo</button></form>
+      </div>
+    <% } %>
     <% if (sug && sug.action && sug.state === 'pending') { %>
       <div class="tracker-suggest">
         <h2><%= sug.action === 'status_change' ? 'Update your tracker?' : 'Add to your tracker?' %></h2>

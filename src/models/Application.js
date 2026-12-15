@@ -9,8 +9,9 @@ const STATUSES = ['applied', 'screening', 'interviewing', 'offer', 'rejected', '
 const historySchema = new mongoose.Schema({
   at: { type: Date, default: Date.now },
   status: { type: String, enum: STATUSES, required: true },
-  // 'created' = first entry; 'you' = edited by hand; 'mail' = confirmed from a mail suggestion
-  by: { type: String, enum: ['created', 'you', 'mail'], default: 'you' },
+  // 'created' = first entry; 'you' = edited by hand; 'mail' = confirmed from a mail suggestion;
+  // 'auto' = updated automatically from an email (the member can undo it)
+  by: { type: String, enum: ['created', 'you', 'mail', 'auto'], default: 'you' },
   mailId: { type: mongoose.Schema.Types.ObjectId, default: null },
   note: { type: String, default: null }
 }, { _id: false });

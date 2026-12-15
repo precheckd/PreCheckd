@@ -80,7 +80,15 @@ const mailMessageSchema = new mongoose.Schema({
     applicationId: { type: mongoose.Schema.Types.ObjectId, default: null },
     // No default: a message with no suggestion must have no suggestion.state
     // (a default here made every message look like it had a pending one).
-    state: { type: String, enum: ['pending', 'accepted', 'dismissed'] },
+    state: { type: String, enum: ['pending', 'accepted', 'dismissed', 'auto', 'undone'] },
+    // How sure the reading was, and whether it is sure enough to apply by itself.
+    confidence: { type: String, default: null },
+    auto: { type: Boolean, default: false },
+    // Kept when a suggestion was applied automatically, so the member can undo it.
+    undoPrevStatus: { type: String, default: null },
+    undoPrevInterviewAt: { type: Date, default: null },
+    undoCreated: { type: Boolean, default: false },
+    autoStatus: { type: String, default: null },
     _id: false
   },
 

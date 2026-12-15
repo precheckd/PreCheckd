@@ -36,7 +36,7 @@
 <%
   const day = (d) => d ? new Date(d).toISOString().slice(0, 10) : '';
   const fmtFull = (d) => new Date(d).toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
-  const byLabel = { created: 'Added', you: 'You changed it', mail: 'From an email you confirmed' };
+  const byLabel = { created: 'Added', you: 'You changed it', mail: 'From an email you confirmed', auto: 'Updated automatically from an email' };
 %>
 
 <div class="te-content">

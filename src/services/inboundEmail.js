@@ -21,7 +21,7 @@ const MailAlias = require('../models/MailAlias');
 const InboundEmail = require('../models/InboundEmail');
 const MailMessage = require('../models/MailMessage');
 const MailReport = require('../models/MailReport');
-const { suggestFor } = require('./applicationTracker');
+const { suggestFor, autoApply } = require('./applicationTracker');
 const Suppression = require('../models/Suppression');
 const Candidate = require('../models/Candidate');
 const Recruiter = require('../models/Recruiter');
@@ -250,7 +250,16 @@ async function storeMessage({ emailId, full, aliasRow, sender, senderCheck, recr
       notify('candidate', aliasRow.ownerId, 'recruiter_mail', `${recruiterName || 'A verified recruiter'} emailed you`, '/mail');
     }
     if (aliasRow.namespace === 'candidate' && suggestion) {
-      notify('candidate', aliasRow.ownerId, 'tracker_suggestion', 'New suggestion for your Application Tracker', '/tracker');
+      // A sure reading updates the tracker by itself (the member sees it listed, and can undo it);
+      // anything unsure, or an update that could not be applied, waits as a suggestion.
+      let applied = false;
+      if (suggestion.auto) {
+        const row = await MailMessage.findOne({ emailId, aliasId: aliasRow._id });
+        const result = row ? await autoApply({ ownerId: aliasRow.ownerId, mail: row }) : null;
+        applied = Boolean(result && result.application);
+      }
+      if (applied) notify('candidate', aliasRow.ownerId, 'tracker_update', 'Your Application Tracker was updated', '/tracker');
+      else notify('candidate', aliasRow.ownerId, 'tracker_suggestion', 'New suggestion for your Application Tracker', '/tracker');
     }
     if (aliasRow.namespace === 'recruiter' && outreachReply) {
       notify('recruiter', aliasRow.ownerId, 'outreach_reply', 'Someone replied to your outreach', '/mail');
