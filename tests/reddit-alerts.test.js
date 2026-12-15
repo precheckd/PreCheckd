@@ -160,6 +160,13 @@ const good = { relevance: 'high', target: 'post', needs_context: true, why: 'Som
     assert(!/Write drafts|No drafts yet|Subreddit notes|Drafts only see/.test(html), 'no draft parts on the page');
     process.env.REDDIT_DRAFTS = keep;
   });
+  await t('alerts written by Kent himself are never added or listed', async () => {
+    assert(ra.isMine('Kent_Builds') && ra.isMine('u/kent_builds') && !ra.isMine('someone_else') && !ra.isMine(''));
+    const before = await RedditAlert.countDocuments({});
+    const out = await ra.addAlert({ keyword: 'precheckd', source: 'Reddit', kind: 'comment', subreddit: 'x', url: 'https://r/1', title: 'My own reply', author: 'Kent_Builds', snippet: 'precheckd is mine' });
+    assert.strictEqual(out, null);
+    assert.strictEqual(await RedditAlert.countDocuments({}), before);
+  });
   console.log(`\n${n} passed, ${failed} failed`);
   process.exit(failed ? 1 : 0);
 })();

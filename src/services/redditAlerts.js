@@ -165,9 +165,15 @@ async function draftFor(alert, { fetchImpl = fetch, now = new Date() } = {}) {
   } catch (e) { console.error('[reddit] draft failed:', e.name === 'AbortError' ? 'timeout' : e.message); return { skipped: 'error' }; }
 }
 
+// Kent's own Reddit names: his comments match the alert keywords too, so they never become alerts.
+// Kent_Builds is built in; REDDIT_MY_USERNAMES (comma list, in Render) adds more.
+const myNames = () => ['kent_builds'].concat(String(process.env.REDDIT_MY_USERNAMES || '').split(',')).map((n) => n.trim().replace(/^u\//i, '').toLowerCase()).filter(Boolean);
+const isMine = (author) => Boolean(author) && myNames().includes(String(author).replace(/^u\//i, '').toLowerCase());
+
 // --- Intake ------------------------------------------------------------------
 
 async function addAlert(item, extra = {}, opts = {}) {
+  if (isMine(item.author)) return null;
   const fields = { ...item, ...extra, isBrand: BRAND.test(`${item.keyword} ${item.title} ${item.snippet}`) && BRAND.test(item.keyword || '') };
   const dedupeKey = keyFor(fields);
   if (await RedditAlert.findOne({ dedupeKey })) return null;
@@ -221,7 +227,7 @@ const waitingFilter = { status: { $in: ['new', 'drafted'] }, kind: { $ne: 'other
 const waitingCount = () => RedditAlert.countDocuments(waitingFilter);
 
 async function listQueue() {
-  const waiting = (await RedditAlert.find(waitingFilter).sort({ receivedAt: -1 }).limit(100)).map((r) => r.toObject ? r.toObject() : r);
+  const waiting = (await RedditAlert.find(waitingFilter).sort({ receivedAt: -1 }).limit(100)).map((r) => r.toObject ? r.toObject() : r).filter((r) => !isMine(r.author));
   const rank = { high: 0, '': 1, low: 2, noise: 3 };
   waiting.sort((a, b) => (Number(Boolean(b.isBrand)) - Number(Boolean(a.isBrand))) || (rank[a.relevance] - rank[b.relevance]) || (new Date(b.receivedAt) - new Date(a.receivedAt)));
   const ignored = await RedditAlert.find({ status: 'ignored' }).sort({ receivedAt: -1 }).limit(20);
@@ -246,4 +252,4 @@ async function redraft(id, opts) {
   return r;
 }
 
-module.exports = { draftsOn, ALIAS, SENDERS, parseAlert, htmlToLinkedText, keyFor, addAlert, handleMessage, addPasted, draftFor, parseResult, clean, prompt, noteFor, saveNote, listNotes, waitingCount, listQueue, setStatus, redraft, cleanSub, DAILY_DRAFTS, DEFAULT_NOTES };
+module.exports = { isMine, draftsOn, ALIAS, SENDERS, parseAlert, htmlToLinkedText, keyFor, addAlert, handleMessage, addPasted, draftFor, parseResult, clean, prompt, noteFor, saveNote, listNotes, waitingCount, listQueue, setStatus, redraft, cleanSub, DAILY_DRAFTS, DEFAULT_NOTES };
