@@ -38,18 +38,19 @@
   @media (max-width: 640px) { .pc-form { flex-direction: column; } .pc-form input { flex: none; } }
   .pc-report { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
   .pc-report-hint { color: #9FB4BA; font-size: 0.85rem; }
-  .pc-lower { display: block; }
-  .pc-offer { background: linear-gradient(180deg, #1F4A37 0%, #24404A 55%); border: 2px solid #2ECC71; border-radius: 14px; padding: 1.5rem 1.5rem 1.6rem; margin: 0 0 1.25rem; box-shadow: 0 0 0 4px rgba(46, 204, 113, 0.12); }
-  .pc-offer h2 { margin: 0 0 0.9rem; font-size: 1.55rem; line-height: 1.2; }
+  .pc-offer { background: linear-gradient(180deg, #1F4A37 0%, #24404A 70%); border: 2px solid #2ECC71; border-radius: 14px; padding: 1.5rem 1.6rem 1.7rem; margin: 0 0 1.25rem; box-shadow: 0 0 0 4px rgba(46, 204, 113, 0.12); }
+  .pc-offer h2 { margin: 0 0 1rem; font-size: 1.7rem; line-height: 1.2; }
   .pc-offer h2 em { font-style: normal; color: #4ADE80; }
-  .pc-offer-list { list-style: none; margin: 0 0 1.1rem; padding: 0; }
-  .pc-offer-list li { margin: 0 0 0.65rem; line-height: 1.4; font-size: 1.02rem; }
-  .pc-offer .btn { display: block; text-align: center; font-size: 1.1rem; padding: 0.95rem 1rem; }
+  .pc-offer-list { list-style: none; margin: 0 0 1.2rem; padding: 0; }
+  .pc-offer-list li { margin: 0 0 0.8rem; line-height: 1.45; font-size: 1.02rem; }
+  .pc-offer-list li strong { color: #F2F4F3; }
+  .pc-offer .btn { display: block; text-align: center; font-size: 1.15rem; padding: 1rem 1.2rem; }
   .pc-offer-fine { margin: 0.6rem 0 0; text-align: center; color: #C7D1CF; font-size: 0.85rem; }
   @media (min-width: 980px) {
-    .pc-lower { display: grid; grid-template-columns: minmax(0, 1fr) 320px; column-gap: 2rem; align-items: start; }
-    .pc-lower > .content-card { grid-column: 1; grid-row: 1; }
-    .pc-lower > .pc-offer { grid-column: 2; grid-row: 1; position: sticky; top: 1.25rem; margin: 0; }
+    .pc-offer { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-areas: "h l" "c l"; grid-template-rows: auto 1fr; column-gap: 2.5rem; align-items: start; }
+    .pc-offer h2 { grid-area: h; font-size: 2rem; margin-bottom: 1.2rem; }
+    .pc-offer-list { grid-area: l; margin: 0; display: grid; grid-template-columns: 1fr 1fr; column-gap: 1.5rem; }
+    .pc-offer-cta { grid-area: c; align-self: start; }
   }
 </style>
 <div class="legal-page pc-wide">
@@ -68,18 +69,22 @@
     <div class="lk-btns" id="public-check-lookup"></div>
   </div>
 
-  <div class="pc-lower">
   <aside class="pc-offer" aria-label="Free first year for candidates">
-    <h2>Like the checker? Get 5 more tools <em>FREE</em>.</h2>
+    <h2>Like the checker? Here's the rest of your <em>FREE</em> toolkit.</h2>
     <ul class="pc-offer-list">
-      <li>&#9989; Your last job confirmed by your manager</li>
-      <li>&#9989; Skills tested and a manager vouch in their own words</li>
-      <li>&#9989; A video intro and interview answers, shown only when you approve a recruiter's request</li>
-      <li>&#9989; Your own PreCheckd email address for recruiters</li>
-      <li>&#9989; A job tracker that updates itself from those emails</li>
+      <li>&#9989; <strong>Verified Items:</strong> get your work history, education and certificates verified to prove they're real</li>
+      <li>&#9989; <strong>Skill Tests:</strong> unlock tests that prove the skills on your resume</li>
+      <li>&#9989; <strong>References:</strong> ask anyone you've worked with for a reference and keep them ready for recruiters</li>
+      <li>&#9989; <strong>Video Pre-Interview:</strong> get your first interview out of the way on video and let recruiters see who you are</li>
+      <li>&#9989; <strong>Personalized Recruiting Profile:</strong> show off your verified jobs, education, certificates and skills, and let recruiters read your references and watch your video</li>
+      <li>&#9989; <strong>Dedicated Email Address:</strong> your own PreCheckd address, so job hunting stays out of your personal inbox</li>
+      <li>&#9989; <strong>Job Tracker:</strong> keep every application in one place, and it updates itself from your recruiter emails</li>
+      <li>&#9989; <strong>Your Info Stays Yours:</strong> everything is private and shared only when, and with whom, you choose</li>
     </ul>
-    <a href="/free-year?src=checker" class="btn btn-primary">Claim your free year</a>
-    <p class="pc-offer-fine">No card needed. No $79 verification fee.</p>
+    <div class="pc-offer-cta">
+      <a href="/free-year?src=checker" class="btn btn-primary">Claim your free year</a>
+      <p class="pc-offer-fine">No card needed. No $79 verification fee.</p>
+    </div>
   </aside>
   <div class="content-card">
     <h2>Signs of a fake recruiter</h2>
@@ -104,7 +109,6 @@
 
     <h2>If you've been scammed or targeted</h2>
     <p>You can report it to the FTC at <a href="https://reportfraud.ftc.gov" rel="noopener noreferrer" target="_blank">reportfraud.ftc.gov</a> and to the FBI's Internet Crime Complaint Center at <a href="https://www.ic3.gov" rel="noopener noreferrer" target="_blank">ic3.gov</a>. If you've sent money or bank details, contact your bank right away. You can also <a href="/fraud">report the sender to PreCheckd</a>.</p>
-  </div>
   </div>
 
   <div class="content-card">
