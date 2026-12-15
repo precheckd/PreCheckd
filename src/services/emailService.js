@@ -366,6 +366,27 @@ async function sendEmployerVerificationEmail({ to, contactName, kind, candidateN
   });
 }
 
+// A candidate asked someone for a reference (src/services/referenceRequests.js). Goes to a third party, so it says who asked,
+// what happens to the answer, and how to stop these emails for good.
+async function sendReferenceRequestEmail({ to, toName, candidateName, message, url, stopUrl, reminder = false }) {
+  const bodyHtml = `
+    <p style="margin:0 0 6px;font-size:13px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#1B7F4B;">Reference request</p>
+    <h1 style="margin:0 0 16px;font-size:22px;line-height:1.25;color:#1F2A2E;">${reminder ? 'A reminder: ' : ''}${escapeHtml(candidateName)} asked you for a reference</h1>
+    <p style="margin:0 0 14px;">Hello ${escapeHtml(toName)},</p>
+    <p style="margin:0 0 14px;">${escapeHtml(candidateName)} is on PreCheckd, a hiring platform where recruiters see a person's verified details, and asked whether you would write a short reference about working with them.</p>
+    ${message ? `<p style="margin:0 0 14px;padding:10px 14px;background:#F3F6F5;border-radius:6px;">&ldquo;${escapeHtml(message)}&rdquo;</p>` : ''}
+    <p style="margin:0 0 14px;">It takes about two minutes: three short questions, no account needed.</p>
+    ${emailButton(url, 'Write a reference')}
+    <p style="margin:14px 0 14px;font-size:14px;color:#5A6B70;">Our staff read every reference before anyone sees it. Only recruiters ${escapeHtml(candidateName)} has shared their profile with can read it, with your name and job title. It is never public, and you can take it back at any time.</p>
+    <p style="margin:0 0 14px;font-size:14px;color:#5A6B70;">Not for you, or you would rather not? <a href="${stopUrl}" style="color:#1B7F4B;">Stop these requests</a>. We will not email you about references again.</p>`;
+  return sendEmail({
+    from: 'PreCheckd <noreply@precheckd.com>',
+    to,
+    subject: `${candidateName} asked you for a reference`,
+    html: brandShell({ bodyHtml, preheader: 'A two-minute reference, no account needed', footerHtml: 'You are receiving this because someone listed you as a reference on PreCheckd. If it reached you in error, use the link above to stop these requests.' })
+  });
+}
+
 // A plain alert to the staff mailbox (STAFF_ALERT_EMAIL). Without it the alert is only logged.
 async function sendStaffAlertEmail({ subject, headline, paragraphs, buttonUrl, buttonLabel }) {
   const to = process.env.STAFF_ALERT_EMAIL;
@@ -988,6 +1009,7 @@ async function sendJobClosedEmail(recruiter, posting, { outcomeLabel, reasonLabe
 
 module.exports = {
   brandedHtml,
+  sendReferenceRequestEmail,
   sendJobEditedEmail,
   sendJobClosedEmail,
   sendJobPostedEmail,

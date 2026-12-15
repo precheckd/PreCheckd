@@ -1,0 +1,61 @@
+<%# One-time page for someone a candidate asked for a reference. Route: src/routes/reference-request.js %>
+<style>
+  .jf-wrap { flex: 1; padding: 3rem 1.5rem; background: #1F363C; min-height: 70vh; display: flex; justify-content: center; }
+  .jf-inner { max-width: 640px; width: 100%; color: #F2F4F3; }
+  .jf-card { background: #2A4750; border: 1px solid #3B5860; border-radius: 8px; padding: 1.5rem; }
+  .jf-card h1 { font-size: 1.5rem; margin-bottom: 0.75rem; }
+  .jf-card p { color: #C7D1CF; line-height: 1.6; margin-bottom: 0.9rem; }
+  .jf-card label.jf-q { display: block; color: #F2F4F3; font-weight: 600; margin: 1rem 0 0.35rem; }
+  .jf-card label.jf-q span { color: #8FA6AC; font-weight: 400; font-size: 0.85rem; }
+  .jf-card input[type=text], .jf-card textarea { background: #1F363C; border: 1px solid #3B5860; border-radius: 6px; padding: 0.6rem 0.75rem; color: #F2F4F3; font-size: 0.95rem; font-family: inherit; width: 100%; }
+  .jf-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+  @media (max-width: 560px) { .jf-row { grid-template-columns: 1fr; } }
+  .jf-btn { background: #2ECC71; color: #10261C; border: 0; border-radius: 6px; padding: 0.7rem 1.4rem; font-weight: 700; font-size: 1rem; cursor: pointer; margin-top: 1.1rem; }
+  .jf-btn.quiet { background: transparent; color: #F2F4F3; border: 1px solid #8FA6AC; }
+  .jf-err { background: #3A2020; border: 1px solid #FF8A8A; color: #FFB3B3; border-radius: 6px; padding: 0.6rem 0.9rem; margin-bottom: 1rem; }
+  .jf-small { color: #8FA6AC; font-size: 0.85rem; line-height: 1.5; }
+  .jf-quote { background: #1F363C; border-radius: 6px; padding: 0.7rem 0.9rem; margin: 0 0 1rem; color: #C7D1CF; }
+</style>
+<div class="jf-wrap"><div class="jf-inner"><div class="jf-card">
+<% if (state === 'invalid') { %>
+  <h1>Link not found</h1><p>This link is not valid. If you think this is a mistake, you can ignore the email it came from.</p>
+<% } else if (state === 'closed') { %>
+  <h1>This request is closed</h1><p>It has expired or was withdrawn, so nothing is needed from you. Thank you.</p>
+<% } else if (state === 'declined' || state === 'stopped') { %>
+  <h1>Done. No more emails.</h1><p>We will not email you about references again.</p>
+<% } else if (state === 'stop_ask') { %>
+  <h1>Stop these requests?</h1><p>We will not email you about references again, for anyone.</p>
+  <form method="POST" action="/reference/<%= token %>/stop"><button class="jf-btn" type="submit">Yes, stop</button></form>
+<% } else if (state === 'retracted') { %>
+  <h1>Your reference has been removed</h1><p>It will not be shown to anyone. Thank you for letting us know.</p>
+<% } else if (state === 'thanks' || state === 'done') { %>
+  <h1>Thank you</h1>
+  <p><%= state === 'thanks' ? 'Your reference was sent.' : 'You already wrote a reference.' %> Our staff read it before anyone sees it. Only recruiters <%= candidateName %> has shared their profile with can read it, with your name and job title. It is never public.</p>
+  <p>If you change your mind, you can take it back at any time by opening this same link.</p>
+  <form method="POST" action="/reference/<%= token %>/retract"><button class="jf-btn quiet" type="submit">Take my reference back</button></form>
+<% } else { %>
+  <h1><%= candidateName %> asked you for a reference</h1>
+  <p>It takes about two minutes. No account needed.</p>
+  <% if (request && request.message) { %><div class="jf-quote">&ldquo;<%= request.message %>&rdquo;</div><% } %>
+  <% if (error) { %><div class="jf-err"><%= error %></div><% } %>
+  <form method="POST" action="/reference/<%= token %>">
+    <div class="jf-row">
+      <div><label class="jf-q" for="refName">Your name</label><input type="text" id="refName" name="refName" maxlength="100" value="<%= form.refName || (request ? request.toName : '') %>" required></div>
+      <div><label class="jf-q" for="refTitle">Your job title</label><input type="text" id="refTitle" name="refTitle" maxlength="100" value="<%= form.refTitle || '' %>" required></div>
+    </div>
+    <label class="jf-q" for="refOrg">Your company or school <span>(optional)</span></label>
+    <input type="text" id="refOrg" name="refOrg" maxlength="100" value="<%= form.refOrg || '' %>">
+
+    <label class="jf-q" for="about">How do you know them, and what is it like to work with them?</label>
+    <textarea id="about" name="about" rows="4" maxlength="<%= limits.about %>" required><%= form.about || '' %></textarea>
+    <label class="jf-q" for="strength">What is their biggest strength?</label>
+    <textarea id="strength" name="strength" rows="3" maxlength="<%= limits.strength %>" required><%= form.strength || '' %></textarea>
+    <label class="jf-q" for="growth">What is something they are growing in? <span>(optional)</span></label>
+    <textarea id="growth" name="growth" rows="3" maxlength="<%= limits.growth %>"><%= form.growth || '' %></textarea>
+
+    <p class="jf-small" style="margin-top:1rem;">Our staff read every reference before anyone sees it. Only recruiters <%= candidateName %> has shared their profile with can read it, shown with your name and job title. It is never public, and you can take it back later. Please leave out salary, performance ratings, health and other personal details, and phone numbers, email addresses and links.</p>
+    <button class="jf-btn" type="submit">Send my reference</button>
+  </form>
+  <p class="jf-small" style="margin-top:1.2rem;">Not for you, or would rather not? <a href="/reference/<%= token %>/stop" style="color:#4ADE80;">Stop these requests</a>.</p>
+<% } %>
+</div></div></div>

@@ -56,8 +56,9 @@ router.post('/:slug/references/:id/:action', async (req, res) => {
     const candidate = await loadOwnedCandidate(req, res);
     if (!candidate) return;
     if (!/^[0-9a-f]{24}$/i.test(req.params.id) || !['hide', 'show'].includes(req.params.action)) return res.status(404).send('Not found');
-    await require('../services/references').setHidden(candidate._id, req.params.id, req.params.action === 'hide');
-    res.redirect(`/candidate/${candidate.slug}/job-contacts`);
+    const changed = await require('../services/references').setHidden(candidate._id, req.params.id, req.params.action === 'hide');
+    // A reference the candidate asked for lives on the references page; a job contact's note on the job-contacts page.
+    res.redirect(`/candidate/${candidate.slug}/${changed && changed.toEmail ? 'references' : 'job-contacts'}`);
   } catch (error) {
     console.error('Error updating reference visibility:', error);
     res.status(500).send('Server error');

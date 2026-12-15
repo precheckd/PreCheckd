@@ -72,6 +72,8 @@
     </div>
     <% } %>
 
+    <p class="jc-lead">Want references from anyone you have worked with? <a href="/candidate/<%= candidate.slug %>/references" style="color:#4ADE80;font-weight:600;">Ask for a reference</a>.</p>
+
     <% if (jobs.length === 0) { %>
       <p class="jc-lead">You have not added any jobs yet. <a href="/candidate/<%= candidate.slug %>/edit" style="color:#4ADE80;">Add your work history</a> and come back here.</p>
     <% } else if (open.length === 0) { %>

@@ -461,11 +461,11 @@ router.get('/reference-reviews', async (req, res) => {
   try {
     const refs = require('../services/references');
     const Candidate = require('../models/Candidate');
-    const list = await refs.pendingQueue();
+    const list = await refs.pendingItems();
     const rows = [];
     for (const r of list) {
       const cand = await Candidate.findById(r.candidateId).select('firstName lastName');
-      rows.push({ id: String(r._id), candidate: cand ? `${cand.firstName} ${cand.lastName || ''}`.trim() : 'Unknown', candidateId: String(r.candidateId), employer: r.employer, jobTitle: r.jobTitle, managerName: r.managerName, managerTitle: r.managerTitle, note: r.note, personalEmail: r.personalEmail, submittedAt: r.submittedAt });
+      rows.push({ ...r, candidate: cand ? `${cand.firstName} ${cand.lastName || ''}`.trim() : 'Unknown', candidateId: String(r.candidateId) });
     }
     res.render('internal-reference-reviews', { rows, notice: req.query.notice || '' });
   } catch (error) {

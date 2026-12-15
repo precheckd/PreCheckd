@@ -14,14 +14,17 @@
 <div class="sr-wrap">
   <a class="sr-back" href="/">&larr; Dashboard</a>
   <h1>Reference Reviews</h1>
-  <p class="sr-sub">A manager wrote these about a candidate. Approve only facts about working with them, in a respectful tone: no salary, performance ratings, health or other personal details, nothing that reads as an attack. Approved notes show to recruiters who already have the candidate's profile, with the manager's name and title. Rejecting keeps it hidden.</p>
+  <p class="sr-sub">Someone who worked with a candidate wrote these (a job contact, or a person the candidate asked). Approve only facts about working with them, in a respectful tone: no salary, performance ratings, health or other personal details, nothing that reads as an attack. Approved notes show to recruiters who already have the candidate's profile, with the writer's name and title. Rejecting keeps it hidden.</p>
   <% if (notice) { %><div class="rr-ok"><%= notice %></div><% } %>
   <% rows.forEach(function (r) { %>
     <div class="rr-card">
-      <strong><%= r.candidate %></strong> <span class="rr-meta">&middot; <%= r.jobTitle %> at <%= r.employer %></span>
-      <div class="rr-note"><%= r.note %></div>
-      <div class="rr-meta">From <strong><%= r.managerName %></strong>, <%= r.managerTitle %> &middot; <%= new Date(r.submittedAt).toLocaleString('en-US', { timeZone: 'America/New_York', dateStyle: 'medium', timeStyle: 'short' }) %> ET</div>
-      <% if (r.personalEmail) { %><div class="rr-warn">The link went to a personal email address, not a work one. Check the case before approving.</div><% } %>
+      <strong><%= r.candidate %></strong>
+      <span class="rr-meta">&middot; <%= r.kind === 'job' ? 'a job contact, about ' + r.jobTitle + ' at ' + r.employer : 'asked by the candidate, ' + (r.relationship || 'other').toLowerCase() %></span>
+      <div class="rr-note"><%= r.about %></div>
+      <% if (r.strength) { %><div class="rr-note"><strong>Biggest strength:</strong> <%= r.strength %></div><% } %>
+      <% if (r.growth) { %><div class="rr-note"><strong>Growing in:</strong> <%= r.growth %></div><% } %>
+      <div class="rr-meta">From <strong><%= r.name %></strong>, <%= r.title %><%= r.org && r.kind === 'request' ? ' at ' + r.org : '' %><%= r.email ? ' · ' + r.email : '' %> &middot; <%= new Date(r.submittedAt).toLocaleString('en-US', { timeZone: 'America/New_York', dateStyle: 'medium', timeStyle: 'short' }) %> ET</div>
+      <% if (r.freeMail) { %><div class="rr-warn"><%= r.kind === 'job' ? 'The link went to a personal email address, not a work one. Check the case before approving.' : 'This person uses a personal email address (like Gmail). The candidate named them and we have not verified who they are. Approve if it reads as genuine.' %></div><% } %>
       <div style="margin-top:0.7rem;">
         <form method="POST" action="/reference-reviews/<%= r.id %>/approve" style="display:inline"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="sr-btn" type="submit">Approve</button></form>
         <form method="POST" action="/reference-reviews/<%= r.id %>/reject" style="display:inline"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="sr-btn no" type="submit">Reject</button></form>

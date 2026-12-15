@@ -1,0 +1,98 @@
+<%# Ask for a reference. Route: src/routes/candidate-references.js %>
+<style>
+  .cr-wrap { flex: 1; padding: 2rem 1.5rem 4rem; background: #1F363C; min-height: 70vh; display: flex; justify-content: center; }
+  .cr-inner { max-width: 760px; width: 100%; color: #F2F4F3; }
+  .cr-inner h1 { font-size: 1.6rem; margin-bottom: 0.4rem; }
+  .cr-lead { color: #C7D1CF; line-height: 1.6; margin-bottom: 1.2rem; }
+  .cr-card { background: #2A4750; border: 1px solid #3B5860; border-radius: 8px; padding: 1.25rem 1.4rem; margin-bottom: 1.25rem; }
+  .cr-card h2 { font-size: 1.15rem; margin-bottom: 0.7rem; }
+  .cr-card label { display: block; color: #C7D1CF; font-size: 0.9rem; margin: 0.7rem 0 0.25rem; }
+  .cr-card input, .cr-card select, .cr-card textarea { background: #1F363C; border: 1px solid #3B5860; border-radius: 6px; padding: 0.6rem 0.75rem; color: #F2F4F3; font-size: 0.95rem; font-family: inherit; width: 100%; }
+  .cr-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+  @media (max-width: 560px) { .cr-row { grid-template-columns: 1fr; } }
+  .cr-btn { background: #2ECC71; color: #10261C; border: 0; border-radius: 6px; padding: 0.65rem 1.3rem; font-weight: 700; cursor: pointer; margin-top: 1rem; }
+  .cr-btn.quiet { background: transparent; color: #F2F4F3; border: 1px solid #8FA6AC; padding: 0.3rem 0.8rem; margin: 0.4rem 0.4rem 0 0; font-weight: 400; }
+  .cr-err { background: #3A2020; border: 1px solid #FF8A8A; color: #FFB3B3; border-radius: 6px; padding: 0.6rem 0.9rem; margin-bottom: 1rem; }
+  .cr-ok { background: #1F4A37; border: 1px solid #4ADE80; color: #CFF5DD; border-radius: 6px; padding: 0.6rem 0.9rem; margin-bottom: 1rem; }
+  .cr-item { border-top: 1px solid #3B5860; padding: 0.8rem 0; }
+  .cr-sub { color: #8FA6AC; font-size: 0.85rem; }
+  .cr-back { color: #4ADE80; font-size: 0.9rem; display: inline-block; margin-bottom: 1rem; }
+</style>
+<%
+  const stateText = function (r) {
+    if (r.status === 'requested') return 'Waiting for them to write it';
+    if (r.status === 'pending') return 'Written. Waiting for our review';
+    if (r.status === 'approved') return r.hiddenByCandidate ? 'Hidden from recruiters' : 'Live. Recruiters who have your profile can read it';
+    if (r.status === 'rejected') return 'Not approved by our review';
+    if (r.status === 'retracted') return 'They took it back';
+    if (r.status === 'declined') return 'They declined';
+    return r.status;
+  };
+%>
+<div class="cr-wrap"><div class="cr-inner">
+  <a class="cr-back" href="/candidate/<%= candidate.slug %>/setup">&larr; Back</a>
+  <h1>Ask for a reference</h1>
+  <p class="cr-lead">Ask anyone you have worked with: a manager, a coworker, a client, a professor. They get one email with a two-minute form and no account. Our staff read each reference before it goes live, and only recruiters who already have your profile can see it. You can hide any reference at any time.</p>
+
+  <% if (notice) { %><div class="cr-ok"><%= notice %></div><% } %>
+  <% if (error) { %><div class="cr-err"><%= error %></div><% } %>
+
+  <div class="cr-card">
+    <h2>Who do you want to ask?</h2>
+    <form method="POST" action="/candidate/<%= candidate.slug %>/references">
+      <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+      <div class="cr-row">
+        <div><label for="rq-name">Their name</label><input id="rq-name" name="name" maxlength="100" value="<%= form.name || '' %>" required autocomplete="off"></div>
+        <div><label for="rq-email">Their email</label><input id="rq-email" name="email" type="email" maxlength="200" value="<%= form.email || '' %>" required autocomplete="off"></div>
+      </div>
+      <label for="rq-rel">How do you know them?</label>
+      <select id="rq-rel" name="relationship" required>
+        <option value="">Pick one</option>
+        <% Object.keys(relationshipLabels).forEach(function (k) { %><option value="<%= k %>" <%= form.relationship === k ? 'selected' : '' %>><%= relationshipLabels[k] %></option><% }); %>
+      </select>
+      <label for="rq-msg">A short note to them <span class="cr-sub">(optional)</span></label>
+      <textarea id="rq-msg" name="message" rows="3" maxlength="<%= limits.message %>" placeholder="Hi Pat, I'm applying for roles and would be grateful for a few words about working together."><%= form.message || '' %></textarea>
+      <button class="cr-btn" type="submit">Send request</button>
+      <div class="cr-sub" style="margin-top:0.6rem;">You can send up to <%= limits.perDay %> requests a day. Please use an email address you are sure they read.</div>
+    </form>
+  </div>
+
+  <% if (requests.length) { %>
+  <div class="cr-card">
+    <h2>Your requests</h2>
+    <% requests.forEach(function (r) { %>
+      <div class="cr-item">
+        <strong><%= r.toName %></strong> <span class="cr-sub">&middot; <%= relationshipLabels[r.relationship] %> &middot; <%= r.toEmail %></span>
+        <div class="cr-sub"><%= stateText(r) %></div>
+        <% if (r.status === 'approved' || r.status === 'pending') { %>
+          <div style="margin-top:0.5rem;line-height:1.5;">
+            <div>&ldquo;<%= r.about %>&rdquo;</div>
+            <div class="cr-sub" style="margin-top:0.3rem;"><strong>Biggest strength:</strong> <%= r.strength %></div>
+            <% if (r.growth) { %><div class="cr-sub"><strong>Growing in:</strong> <%= r.growth %></div><% } %>
+            <div class="cr-sub"><%= r.refName %>, <%= r.refTitle %><%= r.refOrg ? ' · ' + r.refOrg : '' %></div>
+          </div>
+        <% } %>
+        <% if (r.status === 'approved') { %>
+          <form method="POST" action="/candidate/<%= candidate.slug %>/references/<%= r._id %>/<%= r.hiddenByCandidate ? 'show' : 'hide' %>">
+            <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+            <button class="cr-btn quiet" type="submit"><%= r.hiddenByCandidate ? 'Show to recruiters' : 'Hide from recruiters' %></button>
+          </form>
+        <% } %>
+        <% if (r.status === 'requested') { %>
+          <% const canRemind = !r.reminderSentAt && r.sentAt && (Date.now() - new Date(r.sentAt).getTime() >= limits.remindAfterDays * 86400000); %>
+          <% if (canRemind) { %>
+          <form method="POST" action="/candidate/<%= candidate.slug %>/references/requests/<%= r._id %>/remind" style="display:inline">
+            <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+            <button class="cr-btn quiet" type="submit">Send a reminder</button>
+          </form>
+          <% } %>
+          <form method="POST" action="/candidate/<%= candidate.slug %>/references/requests/<%= r._id %>/cancel" style="display:inline">
+            <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+            <button class="cr-btn quiet" type="submit">Cancel</button>
+          </form>
+        <% } %>
+      </div>
+    <% }); %>
+  </div>
+  <% } %>
+</div></div>

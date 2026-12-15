@@ -29,6 +29,11 @@ Reference.findOneAndUpdate = async (f, u) => {
 Reference.find = (f) => { const rows = store.filter((r) => matches(r, f)); const pr = Promise.resolve(rows); pr.sort = () => pr; return pr; };
 Reference.findById = async (id) => store.find((r) => String(r._id) === String(id)) || null;
 Reference.countDocuments = async (f) => store.filter((r) => matches(r, f)).length;
+// The requested-reference collection is not under test here: it is empty.
+const ReferenceRequest = require('../src/models/ReferenceRequest');
+ReferenceRequest.find = () => { const pr = Promise.resolve([]); pr.sort = () => pr; return pr; };
+ReferenceRequest.findById = async () => null;
+ReferenceRequest.countDocuments = async () => 0;
 Candidate.findById = async () => ({ firstName: 'Ann', lastName: 'Lee' });
 const alerts = []; emailService.sendStaffAlertEmail = async (a) => { alerts.push(a); };
 

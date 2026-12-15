@@ -63,6 +63,12 @@
       <% } %>
     <% }); %>
 
+    <div class="setup-step" style="margin-top:1.25rem;">
+      <div class="mark" style="border-style:dashed;">+</div>
+      <div class="txt"><strong>Optional: ask for a reference</strong><span>Ask a manager, coworker or client to write a short reference. It stays private until our staff approve it, and only recruiters who have your profile can read it.</span></div>
+      <a class="setup-btn" href="/candidate/<%= candidate.slug %>/references">Ask for a reference</a>
+    </div>
+
     <% const jcMissing = (typeof jobContactsMissing !== 'undefined') ? jobContactsMissing : 0; %>
     <% if (jcMissing > 0) { %>
       <div class="setup-step" style="margin-top:1.25rem;">
