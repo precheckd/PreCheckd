@@ -39,13 +39,14 @@
   .pc-report { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
   .pc-report-hint { color: #9FB4BA; font-size: 0.85rem; }
   .pc-lower { display: block; }
-  .pc-offer { background: #24404A; border: 1px solid #2ECC71; border-radius: 12px; padding: 1.25rem 1.4rem; margin: 0 0 1.25rem; }
-  .pc-offer h2 { margin: 0 0 0.5rem; font-size: 1.15rem; }
-  .pc-offer p { margin: 0 0 0.75rem; line-height: 1.5; }
-  .pc-offer-list { list-style: none; margin: 0 0 0.9rem; padding: 0; }
-  .pc-offer-list li { margin: 0 0 0.45rem; line-height: 1.4; }
-  .pc-offer .pc-offer-big { font-weight: 700; color: #4ADE80; }
-  .pc-offer .btn { display: block; text-align: center; }
+  .pc-offer { background: linear-gradient(180deg, #1F4A37 0%, #24404A 55%); border: 2px solid #2ECC71; border-radius: 14px; padding: 1.5rem 1.5rem 1.6rem; margin: 0 0 1.25rem; box-shadow: 0 0 0 4px rgba(46, 204, 113, 0.12); }
+  .pc-offer-badge { display: inline-block; background: #2ECC71; color: #10261C; font-weight: 800; font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; padding: 0.35rem 0.7rem; border-radius: 999px; margin: 0 0 0.9rem; }
+  .pc-offer h2 { margin: 0 0 0.9rem; font-size: 1.55rem; line-height: 1.2; }
+  .pc-offer h2 em { font-style: normal; color: #4ADE80; }
+  .pc-offer-list { list-style: none; margin: 0 0 1.1rem; padding: 0; }
+  .pc-offer-list li { margin: 0 0 0.65rem; line-height: 1.4; font-size: 1.02rem; }
+  .pc-offer .btn { display: block; text-align: center; font-size: 1.1rem; padding: 0.95rem 1rem; }
+  .pc-offer-fine { margin: 0.6rem 0 0; text-align: center; color: #C7D1CF; font-size: 0.85rem; }
   @media (min-width: 980px) {
     .pc-lower { display: grid; grid-template-columns: minmax(0, 1fr) 320px; column-gap: 2rem; align-items: start; }
     .pc-lower > .content-card { grid-column: 1; grid-row: 1; }
@@ -69,9 +70,9 @@
   </div>
 
   <div class="pc-lower">
-  <aside class="pc-offer" aria-label="More tools for job seekers">
-    <h2>The checker is just one tool</h2>
-    <p>A PreCheckd profile gives you more:</p>
+  <aside class="pc-offer" aria-label="Free first year for candidates">
+    <span class="pc-offer-badge">Free first year &middot; first 1,000 candidates</span>
+    <h2>Like the checker? Get 5 more tools <em>FREE</em>.</h2>
     <ul class="pc-offer-list">
       <li>&#9989; Your last job confirmed by your manager</li>
       <li>&#9989; Skills tested and a manager vouch in their own words</li>
@@ -79,8 +80,8 @@
       <li>&#9989; Your own PreCheckd email address for recruiters</li>
       <li>&#9989; A job tracker that reads those emails and suggests updates</li>
     </ul>
-    <p class="pc-offer-big">First 1,000 candidates get their first year free. No card needed.</p>
-    <a href="/free-year?src=checker" class="btn btn-primary">See what you get</a>
+    <a href="/free-year?src=checker" class="btn btn-primary">Claim your free year</a>
+    <p class="pc-offer-fine">No card needed. No $79 verification fee.</p>
   </aside>
   <div class="content-card">
     <h2>Signs of a fake recruiter</h2>
