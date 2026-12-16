@@ -777,6 +777,22 @@ async function sendFraudReporterVerificationEmail(toEmail, code) {
   });
 }
 
+// The one email a reporter gets before their report counts: proves they own the address they typed. Nothing
+// happens with the report (no notice to the reported address, no checker count, no coupon) until they click.
+async function sendFraudReportConfirmEmail(toEmail, confirmUrl) {
+  return sendEmail({
+    from: 'PreCheckd <noreply@precheckd.com>',
+    to: toEmail,
+    subject: 'Confirm your report',
+    html: `
+      <p>Thanks for reporting a suspicious sender to PreCheckd. One click and it's filed:</p>
+      <p><a href="${confirmUrl}" style="display:inline-block;padding:10px 18px;background:#2ECC71;color:#1F363C;border-radius:6px;font-weight:bold;text-decoration:none;">Confirm my report</a></p>
+      <p>Once you confirm, our team reviews it and you get a 20% thank-you code. The link works for 7 days.</p>
+      <p>If you didn't file a report, ignore this email and nothing will happen.</p>
+    `,
+  });
+}
+
 // Sent to an existing, already-active account (standard or a previously
 // claimed account — anything with a password set) when a new report names
 // them by exact email match. Deliberately neutral: no description of what
@@ -1105,6 +1121,7 @@ module.exports = {
   sendFraudClaimInviteEmail,
   sendFraudReportNoticeEmail,
   sendFraudReporterVerificationEmail,
+  sendFraudReportConfirmEmail,
   generateVerificationToken,
   sendPasswordResetEmail,
   sendCandidateVerificationLink,

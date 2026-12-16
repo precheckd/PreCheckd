@@ -20,10 +20,6 @@
       <input type="email" id="sf-reported" name="reportedEmail" required placeholder="recruiter@company.com" value="<%= form.reportedEmail || '' %>">
     </div>
     <div class="sf-field">
-      <label for="sf-date">Date/time this happened <span class="sf-hint">(optional)</span></label>
-      <input type="datetime-local" id="sf-date" name="incidentDate" value="<%= form.incidentDate || '' %>">
-    </div>
-    <div class="sf-field">
       <label for="sf-reason">Reason</label>
       <select id="sf-reason" name="reasonCategory" required>
         <option value="">Select a reason...</option>
@@ -33,12 +29,8 @@
       </select>
     </div>
     <div class="sf-field">
-      <label for="sf-desc">What happened?</label>
-      <textarea id="sf-desc" name="description" required placeholder="Describe what happened in your own words..."><%= form.description || '' %></textarea>
-    </div>
-    <div class="sf-field">
-      <label for="sf-evidence">Paste the email or message content <span class="sf-hint">(optional)</span></label>
-      <textarea id="sf-evidence" name="evidenceText" placeholder="Paste the suspicious email or message here..."><%= form.evidenceText || '' %></textarea>
+      <label for="sf-desc">What happened? <span class="sf-hint">(You can just copy and paste the message here)</span></label>
+      <textarea id="sf-desc" name="description"><%= form.description || '' %></textarea>
     </div>
     <div class="sf-field">
       <label for="sf-file">Upload a screenshot or file <span class="sf-hint">(optional, JPEG/PNG/WebP/PDF, max 5MB)</span></label>

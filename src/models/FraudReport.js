@@ -17,7 +17,7 @@ const fraudReportSchema = new mongoose.Schema({
     enum: ['payment-request', 'sensitive-info-request', 'impersonation', 'ghosting', 'other'],
     required: true
   },
-  description: { type: String, required: true, trim: true },
+  description: { type: String, trim: true, default: '' },
 
   evidenceText: { type: String, trim: true },
   evidenceScreenshotUrl: { type: String },

@@ -3,7 +3,9 @@ const router = express.Router();
 const Candidate = require('../models/Candidate');
 const crypto = require('crypto');
 const multer = require('multer');
+const mongoose = require('mongoose');
 const FraudReport = require('../models/FraudReport');
+const PendingFraudReport = require('../models/PendingFraudReport');
 const Recruiter = require('../models/Recruiter');
 const Message = require('../models/Message');
 const { uploadFraudEvidence, validateEvidenceFile } = require('../utils/s3Upload');
@@ -12,9 +14,8 @@ const {
   sendFraudReportThankYouEmail,
   sendFraudClaimInviteEmail,
   sendFraudReportNoticeEmail,
-  sendFraudReporterVerificationEmail,
+  sendFraudReportConfirmEmail,
   generateVerificationToken,
-  generateSixDigitCode,
 } = require('../services/emailService');
 const { PUBLIC_EMAIL_DOMAINS } = require('../config/fraudConfig');
 
@@ -23,18 +24,13 @@ const { PUBLIC_EMAIL_DOMAINS } = require('../config/fraudConfig');
 // a string of emails that reads like harassment.
 const NOTICE_DEBOUNCE_MS = 24 * 60 * 60 * 1000;
 
-// Reporter-email verification (proves they own the address they typed,
-// before it's allowed to create a claim account or email anyone).
-const REPORTER_CODE_TTL_MS = 10 * 60 * 1000; // 10 minutes
-const REPORTER_CODE_RESEND_COOLDOWN_MS = 60 * 1000; // 60 seconds between sends
-
 // Claim links are emailed, unprompted, to someone who may not check their
 // inbox right away — longer-lived than the 30-minute forgot-password window.
 const CLAIM_TOKEN_TTL_MS = 14 * 24 * 60 * 60 * 1000; // 14 days
 
-// IP-based rate limit for /request-code — the one endpoint that emails a
-// real inbox on every call, so it's the one worth capping against someone
-// hammering it with a string of made-up addresses. No real reporter should
+// IP-based rate limit for logged-out submissions — each one emails a real
+// inbox (the confirmation link), so it's the one worth capping against
+// someone hammering it with a string of made-up addresses. No real reporter should
 // ever get near this; it's purely an anti-abuse backstop, not a throttle on
 // legitimate traffic. In-memory is fine here — a single Render instance,
 // and worst case on a restart is the limit resets early, not that it fails
@@ -167,95 +163,149 @@ async function maybeNotifyExistingAccount(recruiterId, reportId) {
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 5 * 1024 * 1024 } });
 
 const MAX_REPORTS_PER_EMAIL_PER_DAY = 5;
+// Unconfirmed reports per address per day: enough for a missed email and a retry, not enough to fill a stranger's inbox.
+const MAX_PENDING_PER_EMAIL_PER_DAY = 3;
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const THANKYOU_DISCOUNT_TYPE = 'percentage';
 const THANKYOU_DISCOUNT_VALUE = 20;
 const THANKYOU_EXPIRES_IN_DAYS = 90;
 
-router.get('/', (req, res) => {
+// A logged-in candidate with a verified account email is already proven; their report skips the confirmation email
+// and always uses the account's own address (a typed one is ignored).
+async function trustedCandidateFor(req) {
+  if (!req.session || !req.session.candidateId) return null;
+  const candidate = await Candidate.findById(req.session.candidateId);
+  return candidate && candidate.emailVerifiedAt ? candidate : null;
+}
+
+// Everything that happens once a report is real: match it to an account (or create the unverified claim account),
+// notify, save, and send the thank-you with the coupon. Used for a trusted candidate right away and for everyone
+// else when they click the link in the confirmation email.
+async function finalizeReport({ id, reporterEmail, reporterCandidateId, reportedEmail, reasonCategory, description, evidenceScreenshotUrl, ipAddress }) {
+  const normalizedReporterEmail = String(reporterEmail).trim().toLowerCase();
+  const normalizedReportedEmail = String(reportedEmail).trim().toLowerCase();
+  const reportedDomain = normalizedReportedEmail.split('@')[1] || '';
+
+  let matchedRecruiterId = null;
+  let matchType = null;
+
+  const exactMatch = await Recruiter.findOne({ email: normalizedReportedEmail });
+  if (exactMatch) {
+    matchedRecruiterId = exactMatch._id;
+    matchType = 'email';
+  } else if (reportedDomain && !PUBLIC_EMAIL_DOMAINS.includes(reportedDomain)) {
+    const escapedDomain = reportedDomain.replace(/\./g, '\\.');
+    const domainMatch = await Recruiter.findOne({ email: new RegExp(`@${escapedDomain}$`, 'i') });
+    if (domainMatch) {
+      matchedRecruiterId = domainMatch._id;
+      matchType = 'domain';
+    }
+  }
+
+  // No existing recruiter at all (by email or domain) — create the
+  // unverified claim account and invite them to see what was reported.
+  // A later report against the same email will find this account via
+  // the exact-email match above, so this only ever fires once per email.
+  // Skipped for personal email providers (gmail.com, etc.) — there's no
+  // company identity to tie the account to, and it's far more likely to
+  // be a wrong-number-style mistaken report than a real recruiter.
+  if (!matchedRecruiterId && !PUBLIC_EMAIL_DOMAINS.includes(reportedDomain)) {
+    const claimAccount = await createClaimAccountAndInvite(normalizedReportedEmail);
+    if (claimAccount) {
+      matchedRecruiterId = claimAccount._id;
+      matchType = 'email';
+    }
+  }
+
+  const report = new FraudReport({
+    _id: id,
+    reporterEmail: normalizedReporterEmail,
+    reporterCandidateId: reporterCandidateId || null,
+    reportedEmail: normalizedReportedEmail,
+    reportedDomain,
+    reasonCategory,
+    description: description || '',
+    evidenceScreenshotUrl: evidenceScreenshotUrl || undefined,
+    matchedRecruiterId,
+    matchType,
+    ipAddress,
+  });
+
+  // Exact match to an account that already existed before this report
+  // (not the claim-creation branch above, so it's either a standard
+  // recruiter or a previously claimed account — a brand-new claim
+  // account has no passwordHash yet, so this is a no-op for it anyway,
+  // since it already got its own invite email moments ago).
+  if (matchType === 'email' && exactMatch) {
+    report.recruiterNotified = await maybeNotifyExistingAccount(matchedRecruiterId, report._id);
+  }
+
+  await report.save();
+
+  let couponCode = null;
+  try {
+    const coupon = await createCoupon({
+      issuedToEmail: normalizedReporterEmail,
+      source: 'fraud-report-thankyou',
+      sourceId: report._id,
+      discountType: THANKYOU_DISCOUNT_TYPE,
+      discountValue: THANKYOU_DISCOUNT_VALUE,
+      expiresInDays: THANKYOU_EXPIRES_IN_DAYS,
+    });
+    couponCode = coupon.code;
+  } catch (couponError) {
+    console.error('Could not generate thank-you coupon:', couponError);
+  }
+
+  try {
+    await sendFraudReportThankYouEmail(normalizedReporterEmail, couponCode);
+  } catch (emailError) {
+    // A failed email send should never block the report itself — the
+    // on-page thank-you screen still shows the coupon either way.
+    console.error('Could not send fraud report thank-you email:', emailError);
+  }
+
+  return { report, couponCode };
+}
+
+router.get('/', async (req, res) => {
   // "Report this sender" from the checker pre-fills the reported address (only if it looks like an email).
   const asked = typeof req.query.reported === 'string' ? req.query.reported.trim().toLowerCase() : '';
   const formValues = asked.length <= 254 && EMAIL_REGEX.test(asked) ? { reportedEmail: asked } : {};
-  res.render('fraud', { error: null, success: false, couponCode: null, step: 'gate', formValues });
-});
-
-// --- Step 1: email a code to prove the reporter owns the address they typed ---
-router.post('/request-code', async (req, res) => {
-  try {
-    if (isOverIpRateLimit(req.ip)) {
-      return res.status(429).json({ error: 'Too many requests from this network. Please try again later.' });
-    }
-
-    const { reporterEmail } = req.body;
-
-    if (!reporterEmail || !EMAIL_REGEX.test(reporterEmail.trim())) {
-      return res.status(400).json({ error: 'Please provide a valid email address.' });
-    }
-
-    const normalizedReporterEmail = reporterEmail.trim().toLowerCase();
-
-    const sentAt = req.session.fraudCodeSentAt;
-    if (sentAt && Date.now() - sentAt < REPORTER_CODE_RESEND_COOLDOWN_MS) {
-      const waitSeconds = Math.ceil((REPORTER_CODE_RESEND_COOLDOWN_MS - (Date.now() - sentAt)) / 1000);
-      return res.status(429).json({ error: `Please wait ${waitSeconds}s before requesting another code.` });
-    }
-
-    const code = generateSixDigitCode();
-    req.session.fraudCodeEmail = normalizedReporterEmail;
-    req.session.fraudCode = code;
-    req.session.fraudCodeExpires = Date.now() + REPORTER_CODE_TTL_MS;
-    req.session.fraudCodeSentAt = Date.now();
-    req.session.fraudCodeVerified = false;
-
-    await sendFraudReporterVerificationEmail(normalizedReporterEmail, code);
-
-    res.json({ success: true });
-  } catch (error) {
-    console.error('Error sending fraud reporter verification code:', error);
-    res.status(500).json({ error: 'Something went wrong sending your code. Please try again.' });
-  }
+  let trusted = null;
+  try { trusted = await trustedCandidateFor(req); } catch (e) { trusted = null; }
+  res.render('fraud', { error: null, success: false, couponCode: null, step: 'form', formValues, trustedEmail: trusted ? trusted.email : null });
 });
 
 router.post('/report', upload.single('evidenceScreenshot'), async (req, res) => {
-  let {
-    reporterEmail,
-    reportedEmail,
-    incidentDate,
-    reasonCategory,
-    description,
-    evidenceText,
-    code,
-  } = req.body;
+  const { reporterEmail: typedReporterEmail, reportedEmail, reasonCategory, description } = req.body;
 
-  // Carries whatever they'd already typed back into the view on any error,
-  // so a mistyped code doesn't cost them the report they just wrote out.
-  const formValues = { reporterEmail, reportedEmail, incidentDate, reasonCategory, description, evidenceText };
+  // Carries whatever they'd already typed back into the view on any error.
+  const formValues = { reporterEmail: typedReporterEmail, reportedEmail, reasonCategory, description };
 
-  // Filed from a logged-in candidate's Safety Center: their account email is
-  // already verified, so there's no code step, and the result goes back there.
+  // Filed from a logged-in candidate's Safety Center: the result goes back there.
   const fromSafety = req.body.fromSafety === '1' && Boolean(req.session.candidateId);
   let trustedCandidate = null;
 
-  function renderError(message, step = 'verify') {
+  function renderError(message) {
     if (fromSafety) {
-      req.session.safetyFlash = { error: message, form: { reportedEmail, incidentDate, reasonCategory, description, evidenceText } };
+      req.session.safetyFlash = { error: message, form: { reportedEmail, reasonCategory, description } };
       return res.redirect('/safety?tab=report');
     }
-    return res.render('fraud', { error: message, success: false, couponCode: null, step, formValues });
+    return res.render('fraud', { error: message, success: false, couponCode: null, step: 'form', formValues, trustedEmail: trustedCandidate ? trustedCandidate.email : null });
   }
 
   try {
-    if (fromSafety) {
-      trustedCandidate = await Candidate.findById(req.session.candidateId);
-      if (!trustedCandidate || !trustedCandidate.emailVerifiedAt) {
-        return renderError('Verify your account email before filing a report.');
-      }
-      reporterEmail = trustedCandidate.email;
+    trustedCandidate = await trustedCandidateFor(req);
+    if (fromSafety && !trustedCandidate) {
+      return renderError('Verify your account email before filing a report.');
     }
 
-    if (!reporterEmail || !EMAIL_REGEX.test(reporterEmail.trim())) {
-      return renderError('Please provide a valid email address for yourself.', 'gate');
+    const reporterEmail = trustedCandidate ? trustedCandidate.email : typedReporterEmail;
+
+    if (!reporterEmail || !EMAIL_REGEX.test(String(reporterEmail).trim())) {
+      return renderError('Please provide a valid email address for yourself.');
     }
     if (!reportedEmail || !EMAIL_REGEX.test(reportedEmail.trim())) {
       return renderError('Please provide a valid email address for the recruiter you are reporting.');
@@ -263,34 +313,16 @@ router.post('/report', upload.single('evidenceScreenshot'), async (req, res) => 
     if (!reasonCategory) {
       return renderError('Please select a reason.');
     }
-    if (!description || !description.trim()) {
-      return renderError('Please describe what happened.');
+
+    const normalizedReporterEmail = String(reporterEmail).trim().toLowerCase();
+    const cleanDescription = typeof description === 'string' ? description.trim() : '';
+
+    if (req.file) {
+      const validation = validateEvidenceFile(req.file);
+      if (!validation.valid) {
+        return renderError(validation.error);
+      }
     }
-
-    const normalizedReporterEmail = reporterEmail.trim().toLowerCase();
-
-    // Reporter-email verification — proves they actually own this address
-    // before anything downstream (claim account, notification email) fires.
-    if (!trustedCandidate) {
-      if (!req.session.fraudCode || req.session.fraudCodeEmail !== normalizedReporterEmail) {
-        return renderError('Please request a new verification code for this email address.', 'gate');
-      }
-      if (Date.now() > req.session.fraudCodeExpires) {
-        return renderError('Your verification code expired. Please request a new one.', 'gate');
-      }
-      if (!code || code.trim() !== req.session.fraudCode) {
-        return renderError('Incorrect verification code. Please try again.');
-      }
-
-      // Single-use — clear it now so this code can't verify a second report.
-      req.session.fraudCode = null;
-      req.session.fraudCodeEmail = null;
-      req.session.fraudCodeExpires = null;
-
-    }
-
-    const normalizedReportedEmail = reportedEmail.trim().toLowerCase();
-    const reportedDomain = normalizedReportedEmail.split('@')[1] || '';
 
     const since = new Date(Date.now() - 24 * 60 * 60 * 1000);
     const recentCount = await FraudReport.countDocuments({
@@ -302,10 +334,9 @@ router.post('/report', upload.single('evidenceScreenshot'), async (req, res) => 
     }
 
     // A logged-in candidate could otherwise dodge the cap above by just
-    // verifying a different throwaway email each time — this closes that
-    // off by also capping per-account, regardless of which email they
-    // verified with. Doesn't apply to a logged-out submission; there's no
-    // account to tie it to.
+    // using a different email each time — this closes that off by also
+    // capping per-account. Doesn't apply to a logged-out submission;
+    // there's no account to tie it to.
     if (req.session.candidateId) {
       const recentAccountCount = await FraudReport.countDocuments({
         reporterCandidateId: req.session.candidateId,
@@ -316,103 +347,104 @@ router.post('/report', upload.single('evidenceScreenshot'), async (req, res) => 
       }
     }
 
-    let matchedRecruiterId = null;
-    let matchType = null;
+    const id = new mongoose.Types.ObjectId();
 
-    const exactMatch = await Recruiter.findOne({ email: normalizedReportedEmail });
-    if (exactMatch) {
-      matchedRecruiterId = exactMatch._id;
-      matchType = 'email';
-    } else if (reportedDomain && !PUBLIC_EMAIL_DOMAINS.includes(reportedDomain)) {
-      const escapedDomain = reportedDomain.replace(/\./g, '\\.');
-      const domainMatch = await Recruiter.findOne({ email: new RegExp(`@${escapedDomain}$`, 'i') });
-      if (domainMatch) {
-        matchedRecruiterId = domainMatch._id;
-        matchType = 'domain';
+    // Trusted candidate: the account email is already verified, so the report is filed right away.
+    if (trustedCandidate) {
+      const evidenceScreenshotUrl = req.file ? await uploadFraudEvidence(id, req.file) : undefined;
+      const { couponCode } = await finalizeReport({
+        id,
+        reporterEmail: normalizedReporterEmail,
+        reporterCandidateId: req.session.candidateId,
+        reportedEmail,
+        reasonCategory,
+        description: cleanDescription,
+        evidenceScreenshotUrl,
+        ipAddress: req.ip,
+      });
+      if (fromSafety) {
+        req.session.safetyFiled = { couponCode };
+        return res.redirect('/safety?tab=reports&filed=1');
       }
+      return res.render('fraud', { error: null, success: true, couponCode, step: 'form', formValues: {}, trustedEmail: trustedCandidate.email });
     }
 
-    // No existing recruiter at all (by email or domain) — create the
-    // unverified claim account and invite them to see what was reported.
-    // A later report against the same email will find this account via
-    // the exact-email match above, so this only ever fires once per email.
-    // Skipped for personal email providers (gmail.com, etc.) — there's no
-    // company identity to tie the account to, and it's far more likely to
-    // be a wrong-number-style mistaken report than a real recruiter.
-    if (!matchedRecruiterId && !PUBLIC_EMAIL_DOMAINS.includes(reportedDomain)) {
-      const claimAccount = await createClaimAccountAndInvite(normalizedReportedEmail);
-      if (claimAccount) {
-        matchedRecruiterId = claimAccount._id;
-        matchType = 'email';
-      }
+    // Everyone else: hold the report and email a confirmation link. Each submission emails a real inbox, so cap it
+    // per network and per address before sending anything.
+    if (isOverIpRateLimit(req.ip)) {
+      return renderError('Too many requests from this network. Please try again later.');
+    }
+    const pendingCount = await PendingFraudReport.countDocuments({ reporterEmail: normalizedReporterEmail, createdAt: { $gte: since } });
+    if (pendingCount >= MAX_PENDING_PER_EMAIL_PER_DAY) {
+      return renderError('We already sent confirmation emails to this address today. Please check your inbox (and spam) for the link.');
     }
 
-    const report = new FraudReport({
+    const evidenceScreenshotUrl = req.file ? await uploadFraudEvidence(id, req.file) : undefined;
+    const token = crypto.randomBytes(24).toString('hex');
+    const pending = await PendingFraudReport.create({
+      _id: id,
+      token,
       reporterEmail: normalizedReporterEmail,
-      reporterCandidateId: req.session.candidateId || null,
-      reportedEmail: normalizedReportedEmail,
-      reportedDomain,
-      incidentDate: incidentDate ? new Date(incidentDate) : undefined,
+      reportedEmail: reportedEmail.trim().toLowerCase(),
       reasonCategory,
-      description: description.trim(),
-      evidenceText: evidenceText ? evidenceText.trim() : undefined,
-      matchedRecruiterId,
-      matchType,
+      description: cleanDescription,
+      evidenceScreenshotUrl,
       ipAddress: req.ip,
     });
 
-    // Exact match to an account that already existed before this report
-    // (not the claim-creation branch above, so it's either a standard
-    // recruiter or a previously claimed account — a brand-new claim
-    // account has no passwordHash yet, so this is a no-op for it anyway,
-    // since it already got its own invite email moments ago). Needs
-    // report._id, which Mongoose assigns as soon as the document above is
-    // constructed, well before .save() — no need to wait for that here.
-    if (matchType === 'email' && exactMatch) {
-      report.recruiterNotified = await maybeNotifyExistingAccount(matchedRecruiterId, report._id);
-    }
-
-    if (req.file) {
-      const validation = validateEvidenceFile(req.file);
-      if (!validation.valid) {
-        return renderError(validation.error);
-      }
-      report.evidenceScreenshotUrl = await uploadFraudEvidence(report._id, req.file);
-    }
-
-    await report.save();
-
-    let couponCode = null;
     try {
-      const coupon = await createCoupon({
-        issuedToEmail: normalizedReporterEmail,
-        source: 'fraud-report-thankyou',
-        sourceId: report._id,
-        discountType: THANKYOU_DISCOUNT_TYPE,
-        discountValue: THANKYOU_DISCOUNT_VALUE,
-        expiresInDays: THANKYOU_EXPIRES_IN_DAYS,
-      });
-      couponCode = coupon.code;
-    } catch (couponError) {
-      console.error('Could not generate thank-you coupon:', couponError);
-    }
-
-    try {
-      await sendFraudReportThankYouEmail(normalizedReporterEmail, couponCode);
+      await sendFraudReportConfirmEmail(normalizedReporterEmail, `${process.env.APP_BASE_URL}/fraud/confirm/${token}`);
     } catch (emailError) {
-      // A failed email send should never block the report itself — the
-      // on-page thank-you screen still shows the coupon either way.
-      console.error('Could not send fraud report thank-you email:', emailError);
+      console.error('Could not send fraud report confirmation email:', emailError);
+      await PendingFraudReport.deleteOne({ _id: pending._id }).catch(() => {});
+      return renderError("We couldn't send the confirmation email. Please check the address and try again.");
     }
 
-    if (fromSafety) {
-      req.session.safetyFiled = { couponCode };
-      return res.redirect('/safety?tab=reports&filed=1');
-    }
-    res.render('fraud', { error: null, success: true, couponCode, step: 'verify', formValues: {} });
+    return res.render('fraud', { error: null, success: false, couponCode: null, step: 'sent', formValues: { reporterEmail: normalizedReporterEmail }, trustedEmail: null });
   } catch (error) {
     console.error('Error submitting fraud report:', error);
     return renderError('Something went wrong submitting your report. Please try again.');
+  }
+});
+
+// The link in the confirmation email. The report only becomes real here.
+router.get('/confirm/:token', async (req, res) => {
+  const expired = () => res.render('fraud', {
+    error: 'This confirmation link has expired or is not valid. You can file the report again below.',
+    success: false, couponCode: null, step: 'form', formValues: {}, trustedEmail: null,
+  });
+  try {
+    const token = String(req.params.token || '');
+    if (!/^[a-f0-9]{48}$/.test(token)) return expired();
+
+    // Claim it first so a double click (or an email scanner opening the link too) files the report only once.
+    const claimed = await PendingFraudReport.findOneAndUpdate({ token, confirmedAt: null }, { $set: { confirmedAt: new Date() } });
+    if (!claimed) {
+      const done = await PendingFraudReport.findOne({ token });
+      if (!done) return expired();
+      return res.render('fraud', { error: null, success: true, alreadyConfirmed: true, couponCode: null, step: 'form', formValues: {}, trustedEmail: null });
+    }
+
+    try {
+      const { couponCode } = await finalizeReport({
+        id: claimed._id,
+        reporterEmail: claimed.reporterEmail,
+        reporterCandidateId: null,
+        reportedEmail: claimed.reportedEmail,
+        reasonCategory: claimed.reasonCategory,
+        description: claimed.description,
+        evidenceScreenshotUrl: claimed.evidenceScreenshotUrl,
+        ipAddress: claimed.ipAddress,
+      });
+      return res.render('fraud', { error: null, success: true, couponCode, step: 'form', formValues: {}, trustedEmail: null });
+    } catch (error) {
+      console.error('Error filing confirmed fraud report:', error);
+      await PendingFraudReport.updateOne({ _id: claimed._id }, { $set: { confirmedAt: null } }).catch(() => {});
+      return res.render('fraud', { error: 'Something went wrong filing your report. Please click the link in your email again.', success: false, couponCode: null, step: 'form', formValues: {}, trustedEmail: null });
+    }
+  } catch (error) {
+    console.error('Error confirming fraud report:', error);
+    return expired();
   }
 });
 

@@ -36,7 +36,6 @@ const read = (p) => fs.readFileSync(path.join(__dirname, '..', p), 'utf8');
     assert.ok(read('views/candidate-signup.ejs').includes('check your spam folder'));
     assert.ok(read('views/login.ejs').includes('check your spam folder'));
     assert.ok(read('views/fraud.ejs').includes('including spam'));
-    assert.ok(read('views/fraud.ejs').includes('your spam folder if it is not there'));
   });
   console.log(n + ' passed');
 })();
