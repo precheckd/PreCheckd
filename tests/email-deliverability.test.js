@@ -27,12 +27,23 @@ async function t(name, fn) { try { await fn(); n++; console.log('ok  ' + name); 
     assert(/Hello & welcome/.test(txt) && /Write a reference \(https:\/\/x\.com\/a\?b=1\)/.test(txt) && !/</.test(txt));
   });
 
+  await t('niceName fixes ALL CAPS and all lower case names and leaves typed names alone', () => {
+    assert.strictEqual(email.niceName('KENT MAYER'), 'Kent Mayer');
+    assert.strictEqual(email.niceName('mary-jane o\'neil'), 'Mary-Jane O\'Neil');
+    assert.strictEqual(email.niceName('RONALD MCDONALD'), 'Ronald Mcdonald'.replace('Mcdonald', 'McDonald'));
+    assert.strictEqual(email.niceName('McDonald'), 'McDonald');
+    assert.strictEqual(email.niceName('Jane van der Berg'), 'Jane van der Berg');
+    assert.strictEqual(email.niceName('LUDWIG VAN BEETHOVEN'), 'Ludwig van Beethoven');
+    assert.strictEqual(email.niceName(''), '');
+  });
+
   await t('reference request: via-sender, Reply-To kent@precheckd.com, text part with the link', async () => {
     sent.length = 0;
-    await email.sendReferenceRequestEmail({ to: 'ref@acme.com', toName: 'Sam', candidateName: 'Jane Doe', message: 'thanks', url: 'https://precheckd.com/ref/abc', stopUrl: 'https://precheckd.com/stop/abc' });
+    await email.sendReferenceRequestEmail({ to: 'ref@acme.com', toName: 'Sam', candidateName: 'JANE DOE', message: 'thanks', url: 'https://precheckd.com/ref/abc', stopUrl: 'https://precheckd.com/stop/abc' });
     const m = sent[0];
     assert(m, 'sent');
     assert.strictEqual(m.from, 'Jane Doe via PreCheckd <noreply@precheckd.com>');
+    assert.strictEqual(m.subject, 'Jane Doe asked you for a reference');
     assert.strictEqual(m.replyTo, 'kent@precheckd.com');
     assert(m.text && /https:\/\/precheckd\.com\/ref\/abc/.test(m.text) && /https:\/\/precheckd\.com\/stop\/abc/.test(m.text));
   });

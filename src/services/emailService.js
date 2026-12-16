@@ -41,6 +41,19 @@ function htmlToText(html) {
     .replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
 }
 
+// Names are often stored in ALL CAPS (or all lower case); all caps in a subject line reads as spam. Fix only those two cases,
+// so "McDonald" and "van der Berg" typed by a person are left alone.
+const NAME_PARTICLES = new Set(['van', 'von', 'der', 'den', 'de', 'del', 'della', 'di', 'da', 'dos', 'du', 'la', 'le', 'bin', 'al']);
+function niceName(name) {
+  const raw = String(name || '').trim();
+  if (!raw || (raw !== raw.toUpperCase() && raw !== raw.toLowerCase())) return raw;
+  return raw.toLowerCase().split(/(\s+)/).map((w, i) => {
+    if (/^\s+$/.test(w) || !w) return w;
+    if (i > 0 && NAME_PARTICLES.has(w)) return w;
+    return w.replace(/(^|[-'\u2019.])([a-z])/g, (m, a, b) => a + b.toUpperCase()).replace(/^Mc([a-z])/, (m, c) => 'Mc' + c.toUpperCase());
+  }).join('');
+}
+
 // "Jane Doe via PreCheckd" sender name for mail sent on someone's behalf. The address stays ours; the person's own email is never shown.
 function viaSender(name) {
   const clean = String(name || '').replace(/[\r\n"<>,;:@\\]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60);
@@ -358,6 +371,8 @@ async function sendVerificationNoticeEmail(toEmail, firstName, caseId) {
 // Asks an employer or school to confirm one entry. Facts only, nothing sensitive requested. Replies go to
 // VERIFICATION_REPLY_TO (a mailbox staff read).
 async function sendEmployerVerificationEmail({ to, contactName, kind, candidateName, subject, detail, dates, attempt, authorizedOn = null, pdf = null, dob = null, priorNames = null, dobPending = false, confirmUrl = null }) {
+  candidateName = niceName(candidateName);
+  contactName = niceName(contactName);
   const isWork = kind === 'workHistory';
   const lines = [
     `${candidateName} has asked PreCheckd to confirm the following${isWork ? ' employment' : ' education'} ${isWork ? 'with your organization' : 'at your institution'}:`
@@ -391,6 +406,8 @@ async function sendEmployerVerificationEmail({ to, contactName, kind, candidateN
 // A candidate asked someone for a reference (src/services/referenceRequests.js). Goes to a third party, so it says who asked,
 // what happens to the answer, and how to stop these emails for good.
 async function sendReferenceRequestEmail({ to, toName, candidateName, message, url, stopUrl, reminder = false }) {
+  candidateName = niceName(candidateName);
+  toName = niceName(toName);
   const bodyHtml = `
     <p style="margin:0 0 6px;font-size:13px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#1B7F4B;">Reference request</p>
     <h1 style="margin:0 0 16px;font-size:22px;line-height:1.25;color:#1F2A2E;">${reminder ? 'A reminder: ' : ''}${escapeHtml(candidateName)} asked you for a reference</h1>
@@ -413,6 +430,8 @@ async function sendReferenceRequestEmail({ to, toName, candidateName, message, u
 // A candidate invited a recruiter to see their profile (src/services/profileInvites.js). Goes to a third party, so it says who
 // sent it, exactly what the recruiter will and will not see, and how to stop these emails for good.
 async function sendProfileInviteEmail({ to, toName, candidateName, message, url, stopUrl, code, existingAccount = false }) {
+  candidateName = niceName(candidateName);
+  toName = niceName(toName);
   const bodyHtml = `
     <p style="margin:0 0 6px;font-size:13px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#1B7F4B;">Profile invitation</p>
     <h1 style="margin:0 0 16px;font-size:22px;line-height:1.25;color:#1F2A2E;">${escapeHtml(candidateName)} invited you to see their verified profile</h1>
@@ -1056,6 +1075,7 @@ async function sendJobClosedEmail(recruiter, posting, { outcomeLabel, reasonLabe
 }
 
 module.exports = {
+  niceName,
   htmlToText,
   viaSender,
   brandedHtml,
