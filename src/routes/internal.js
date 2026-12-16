@@ -728,13 +728,13 @@ router.get('/invites', async (req, res) => {
     const recruiterBilling = require('../services/recruiterBilling');
     const rows = await FoundingInvite.find({}).sort({ createdAt: -1 }).limit(200);
     const taken = (await recruiterBilling.waveCounts())[1] || 0;
-    const fyList = await Recruiter.find({ 'billing.freeYear.status': { $in: ['ok', 'warned', 'ended'] } }).sort({ 'billing.freeYear.startedAt': -1 }).limit(120);
+    const fyList = await Recruiter.find({ 'billing.freeYear.status': { $in: ['ok', 'warned', 'awarded', 'ended'] } }).sort({ 'billing.freeYear.startedAt': -1 }).limit(120);
     const free = [];
     for (const r of fyList) {
       const fy = r.billing.freeYear;
       const c = fy.status === 'ended' ? null : await freeYear.countsFor(r);
-      free.push({ email: r.email, name: `${r.firstName} ${r.lastName || ''}`.trim(), status: fy.status, startedAt: fy.startedAt, trialEnd: fy.trialEnd, cureBy: fy.cureBy,
-        reason: fy.reason, endedReason: fy.endedReason, posted: c ? c.posted : null, maintained: c ? c.maintained : null });
+      free.push({ id: String(r._id), email: r.email, name: `${r.firstName} ${r.lastName || ''}`.trim(), status: fy.status, model: fy.model || null, startedAt: fy.startedAt, trialEnd: fy.trialEnd, cureBy: fy.cureBy,
+        awardedAt: fy.awardedAt, flaggedAt: fy.flaggedAt, reason: fy.reason, endedReason: fy.endedReason, posted: c ? c.posted : null, maintained: c ? c.maintained : null });
     }
     const row = (i) => ({ id: String(i._id), status: i.status, source: i.source, code: i.code, link: i.code ? invites.joinUrl(i.code) : '', note: i.note, name: i.name, email: i.email,
       company: i.company, about: i.about, createdAt: i.createdAt, redeemedAt: i.redeemedAt });

@@ -16,7 +16,7 @@
 <div class="sr-wrap">
   <a class="sr-back" href="/">&larr; Dashboard</a>
   <h1>Founding Invites</h1>
-  <p class="cr-meta">The invite-only free year: first 100 recruiters, a Stripe trial with a card on file, then $349 a year locked. <strong><%= taken %> of <%= size %></strong> spots taken (counted when someone starts checkout, and held 35 minutes).</p>
+  <p class="cr-meta">The invite-only founding offer: first 100 recruiters, a free first month (a Stripe trial with a card on file); posting 3 jobs adds a free year automatically; then $349 a year locked. <strong><%= taken %> of <%= size %></strong> spots taken (counted when someone starts checkout, and held 35 minutes).</p>
   <% if (notice === 'made' || notice === 'done') { %><div class="cr-note">Saved.</div><% } %>
   <% if (notice === 'closed') { %><div class="cr-note iv-bad">That one was already decided.</div><% } %>
 
@@ -55,16 +55,16 @@
   <h2>Free-year recruiters (<%= free.length %>)</h2>
   <% if (free.length) { %>
   <table class="iv">
-    <tr><th>Recruiter</th><th>Status</th><th>Started</th><th>Free until</th><th>Posted</th><th>Maintained</th><th>Notes</th></tr>
+    <tr><th>Recruiter</th><th>Status</th><th>Started</th><th>Free until</th><th>Posted</th><th>Open or filled</th><th>Notes</th></tr>
     <% free.forEach((f) => { %>
       <tr>
         <td><%= f.name %><br><span class="cr-meta"><%= f.email %></span></td>
-        <td class="<%= f.status === 'warned' ? 'iv-bad' : '' %>"><%= f.status %></td>
+        <td class="<%= f.status === 'warned' || f.flaggedAt ? 'iv-bad' : '' %>"><%= f.status %></td>
         <td><%= f.startedAt ? new Date(f.startedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '' %></td>
         <td><%= f.trialEnd ? new Date(f.trialEnd).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '' %></td>
         <td><%= f.posted === null ? '-' : f.posted + ' of 3' %></td>
-        <td><%= f.maintained === null ? '-' : f.maintained + ' (need 2)' %></td>
-        <td><% if (f.status === 'warned') { %>Fix by <%= new Date(f.cureBy).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) %> (<%= f.reason %>)<% } else if (f.status === 'ended') { %><%= f.endedReason %><% } %></td>
+        <td><%= f.maintained === null ? '-' : f.maintained + (f.model === 'award' ? '' : ' (need 2)') %></td>
+        <td><% if (f.flaggedAt) { %><strong>FLAG:</strong> no jobs open or filled soon after the award (<a href="/people/recruiter/<%= f.id %>">open their page</a>)<% } else if (f.status === 'awarded') { %>Year added <%= f.awardedAt ? new Date(f.awardedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '' %><% } else if (f.status === 'warned') { %>Fix by <%= new Date(f.cureBy).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) %> (<%= f.reason %>)<% } else if (f.status === 'ended') { %><%= f.endedReason %><% } %></td>
       </tr>
     <% }) %>
   </table>

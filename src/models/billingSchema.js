@@ -29,13 +29,18 @@ const billingSchema = new mongoose.Schema({
     lockedAt: { type: Date, default: null }
   },
   // Recruiters only: the invite-only free year (a Stripe trial). Set when the invite is used; see services/freeYear.js.
-  // status: ok = meeting the bar, warned = missed it and inside the 30-day cure window, ended = free year over
-  // (the card was charged early because the bar was missed, or the year simply ran out).
+  // model 'award' (from Dec 15): a free first month; posting 3 jobs adds a free year (status ok -> awarded). Records without
+  // `model` are on the older terms (the 3-in-30-days bar, then keep 2) and keep them: status ok = meeting the bar, warned =
+  // missed it and inside the 30-day cure window, ended = free year over (charged early, or the year simply ran out).
   freeYear: {
     inviteId: { type: mongoose.Schema.Types.ObjectId, default: null },
     startedAt: { type: Date, default: null },
     trialEnd: { type: Date, default: null },
-    status: { type: String, enum: [null, 'ok', 'warned', 'ended'], default: null },
+    model: { type: String, enum: [null, 'award'], default: null },
+    status: { type: String, enum: [null, 'ok', 'warned', 'awarded', 'ended'], default: null },
+    awardedAt: { type: Date, default: null },
+    flaggedAt: { type: Date, default: null },
+    flagReason: { type: String, default: null },
     postedMetAt: { type: Date, default: null },
     warnedAt: { type: Date, default: null },
     cureBy: { type: Date, default: null },

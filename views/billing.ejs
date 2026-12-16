@@ -50,7 +50,16 @@
         <% if (billing.cancelAtPeriodEnd) { %>It will end then and won't renew.<% } else { %>It renews automatically.<% } %></p>
       <% if (billing.founding && billing.founding.lockedAt && billing.founding.priceCents) { %><% if (billing.founding.locked) { %><p class="bl-meta">Founding recruiter: your price is locked at $<%= (billing.founding.priceCents / 100).toLocaleString('en-US') %>/year while you stay subscribed.</p><% } else { %><p class="bl-meta">Early Access: your first year was $<%= (billing.founding.priceCents / 100).toLocaleString('en-US') %>. After that it renews at the standard <%= annual %>/year.</p><% } %><% } %>
       <p class="bl-meta">Includes <%= limit %> open job postings at a time.</p>
-      <% if (freeYear) { %>
+      <% if (freeYear && freeYear.model === 'award') { %>
+        <div class="bl-banner bl-ok" style="margin-top:1rem;">
+          <% if (freeYear.awarded) { %>
+            <strong>Free founding year</strong> until <%= new Date(freeYear.trialEnd).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'America/New_York' }) %>, then $349 a year, locked in.
+          <% } else { %>
+            <strong>Free founding month</strong> until <%= new Date(freeYear.trialEnd).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'America/New_York' }) %>.<br>
+            Jobs posted: <%= freeYear.posted %> of <%= freeYear.postedTarget %>. Post <%= freeYear.postedTarget %> real jobs and we add a full free year. If not, your card is charged $349 on that date and your paid year starts.
+          <% } %>
+        </div>
+      <% } else if (freeYear) { %>
         <div class="bl-banner <%= freeYear.status === 'warned' ? 'bl-warn' : 'bl-ok' %>" style="margin-top:1rem;">
           <strong>Free founding year</strong> until <%= new Date(freeYear.trialEnd).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) %>, then $349 a year, locked in.<br>
           Jobs posted: <%= freeYear.posted %> of <%= freeYear.postedTarget %><% if (!freeYear.postedMet && freeYear.postByDate) { %> (by <%= new Date(freeYear.postByDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) %>)<% } %>.
@@ -65,14 +74,14 @@
       <% if (invite) { %>
         <div class="bl-plan bl-hero" style="text-align:left;">
           <span class="bl-special" style="background:#F5C518;color:#1F363C;">Founding invite</span>
-          <div class="bl-now" style="margin-top:.6rem;">Free <small>for your first year</small></div>
-          <p class="bl-meta" style="color:#F2F4F3;">Then $349 a year, locked in for as long as you stay a member. Cancel any time during the free year and you won't be charged.</p>
+          <div class="bl-now" style="margin-top:.6rem;">Free <small>for your first month</small></div>
+          <p class="bl-meta" style="color:#F2F4F3;">Post 3 real jobs and we add a full free year. Then $349 a year, locked in for as long as you stay a member.</p>
           <ul class="bl-meta" style="padding-left:1.2rem;line-height:1.55;">
-            <li>A card is required to start. Nothing is charged during the free year.</li>
-            <li>Post at least 3 real jobs in your first 30 days, then keep at least 2 going. A job counts while it is open, or for 30 days after it closes as filled.</li>
-            <li>If that slips, we email you first and give you 30 days to fix it. If it is still not fixed, your card is charged $349 and your paid year starts.</li>
+            <li>A card is required to start. Nothing is charged during your free time.</li>
+            <li>Post 3 real jobs in your first month and a full free year is added (13 months free in all).</li>
+            <li>If you don't, your card is charged $349 when the month ends and your paid year starts. Cancel before then and you won't be charged.</li>
           </ul>
-          <form method="POST" action="/billing/checkout"><input type="hidden" name="interval" value="annual"><input type="hidden" name="invite" value="1"><button class="bl-btn" type="submit">Start my free year</button></form>
+          <form method="POST" action="/billing/checkout"><input type="hidden" name="interval" value="annual"><input type="hidden" name="invite" value="1"><button class="bl-btn" type="submit">Start my free month</button></form>
         </div>
       <% } else { %>
       <div class="bl-plans">

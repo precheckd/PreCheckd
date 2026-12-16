@@ -33,13 +33,15 @@ function candidateFreeYearOn() {
 }
 
 // Four steps, 1,000 recruiters in all. Steps 1-2 are the FOUNDERS (first 250): $349 a year, locked for as long as they stay
-// subscribed. Step 1 is INVITE ONLY (Kent, Nov 21): the first 100 get their first year free (a Stripe trial, card on file)
-// and only through a personal invite code, so the public sees $349 from day one (step 2). Steps 3-4 are EARLY ACCESS: a
+// subscribed. Step 1 is INVITE ONLY (Kent, Nov 21): the first 100 get a free first MONTH (a Stripe trial, card on file) and a
+// free YEAR added when their third job goes live (Dec 15; services/freeYear.js), only through a personal invite code, so
+// the public sees $349 from day one (step 2). Steps 3-4 are EARLY ACCESS: a
 // lower first-year price (the standard annual price with a one-time discount in Stripe), then they renew at the standard
 // price. Nothing is locked for them.
 const FREE_YEAR_DAYS = 365;
+const FIRST_MONTH_DAYS = 30;
 const WAVES = [
-  { wave: 1, size: 100, plan: 'founding_2', locked: true, label: 'Founding', inviteOnly: true, freeDays: FREE_YEAR_DAYS },
+  { wave: 1, size: 100, plan: 'founding_2', locked: true, label: 'Founding', inviteOnly: true, freeDays: FIRST_MONTH_DAYS },
   { wave: 2, size: 150, plan: 'founding_2', locked: true, label: 'Founding' },
   { wave: 3, size: 250, plan: 'recruiter_annual', introCents: 44900, locked: false, label: 'Early Access' },
   { wave: 4, size: 500, plan: 'recruiter_annual', introCents: 54900, locked: false, label: 'Early Access' },
@@ -146,4 +148,4 @@ function chooseCandidatePlan({ interval, foundingSpotsLeft, alreadyFounding, had
   return { plan, founding, feeDue, freeYear };
 }
 
-module.exports = { FREE_YEAR_DAYS, CREDITS_PER_PACK, MAX_PACKS_AT_ONCE, SLOT_TIERS, tierOfPriceKey, PLANS, WAVES, FOUNDING_CANDIDATES, CANDIDATE_FREE_DAYS, candidateFreeYearOn, chooseCandidatePlan, RESERVE_MINUTES, BASE_OPEN_POSTINGS, waveStatus, choosePlan, ensurePrice, ensureCoupon, clearCache, waveCents };
+module.exports = { FREE_YEAR_DAYS, FIRST_MONTH_DAYS, CREDITS_PER_PACK, MAX_PACKS_AT_ONCE, SLOT_TIERS, tierOfPriceKey, PLANS, WAVES, FOUNDING_CANDIDATES, CANDIDATE_FREE_DAYS, candidateFreeYearOn, chooseCandidatePlan, RESERVE_MINUTES, BASE_OPEN_POSTINGS, waveStatus, choosePlan, ensurePrice, ensureCoupon, clearCache, waveCents };

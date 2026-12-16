@@ -26,10 +26,10 @@ const secs = (d) => Math.floor(d.getTime() / 1000);
     assert.strictEqual(plans.waveStatus({ 2: 140 }).spotsLeft, 10);
     // An invite holder gets step 1: free for 365 days, then the locked $349.
     const w1 = plans.waveStatus({}, { invite: true });
-    assert.strictEqual(w1.wave, 1); assert.strictEqual(w1.plan, 'founding_2'); assert.strictEqual(w1.priceCents, 34900); assert.strictEqual(w1.spotsLeft, 100); assert.strictEqual(w1.freeDays, 365); assert.strictEqual(w1.locked, true);
+    assert.strictEqual(w1.wave, 1); assert.strictEqual(w1.plan, 'founding_2'); assert.strictEqual(w1.priceCents, 34900); assert.strictEqual(w1.spotsLeft, 100); assert.strictEqual(w1.freeDays, 30); assert.strictEqual(w1.locked, true);
     assert.strictEqual(plans.waveStatus({ 1: 99 }, { invite: true }).spotsLeft, 1);
     assert.strictEqual(plans.waveStatus({ 1: 100 }, { invite: true }).wave, 2); // invite pool full: nothing special left
-    assert.deepStrictEqual(plans.choosePlan({ interval: 'annual', status: w1, hadFounding: false }), { plan: 'founding_2', wave: 1, freeDays: 365, locked: true });
+    assert.deepStrictEqual(plans.choosePlan({ interval: 'annual', status: w1, hadFounding: false }), { plan: 'founding_2', wave: 1, freeDays: 30, locked: true });
     const w3 = plans.waveStatus({ 1: 100, 2: 150, 3: 5 });
     assert.strictEqual(w3.wave, 3); assert.strictEqual(w3.priceCents, 44900); assert.strictEqual(w3.standardCents, 199900); assert.strictEqual(w3.spotsLeft, 245); assert.strictEqual(w3.locked, false); assert.strictEqual(w3.label, 'Early Access');
     const w4 = plans.waveStatus({ 1: 100, 2: 150, 3: 250 });

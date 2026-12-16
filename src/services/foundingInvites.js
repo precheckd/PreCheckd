@@ -100,10 +100,10 @@ function inviteNotice(code) {
     subject: 'Your PreCheckd founding invite',
     headline: 'You are invited to be a founding recruiter',
     paragraphs: [
-      'Thanks for asking. We saved you one of the first 100 founding spots: your first year is free. After that it is $349 a year, renewing each year unless you cancel (we email you before it renews), and that price stays locked for as long as you remain a member.',
-      'A card is required to start. You will not be charged during the free year as long as you keep up the terms of the deal, which are on the page the link opens. Your invite works once, and your code is ' + code + '.',
+      'Thanks for asking. We saved you one of the first 100 founding spots: your first month is free, and when you post 3 real jobs we add a full free year. After that it is $349 a year, renewing each year unless you cancel (we email you before it renews), and that price stays locked for as long as you remain a member.',
+      'A card is required to start. You will not be charged during your free time. If you do not post 3 jobs in the first month, your card is charged $349 when it ends; the terms are on the page the link opens. Your invite works once, and your code is ' + code + '.',
     ],
-    button: 'Claim my founding year',
+    button: 'Claim my founding spot',
     url: joinUrl(code),
   };
 }
