@@ -528,7 +528,7 @@ router.post('/save-profile-details', async (req, res) => {
     }
 
     candidate.bio = bio && bio.trim() ? bio.trim().slice(0, 1000) : null;
-    candidate.workHistory = Array.isArray(workHistory) ? workHistory : [];
+    candidate.workHistory = require('../services/jobClaims').guardSubmitted(workHistory, candidate.workHistory);
     candidate.educationHistory = Array.isArray(educationHistory) ? educationHistory : [];
     {
       // A date of birth is needed only to find a school record, so it is asked only when a degree is listed.

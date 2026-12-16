@@ -932,6 +932,7 @@ router.get('/verification-cases/:id', async (req, res) => {
     const school = c.schoolId ? await require('../models/School').findById(c.schoolId).catch(() => null) : null;
     res.render('internal-verification-case', {
       c, candidate, school, messages, day: vc.dayOf(c), action: vc.nextAction(c), openDay: vc.OPEN_DAY,
+      isFreeMailContact: require('../services/jobContacts').isFreeMail(c.contact && c.contact.email),
       outcomes: vc.OUTCOMES, notice: req.query.notice || null,
       notes: staffNotes.asItems(await staffNotes.forSubject('candidate', c.candidateId, { caseId: c._id })),
       noteKinds: staffNotes.KINDS, noteOutcomes: staffNotes.OUTCOMES,
@@ -990,6 +991,7 @@ router.post('/verification-cases/:id/:action', async (req, res) => {
       switch (req.params.action) {
         case 'contact': await vc.saveContact(c, { name: req.body.contactName, email: req.body.contactEmail, phone: req.body.contactPhone }); return back('saved');
         case 'confirm-contact': await vc.confirmContact(c); return back('saved');
+        case 'approve-claims': await vc.approveClaims(c); return back('claimsapproved');
         case 'call': await vc.logCall(c, req.body.outcome); return back('logged');
         case 'note': await staffNotes.add({ subjectType: 'candidate', subjectId: c.candidateId, caseId: c._id, kind: 'note', text: req.body.note }); return back('noted');
         case 'open': await vc.openNow(c); return back('opened');

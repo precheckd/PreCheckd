@@ -18,6 +18,19 @@ const workHistorySchema = new mongoose.Schema({
     name: { type: String, default: '' },
     email: { type: String, default: '' },
     phone: { type: String, default: '' },
+    // The candidate says this contact was their manager. Only then are the claims below sent to them.
+    isManager: { type: Boolean, default: false },
+  },
+  // Up to 3 short things the candidate wants their manager to confirm (a number, a result). confirmedAt is set only
+  // when the manager answered "accurate" and staff approved it (services/jobClaims.js). Editing the text makes a new
+  // claim, so a confirmation never carries over to different words.
+  claims: {
+    type: [new mongoose.Schema({
+      text: { type: String, required: true },
+      confirmedAt: { type: Date, default: null },
+      personalEmail: { type: Boolean, default: false },
+    })],
+    default: [],
   },
 }, { _id: false });
 

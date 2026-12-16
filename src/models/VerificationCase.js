@@ -43,6 +43,16 @@ const verificationCaseSchema = new mongoose.Schema({
     referenceWilling: { type: Boolean, default: null },
     answeredAt: { type: Date, default: null }
   },
+  // Work cases only. The claims the candidate asked their manager to confirm, frozen when the case started. claimId points
+  // at the claim on the candidate's job entry. answer is what the manager picked on the confirm page; approvedAt is set when
+  // staff approve a claim the manager called accurate (services/jobClaims.js), and only then does it show to recruiters.
+  claims: [{
+    _id: false,
+    claimId: { type: mongoose.Schema.Types.ObjectId, required: true },
+    text: { type: String, required: true },
+    answer: { type: String, enum: [null, 'accurate', 'not_accurate', 'cannot'], default: null },
+    approvedAt: { type: Date, default: null }
+  }],
   // What the candidate authorized, as it stood when the case started.
   authorization: { version: { type: Number, default: null }, typedName: { type: String, default: null }, acceptedAt: { type: Date, default: null } },
   status: { type: String, enum: ['outreach', 'with_candidate', 'verified', 'unable'], default: 'outreach', index: true },

@@ -49,6 +49,20 @@
       <input type="text" name="correctedDates" maxlength="200" placeholder="The correct dates (if different)">
     </div>
     <label class="jf-choice"><input type="radio" name="answer" value="cannot"> I can't confirm this</label>
+    <% if (info.claims && info.claims.length) { %>
+      <div id="jf-claims" style="margin-top:1.2rem;">
+        <p><strong style="color:#F2F4F3;">Can you also confirm these?</strong> <%= info.name %> says these are true of their time in this job. Please check each one you can speak to. Skip any you are not sure about.</p>
+        <% info.claims.forEach(function (text, i) { %>
+          <div style="background:#1F363C;border:1px solid #3B5860;border-radius:8px;padding:0.8rem 1rem;margin-bottom:0.6rem;">
+            <div style="color:#F2F4F3;font-weight:600;margin-bottom:0.5rem;"><%= text %></div>
+            <label style="margin-right:1rem;white-space:nowrap;"><input type="radio" name="claim_<%= i %>" value="accurate" style="accent-color:#2ECC71;"> Accurate</label>
+            <label style="margin-right:1rem;white-space:nowrap;"><input type="radio" name="claim_<%= i %>" value="not_accurate" style="accent-color:#2ECC71;"> Not accurate</label>
+            <label style="white-space:nowrap;"><input type="radio" name="claim_<%= i %>" value="cannot" style="accent-color:#2ECC71;"> Can't confirm</label>
+          </div>
+        <% }); %>
+        <p class="jf-small">Recruiters will see only that a former manager confirmed a point. We never show your name for it.</p>
+      </div>
+    <% } %>
     <% if (info.wantsReference) { %>
       <p style="margin-top:1rem;"><strong style="color:#F2F4F3;">One more question.</strong> The person also asked whether you would be willing to be a reference for them. Answering yes only records it for them and for us; nothing is shown publicly.</p>
       <label class="jf-choice"><input type="radio" name="referenceWilling" value="yes"> Yes, I would be willing</label>
@@ -70,7 +84,10 @@
     });
     <% } %>
     document.querySelectorAll('input[name=answer]').forEach(function (r) {
-      r.addEventListener('change', function () { document.getElementById('jf-more').hidden = r.value !== 'different'; });
+      r.addEventListener('change', function () {
+        document.getElementById('jf-more').hidden = r.value !== 'different';
+        var cl = document.getElementById('jf-claims'); if (cl) cl.hidden = r.value === 'cannot';
+      });
     });
   </script>
 <% } %>

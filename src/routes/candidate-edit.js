@@ -386,7 +386,9 @@ router.post('/:slug/edit', upload.fields([
       }
     }
 
-    candidate.workHistory = mergeEntries(submittedWorkHistory, candidate.workHistory, ['jobTitle', 'employerName', 'startDate']);
+    // A new job never brings its own contact or claims (they are set on the job-contacts page); a matched one keeps what is saved.
+    candidate.workHistory = require('../services/jobClaims').guardSubmitted(
+      mergeEntries(submittedWorkHistory, candidate.workHistory, ['jobTitle', 'employerName', 'startDate']), candidate.workHistory);
     candidate.educationHistory = mergeEducation(submittedEducationHistory, candidate.educationHistory);
     {
       const educationDob = require('../services/educationDob');

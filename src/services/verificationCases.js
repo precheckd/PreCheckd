@@ -119,6 +119,7 @@ async function start(candidate, category, index, contact = {}, opts = {}) {
     candidateId: candidate._id, category, subject: snap.subject, detail: snap.detail, dates: snap.dates,
     contact: contactOut, contactStatus, schoolId,
     wantsReference: category === 'workHistory' && Boolean(entry && entry.contactChoice === 'verify_reference'),
+    claims: category === 'workHistory' ? require('./jobClaims').forCase(entry, fromCandidate) : [],
     authorization: { version: authz.version || null, typedName: authz.typedName || null, acceptedAt: authz.acceptedAt || null },
     status: 'outreach', startedAt: new Date(),
     steps: SCHEDULE.map((s) => ({ ...s, doneAt: null, note: '' }))
@@ -127,6 +128,7 @@ async function start(candidate, category, index, contact = {}, opts = {}) {
   if (fromCandidate) {
     logLine(c, `Contact came from the candidate (${c.contact.email})${require('./jobContacts').isFreeMail(c.contact.email) ? ': heads up, this is a personal email address, not a work one' : ''}`);
     if (c.wantsReference) logLine(c, 'Candidate also asked us to ask whether this contact would be a reference');
+    if ((c.claims || []).length) logLine(c, `Candidate says this contact was their manager and asked them to confirm ${c.claims.length} claim${c.claims.length === 1 ? '' : 's'}`);
   }
   await toCandidate(c, TEXT.start(c), { email: !opts.quietEmail });
   await sendDueEmails(c, Date.now(), candidate); // the first email goes out now, not tomorrow
@@ -248,7 +250,7 @@ async function answerManager(token, body, { now = new Date() } = {}) {
   const c = await VerificationCase.findById(id).catch(() => null);
   if (!c || c.category !== 'workHistory') return { found: false };
   const cand = await Candidate.findById(c.candidateId);
-  const info = { name: cand ? `${cand.firstName} ${cand.lastName || ''}`.trim() : 'A PreCheckd member', title: c.detail, employer: c.subject, dates: c.dates, wantsReference: Boolean(c.wantsReference), contactName: (c.contact && c.contact.name) || '' };
+  const info = { name: cand ? `${cand.firstName} ${cand.lastName || ''}`.trim() : 'A PreCheckd member', title: c.detail, employer: c.subject, dates: c.dates, wantsReference: Boolean(c.wantsReference), contactName: (c.contact && c.contact.name) || '', claims: (c.claims || []).map((x) => x.text) };
   if (['verified', 'unable'].includes(c.status)) return { found: true, closed: true, info };
   if (c.managerAnswer && c.managerAnswer.answeredAt) return { found: true, already: true, info };
   if (body === undefined) return { found: true, info };
@@ -264,9 +266,16 @@ async function answerManager(token, body, { now = new Date() } = {}) {
     if (chk.error) return { found: true, needsAnswer: true, error: chk.error, info };
     if (!chk.empty) refInput = chk;
   }
+  // Per-claim answers (only when the contact could confirm the job; unanswered claims stay unanswered).
+  let claimLog = '';
+  if (answer !== 'cannot' && (c.claims || []).length) {
+    const got = require('./jobClaims').parseAnswers(c, body);
+    got.forEach((g) => { c.claims[g.i].answer = g.answer; });
+    if (got.length) claimLog = `; claims: ${got.map((g) => `${g.answer === 'accurate' ? 'accurate' : g.answer === 'not_accurate' ? 'not accurate' : 'cannot confirm'}`).join(', ')} (${got.length} of ${c.claims.length} answered)`;
+  }
   c.managerAnswer = { answer, correctedTitle: answer === 'different' ? correctedTitle : '', correctedDates: answer === 'different' ? correctedDates : '', referenceWilling: ref, answeredAt: now };
   if (answer !== 'cannot') c.contactStatus = 'confirmed';
-  logLine(c, `The contact answered on the confirm page: ${answer === 'accurate' ? 'accurate' : answer === 'different' ? `different (${[correctedTitle && `title: ${correctedTitle}`, correctedDates && `dates: ${correctedDates}`].filter(Boolean).join('; ')})` : 'cannot confirm'}${ref === true ? '; willing to be a reference' : ref === false ? '; not willing to be a reference' : ''}`);
+  logLine(c, `The contact answered on the confirm page: ${answer === 'accurate' ? 'accurate' : answer === 'different' ? `different (${[correctedTitle && `title: ${correctedTitle}`, correctedDates && `dates: ${correctedDates}`].filter(Boolean).join('; ')})` : 'cannot confirm'}${ref === true ? '; willing to be a reference' : ref === false ? '; not willing to be a reference' : ''}${claimLog}`);
   await c.save();
   try {
     await require('./emailService').sendStaffAlertEmail({
@@ -290,6 +299,19 @@ async function answerManager(token, body, { now = new Date() } = {}) {
 }
 
 // ---- staff actions -----------------------------------------------------
+
+// Staff approve the claims the manager called accurate. Only then do recruiters see them ("Confirmed by former manager").
+async function approveClaims(c) {
+  if (!(c.claims || []).some((x) => x.answer === 'accurate' && !x.approvedAt)) throw fail('invalid', 'No claims are waiting for approval');
+  const cand = await Candidate.findById(c.candidateId);
+  if (!cand) throw fail('invalid', 'Candidate not found');
+  const personalEmail = require('./jobContacts').isFreeMail(c.contact && c.contact.email);
+  const r = await require('./jobClaims').approve(c, cand, { personalEmail });
+  if (r.approved) { await cand.save(); c.markModified('claims'); }
+  logLine(c, `Approved ${r.approved} claim${r.approved === 1 ? '' : 's'} for recruiters${r.skipped ? `; ${r.skipped} skipped because the candidate changed the words` : ''}${personalEmail && r.approved ? ' (answered from a personal email address)' : ''}`);
+  await c.save();
+  return r;
+}
 
 const OUTCOMES = { reached: 'Reached someone', voicemail: 'Left a voicemail', none: 'No answer', wrong: 'Wrong or dead number' };
 
@@ -524,4 +546,4 @@ async function sendDigest() {
 
 module.exports = {
   confirmToken, confirmUrlFor, caseIdFromToken, answerManager,
-  confirmContact, addressBounced, MAX_FILES_PER_MESSAGE, MAX_FILES_PER_CASE, keepFilesDays, retentionPhrase, setLegalHold, sniff, fileFor, deleteFile, purgeOldFiles, OPEN_DAY, SCHEDULE, OUTCOMES, TEXT, start, saveContact, dayOf, dueSteps, nextAction, sendDueEmails, runDue, logCall, note, openNow, staffReply, resolve, thread, candidateReply, inboxRows, digestSummary, sendDigest };
+  approveClaims, confirmContact, addressBounced, MAX_FILES_PER_MESSAGE, MAX_FILES_PER_CASE, keepFilesDays, retentionPhrase, setLegalHold, sniff, fileFor, deleteFile, purgeOldFiles, OPEN_DAY, SCHEDULE, OUTCOMES, TEXT, start, saveContact, dayOf, dueSteps, nextAction, sendDueEmails, runDue, logCall, note, openNow, staffReply, resolve, thread, candidateReply, inboxRows, digestSummary, sendDigest };

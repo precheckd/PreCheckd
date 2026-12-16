@@ -259,6 +259,9 @@
           <div class="detail-title"><%= job.jobTitle %></div>
           <div class="detail-sub"><%= job.employerName %></div>
           <div class="detail-dates"><%= job.startDate %> — <%= job.endDate || 'Present' %></div>
+          <% (job.claims || []).filter(function (cl) { return cl.confirmedAt; }).forEach(function (cl) { %>
+            <div class="detail-sub" style="margin-top:0.35rem;">&#10003; <%= cl.text %> <span style="display:inline-block;margin-left:0.3rem;background:#1F4A37;border:1px solid #4ADE80;color:#CFF5DD;border-radius:999px;padding:0 0.5rem;font-size:0.75rem;">Confirmed by former manager<%= cl.personalEmail ? ' (personal email)' : '' %></span></div>
+          <% }); %>
         </div>
       <% }); %>
     </div>

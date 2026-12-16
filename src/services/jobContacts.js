@@ -34,7 +34,7 @@ const fingerprint = (j) => [j.employerName, j.jobTitle, j.startDate].map((x) => 
 
 const clip = (v, n) => String(v || '').trim().replace(/\s+/g, ' ').slice(0, n);
 
-// form: { jobs: [{ fp, choice, name, email, phone }] } (or the flat keys the page posts, see parseForm).
+// form: { jobs: [{ fp, choice, name, email, phone, isManager, claims }] } (or the flat keys the page posts, see parseForm).
 // Returns { error } or { changed }, and applies the answers to the candidate's entries (does not save).
 function apply(candidate, rows) {
   const jobs = candidate.workHistory || [];
@@ -52,8 +52,12 @@ function apply(candidate, rows) {
       if (own && email === own) return { error: 'That is your own email. Enter the manager\'s or HR contact\'s work email instead.' };
     }
     const keep = choice !== 'hold' && choice !== null;
+    if (Array.isArray(r.claims)) {
+      const res = require('./jobClaims').applyClaims(job, r.claims);
+      if (res.error) return { error: res.error };
+    }
     job.contactChoice = choice;
-    job.manager = { name: keep ? name : '', email: keep ? email : '', phone: keep ? phone : '' };
+    job.manager = { name: keep ? name : '', email: keep ? email : '', phone: keep ? phone : '', isManager: Boolean(keep && email && r.isManager) };
     changed += 1;
   }
   if (changed && typeof candidate.markModified === 'function') candidate.markModified('workHistory');
@@ -65,7 +69,8 @@ function parseForm(body) {
   const rows = [];
   for (let i = 0; i < 100; i += 1) {
     if (body[`job_${i}_fp`] === undefined) break;
-    rows.push({ fp: body[`job_${i}_fp`], choice: body[`job_${i}_choice`] || null, name: body[`job_${i}_name`], email: body[`job_${i}_email`], phone: body[`job_${i}_phone`] });
+    const claims = [0, 1, 2].map((k) => body[`job_${i}_claim_${k}`]).filter((t) => t !== undefined);
+    rows.push({ fp: body[`job_${i}_fp`], choice: body[`job_${i}_choice`] || null, name: body[`job_${i}_name`], email: body[`job_${i}_email`], phone: body[`job_${i}_phone`], isManager: Boolean(body[`job_${i}_ismgr`]), claims: claims.length ? claims : undefined });
   }
   return rows;
 }

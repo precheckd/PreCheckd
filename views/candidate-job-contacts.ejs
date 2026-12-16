@@ -33,6 +33,12 @@
   .jc-fields input { background: #1F363C; border: 1px solid #3B5860; border-radius: 6px; padding: 0.55rem 0.7rem; color: #F2F4F3; font-size: 0.95rem; font-family: inherit; }
   .jc-fields input:focus { outline: 2px solid #4ADE80; outline-offset: 1px; }
   .jc-fields-note { grid-column: 1 / -1; color: #8FA6AC; font-size: 0.82rem; }
+  .jc-mgr { grid-column: 1 / -1; flex-direction: row !important; align-items: center; gap: 0.5rem !important; color: #F2F4F3 !important; font-size: 0.95rem !important; }
+  .jc-mgr input { accent-color: #2ECC71; width: 1.05rem; height: 1.05rem; }
+  .jc-claim { display: block; width: 100%; margin-top: 0.5rem; background: #1F363C; border: 1px solid #3B5860; border-radius: 6px; padding: 0.55rem 0.7rem; color: #F2F4F3; font-size: 0.95rem; font-family: inherit; }
+  .jc-claim:focus { outline: 2px solid #4ADE80; outline-offset: 1px; }
+  .jc-claim-status { color: #8FA6AC; font-size: 0.82rem; margin-top: 0.2rem; }
+  .jc-claim-status.ok { color: #4ADE80; font-weight: 600; }
   .jc-holdnote { margin-top: 1rem; color: #FFB3B3; font-size: 0.9rem; }
   .jc-actions { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; margin: 1.5rem 0 3rem; }
   .jc-save { background: #2ECC71; color: #10261A; border: 0; border-radius: 6px; padding: 0.7rem 1.6rem; font-weight: 700; font-size: 1rem; cursor: pointer; }
@@ -82,9 +88,10 @@
     <form method="POST" action="/candidate/<%= candidate.slug %>/job-contacts">
       <% open.forEach(function (job, n) {
            const fp = fingerprint(job);
-           const p = pst && pst['job_' + n + '_fp'] !== undefined ? { choice: pst['job_' + n + '_choice'] || null, name: pst['job_' + n + '_name'] || '', email: pst['job_' + n + '_email'] || '', phone: pst['job_' + n + '_phone'] || '' } : null;
+           const p = pst && pst['job_' + n + '_fp'] !== undefined ? { choice: pst['job_' + n + '_choice'] || null, name: pst['job_' + n + '_name'] || '', email: pst['job_' + n + '_email'] || '', phone: pst['job_' + n + '_phone'] || '', isManager: Boolean(pst['job_' + n + '_ismgr']), claims: [0, 1, 2].map(function (k) { return pst['job_' + n + '_claim_' + k] || ''; }) } : null;
            const choice = p ? p.choice : job.contactChoice;
            const m = p ? p : (job.manager || {});
+           const claimRows = p ? p.claims.map(function (t) { return { text: t }; }) : (job.claims || []);
       %>
       <div class="jc-job" data-job>
         <input type="hidden" name="job_<%= n %>_fp" value="<%= fp %>">
@@ -108,7 +115,15 @@
           <label>Name<input name="job_<%= n %>_name" maxlength="120" value="<%= m.name || '' %>" placeholder="Manager, HR contact or coworker" autocomplete="off"></label>
           <label>Work email<input name="job_<%= n %>_email" type="email" maxlength="200" value="<%= m.email || '' %>" placeholder="name@company.com" autocomplete="off"></label>
           <label>Phone (optional)<input name="job_<%= n %>_phone" maxlength="40" value="<%= m.phone || '' %>" placeholder="Best number to reach them" autocomplete="off"></label>
+          <label class="jc-mgr"><input type="checkbox" name="job_<%= n %>_ismgr" value="1" <%= m.isManager ? 'checked' : '' %>> This person was my manager</label>
           <div class="jc-fields-note">Use their work email, not a personal one. We only ask them to confirm your title and dates, and we never show their name or details on your page. If you leave this blank, we verify the job by hand.</div>
+        </div>
+        <div class="jc-claims" data-claims <%= choice === 'hold' ? 'hidden' : '' %>>
+          <p class="jc-hint" style="margin-top:1rem;">Optional: up to 3 things you want your manager to confirm, like a number or a result. Only asked if you checked &ldquo;This person was my manager&rdquo; above.</p>
+          <% [0, 1, 2].forEach(function (k) { const cl = claimRows[k] || {}; %>
+            <input class="jc-claim" name="job_<%= n %>_claim_<%= k %>" maxlength="200" value="<%= cl.text || '' %>" placeholder="<%= k === 0 ? 'Example: Hit 128% of quota in 2023' : '' %>" autocomplete="off">
+            <% if (cl.confirmedAt) { %><div class="jc-claim-status ok">Confirmed by your former manager</div><% } else if (cl.text && !p) { %><div class="jc-claim-status">Not confirmed yet. If you change the words, it will need confirming again.</div><% } %>
+          <% }); %>
         </div>
         <div class="jc-holdnote" data-holdnote <%= choice === 'hold' ? '' : 'hidden' %>>We will not contact anyone at <%= job.employerName %> until you change this. This job stays unverified.</div>
       </div>
@@ -123,12 +138,12 @@
 </div>
 <script>
   document.querySelectorAll('[data-job]').forEach(function (box) {
-    var fields = box.querySelector('[data-fields]'), note = box.querySelector('[data-holdnote]');
+    var fields = box.querySelector('[data-fields]'), note = box.querySelector('[data-holdnote]'), claims = box.querySelector('[data-claims]');
     box.querySelectorAll('input[type=radio]').forEach(function (r) {
       r.addEventListener('change', function () {
         box.querySelectorAll('.jc-card').forEach(function (c) { c.classList.toggle('is-selected', c.contains(r) && r.checked); });
         var hold = r.value === 'hold';
-        fields.hidden = hold; note.hidden = !hold;
+        fields.hidden = hold; note.hidden = !hold; if (claims) claims.hidden = hold;
       });
     });
   });

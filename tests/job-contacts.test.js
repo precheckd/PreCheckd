@@ -43,7 +43,7 @@ const mkCand = (jobs, extra = {}) => new Candidate({ firstName: 'Ann', lastName:
     const r = jc.apply(c, [{ fp, choice: 'verify_reference', name: ' Pat  Boss ', email: 'Pat@Acme.test', phone: '555-0100' }]);
     assert.strictEqual(r.changed, 1);
     assert.strictEqual(c.workHistory[0].contactChoice, 'verify_reference');
-    assert.deepStrictEqual({ ...c.workHistory[0].manager.toObject() }, { name: 'Pat Boss', email: 'pat@acme.test', phone: '555-0100' });
+    assert.deepStrictEqual({ ...c.workHistory[0].manager.toObject() }, { name: 'Pat Boss', email: 'pat@acme.test', phone: '555-0100', isManager: false });
     assert.strictEqual(c.workHistory[1].contactChoice, null);
   });
 

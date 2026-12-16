@@ -27,7 +27,7 @@
   <a class="vc-back" href="/verification-cases">&larr; All cases</a>
   <h1><%= c.category === 'workHistory' ? 'Employment' : 'Education' %>: <%= c.subject %></h1>
   <p class="vc-sub"><%= candidate ? candidate.firstName + ' ' + (candidate.lastName || '') : 'Unknown candidate' %> &middot; <%= c.detail %> &middot; <%= c.dates %> &middot; day <%= day %> &middot; <%= c.status === 'outreach' ? 'contacting them' : c.status === 'with_candidate' ? 'with the candidate' : c.status === 'verified' ? 'verified' : 'unable to verify' %></p>
-  <% if (notice) { %><div class="vc-note" style="margin-top:0.8rem;"><%= ({ saved: 'Contact saved.', logged: 'Call logged.', noted: 'Note added.', opened: 'Opened to the candidate.', sent: 'Message sent.', closed: 'Case closed and the candidate was told.', filedeleted: 'File deleted.', held: 'Legal hold on. Files on this case will not be auto-deleted.', released: 'Legal hold released.', bad_email: 'That email does not look right.', invalid: 'Pick or write something first.', empty: 'Write a message first.' })[notice] || '' %></div><% } %>
+  <% if (notice) { %><div class="vc-note" style="margin-top:0.8rem;"><%= ({ saved: 'Contact saved.', logged: 'Call logged.', noted: 'Note added.', opened: 'Opened to the candidate.', sent: 'Message sent.', closed: 'Case closed and the candidate was told.', claimsapproved: 'Claims approved. Recruiters will see them as confirmed by the former manager.', filedeleted: 'File deleted.', held: 'Legal hold on. Files on this case will not be auto-deleted.', released: 'Legal hold released.', bad_email: 'That email does not look right.', invalid: 'Pick or write something first.', empty: 'Write a message first.' })[notice] || '' %></div><% } %>
 
   <div class="vc-card" style="margin-top:1rem;">
     <div class="vc-next <%= action.kind %>"><%= action.label %></div>
@@ -87,6 +87,22 @@
       <button class="vc-btn" type="submit">Open to the candidate now (skip waiting for day <%= openDay %>)</button>
     </form>
     <% } %>
+  </div>
+  <% } %>
+
+  <% if ((c.claims || []).length) { %>
+  <div class="vc-card">
+    <h2>Claims the candidate asked their manager to confirm</h2>
+    <p class="vc-sub">The candidate says this contact was their manager. Recruiters see a claim only after the manager answers "accurate" and you approve it. They see "Confirmed by former manager", never the name.<%= isFreeMailContact ? ' This answer came from a personal email address, not a work one, so the badge will say so.' : '' %></p>
+    <table class="vc-steps">
+      <% c.claims.forEach((cl) => { %>
+        <tr><td><%= cl.text %></td><td><strong><%= cl.approvedAt ? 'Approved' : cl.answer === 'accurate' ? 'Manager: accurate (waiting for you)' : cl.answer === 'not_accurate' ? 'Manager: NOT accurate' : cl.answer === 'cannot' ? 'Manager: can\'t confirm' : 'No answer yet' %></strong></td></tr>
+      <% }) %>
+    </table>
+    <% if (c.claims.some((x) => x.answer === 'accurate' && !x.approvedAt)) { %>
+    <form method="POST" action="/verification-cases/<%= c._id %>/approve-claims" style="margin-top:0.6rem;"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="vc-btn solid" type="submit">Approve the claims marked accurate</button></form>
+    <% } %>
+    <% if (c.claims.some((x) => x.answer === 'not_accurate')) { %><p class="vc-sub" style="margin-top:0.6rem;color:#B7391F;">The manager said at least one claim is not accurate. Read the case log and consider a note on the candidate before you verify the job.</p><% } %>
   </div>
   <% } %>
 
