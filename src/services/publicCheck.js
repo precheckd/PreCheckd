@@ -115,7 +115,7 @@ async function run(email, domain) {
   // Reports are looked up fresh every time (never cached): a new report or a staff dismissal should show at once.
   const reports = await senderReports.lookup(email);
   // A young domain with no real website behind it is a much stronger warning than either alone.
-  const noSite = (dns && dns.web === 'no') || domainSite.isNoSite(site);
+  const noSite = (dns && dns.web === 'no') || domainSite.isNoLoad(site);
   const stacked = Boolean(age && (age.band === 'very_new' || age.band === 'recent') && noSite);
   return { email, domain, freeProvider, age, dns, site, stacked, similar, verified, reports };
 }

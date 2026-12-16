@@ -25,7 +25,7 @@
     var dom = esc(d.domain);
 
     if (d.stacked) {
-      html += '<div class="pc-row pc-stack"><strong>Be careful:</strong> <span class="pc-warn">this is a new domain with no working website behind it.</span> That combination is common with scam and throwaway senders. Don\'t click links or share personal details until you\'ve confirmed this person another way.</div>';
+      html += '<div class="pc-row pc-stack"><strong>Be careful:</strong> <span class="pc-warn">this is a new domain and we couldn\'t load a working website at it.</span> That combination is common with scam and throwaway senders. Don\'t click links or share personal details until you\'ve confirmed this person another way.</div>';
     }
 
     if (d.verified) {
@@ -79,6 +79,8 @@
         html += '<div class="pc-row"><strong>Website:</strong> <span class="pc-warn">we couldn\'t load a working website at this domain.</span> Real companies almost always have one, so be careful.</div>';
       } else if (st === 'blocked') {
         html += '<div class="pc-row"><strong>Website:</strong> the site wouldn\'t let our checker look at it, so we can\'t say either way.</div>';
+      } else if (st === 'unknown') {
+        html += '<div class="pc-row"><strong>Website:</strong> we couldn\'t load a website at this domain. That can mean a placeholder page or just a slow server, so check by hand before you reply.</div>';
       } else if (st === 'live') {
         var fwd = d.site.host && d.site.host !== d.domain && d.site.host !== 'www.' + d.domain ? ' It forwards to ' + esc(d.site.host) + '.' : '';
         html += '<div class="pc-row"><strong>Website:</strong> a website loads at this domain.' + fwd + ' That is a good sign, but anyone can put one up, so check the company name matches who you were told.</div>';

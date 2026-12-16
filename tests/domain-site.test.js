@@ -102,8 +102,27 @@ const pub = (ip = '93.184.216.34') => async () => [{ address: ip, family: 4 }];
     const logged = fs.readFileSync(path.join(__dirname, '..', 'public', 'js', 'scam-check.js'), 'utf8');
     [pubJs, logged].forEach((js) => {
       assert.ok(js.includes('placeholder page') && js.includes("couldn't load a working website") || js.includes('couldn\\\'t load a working website'));
-      assert.ok(js.includes('new domain with no working website behind it'));
+      assert.ok(js.includes('new domain and we couldn') && js.includes('load a working website at it'));
       assert.ok(js.includes('wouldn') && js.includes('either way'));
+    });
+  });
+
+  await t('a site that never answers is a neutral note alone and counts as "no working site" only when the domain is new', async () => {
+    const slow = await site.check('slow-scam-example.com', { lookup: pub(), request: async () => { throw Object.assign(new Error('timeout'), { code: 'ETIMEOUT' }); } });
+    assert.strictEqual(slow.status, 'unknown');
+    assert.strictEqual(site.isTimedOut(slow), true);
+    assert.strictEqual(site.isNoLoad(slow), true);
+    assert.strictEqual(site.isNoSite(slow), false);           // still never a warning by itself
+    assert.strictEqual(site.isTimedOut({ status: 'unknown', detail: 'unsafe_address' }), false);
+    assert.strictEqual(site.isNoLoad({ status: 'unknown' }), false);
+    assert.strictEqual(site.isNoLoad({ status: 'live' }), false);
+    assert.strictEqual(site.isNoLoad({ status: 'blocked' }), false);
+    assert.strictEqual(site.isNoLoad({ status: 'unreachable' }), true);
+  });
+  await t('both checker pages show a neutral "couldn\'t load a website" row when the result is unknown', () => {
+    ['public-check.js', 'scam-check.js'].forEach((f) => {
+      const js = fs.readFileSync(path.join(__dirname, '..', 'public', 'js', f), 'utf8');
+      assert.ok(js.includes("st === 'unknown'") && js.includes('load a website at this domain') && js.includes('just a slow server'));
     });
   });
 

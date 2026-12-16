@@ -202,5 +202,10 @@ function reset() { cache.clear(); }
 
 // Bad enough to count as "no working website" when stacked with a new domain.
 const isNoSite = (site) => Boolean(site) && ['placeholder', 'unreachable', 'none'].includes(site.status);
+// A server that never answers (common with throwaway scam domains) times out. On its own that stays a neutral note,
+// because a slow real site also times out; stacked with a new domain it counts like "no working website".
+const TIMEOUT_CODES = new Set(['timeout', 'ETIMEOUT', 'ETIMEDOUT', 'ECONNABORTED']);
+const isTimedOut = (site) => Boolean(site) && site.status === 'unknown' && TIMEOUT_CODES.has(site.detail);
+const isNoLoad = (site) => isNoSite(site) || isTimedOut(site);
 
-module.exports = { check, classify, isPublicIp, isNoSite, reset, visibleText, _request: realRequest };
+module.exports = { check, classify, isPublicIp, isNoSite, isTimedOut, isNoLoad, reset, visibleText, _request: realRequest };

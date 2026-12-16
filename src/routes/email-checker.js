@@ -71,7 +71,7 @@ router.post('/check', async (req, res) => {
     if (!FREE_PROVIDERS.has(domain)) site = await domainSite.check(domain).catch(() => ({ status: 'unknown' }));
     // A domain under about six months old with no real website behind it is a much stronger warning than either alone.
     const young = domainCheck && typeof domainCheck.ageInDays === 'number' && domainCheck.ageInDays < 180;
-    const stacked = Boolean(young && domainSite.isNoSite(site));
+    const stacked = Boolean(young && domainSite.isNoLoad(site));
 
     // Exact-email match only — this is "have we contacted this specific
     // address," not a domain-wide signal, so it stays narrow on purpose.
