@@ -78,6 +78,23 @@ router.get('/free-year', async (req, res) => {
   });
 });
 
+// The job application tracker page: the candidate-side applicant tracking system, as a page to link from posts and comments
+// (tag it: precheckd.com/job-tracker?src=li-post-6). Same offer logic as /free-year; no counters, nothing invented.
+router.get('/job-tracker', async (req, res) => {
+  const plans = require('../services/billingPlans');
+  let spotsLeft = null;
+  try { spotsLeft = await require('../services/candidateBilling').foundingSpotsLeft(); }
+  catch (e) { console.error('Could not count founding candidate spots for /job-tracker:', e.message); }
+  const offerOn = plans.candidateFreeYearOn() && (spotsLeft === null || spotsLeft > 0);
+  res.render('job-tracker', {
+    pageTitle: 'PreCheckd - A job application tracker that updates itself',
+    metaDescription: 'Track every job you apply for in one place. Use your own PreCheckd email on applications and your tracker updates itself from confirmations, interview requests and rejections.',
+    canonicalUrl: canon('/job-tracker'),
+    offerOn, size: plans.FOUNDING_CANDIDATES,
+    monthly: '$' + plans.PLANS.candidate_monthly.cents / 100, annual: '$' + plans.PLANS.candidate_annual.cents / 100,
+  });
+});
+
 router.get('/candidate-signup', async (req, res) => {
   try {
     const recruiterSlug = req.query.recruiter;

@@ -1,0 +1,101 @@
+<%# page title: PreCheckd - A job application tracker that updates itself %>
+  <style>
+    .jt { max-width: 1000px; margin: 0 auto; padding: 3.5rem 1.5rem; }
+    .jt-hero { text-align: center; margin-bottom: 3rem; }
+    .jt-badge { display: inline-block; background: #1F4A37; border: 1px solid #4ADE80; color: #4ADE80; border-radius: 999px; font-weight: 700; font-size: .85rem; padding: .3rem .9rem; margin-bottom: 1.2rem; }
+    .jt-title { font-size: 2.6rem; line-height: 1.15; font-weight: 700; color: #F2F4F3; margin-bottom: 1rem; }
+    .jt-sub { font-size: 1.2rem; color: #C7D1CF; line-height: 1.6; max-width: 720px; margin: 0 auto 1.75rem; }
+    .jt-cta { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; align-items: center; }
+    .jt-note { color: #8FA6AC; font-size: .9rem; margin-top: 1rem; }
+    .jt-section { margin-bottom: 3.5rem; }
+    .jt-h2 { font-size: 1.8rem; font-weight: 700; color: #F2F4F3; text-align: center; margin-bottom: 1.75rem; }
+    .jt-example { max-width: 760px; margin: 0 auto 3rem; background: #2A4750; border: 1px solid #3B5860; border-radius: 12px; padding: 1.25rem 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,.2), 0 4px 12px rgba(0,0,0,.2); }
+    .jt-example-tag { color: #8FA6AC; font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; margin-bottom: .6rem; }
+    .jt-row { display: grid; grid-template-columns: minmax(0, 1.6fr) 130px minmax(0, 1fr); gap: .75rem; align-items: center; padding: .7rem 0; border-top: 1px solid #3B5860; color: #F2F4F3; }
+    .jt-row.jt-head { border-top: 0; color: #8FA6AC; font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; padding-top: 0; }
+    .jt-row small { display: block; color: #C7D1CF; }
+    .jt-status { display: inline-block; border: 1px solid #4A6F7B; border-radius: 6px; padding: .2rem .55rem; font-size: .85rem; color: #C7D1CF; width: fit-content; }
+    .jt-status.on { border-color: #2ECC71; color: #4ADE80; }
+    .jt-quiet { color: #8FA6AC; font-size: .85rem; }
+    .jt-auto { margin-top: .9rem; padding: .7rem .9rem; border: 1px solid #2ECC71; border-radius: 8px; color: #C7D1CF; font-size: .9rem; display: flex; justify-content: space-between; gap: .75rem; flex-wrap: wrap; }
+    .jt-auto strong { color: #F2F4F3; }
+    .jt-auto span { color: #4ADE80; }
+    .jt-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1.25rem; }
+    .jt-step { background: #2A4750; border: 1px solid #3B5860; border-radius: 12px; padding: 1.5rem; }
+    .jt-step b { display: block; font-size: 2rem; color: #4ADE80; margin-bottom: .3rem; }
+    .jt-step h3 { color: #F2F4F3; font-size: 1.1rem; margin-bottom: .4rem; }
+    .jt-step p { color: #C7D1CF; font-size: .95rem; line-height: 1.6; }
+    .jt-gets { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 1.25rem; }
+    .jt-get { background: #2A4750; border: 1px solid #3B5860; border-radius: 12px; padding: 1.4rem 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,.2), 0 4px 12px rgba(0,0,0,.2); }
+    .jt-get h3 { font-size: 1.1rem; color: #F2F4F3; margin-bottom: .35rem; }
+    .jt-get p { color: #C7D1CF; line-height: 1.6; font-size: .95rem; }
+    .jt-faq { max-width: 760px; margin: 0 auto; }
+    .jt-faq details { background: #2A4750; border: 1px solid #3B5860; border-radius: 10px; padding: 1rem 1.25rem; margin-bottom: .75rem; }
+    .jt-faq summary { cursor: pointer; font-weight: 600; color: #F2F4F3; }
+    .jt-faq details p { color: #C7D1CF; line-height: 1.6; margin-top: .7rem; }
+    .jt-final { background: #2A4750; border: 1px solid #3B5860; border-radius: 12px; padding: 2.5rem 1.5rem; max-width: 640px; margin: 0 auto; text-align: center; }
+    .jt-final h2 { color: #F2F4F3; font-size: 1.7rem; margin-bottom: .75rem; }
+    .jt-final p { color: #C7D1CF; line-height: 1.6; margin-bottom: 1.5rem; }
+    @media (max-width: 768px) { .jt { padding: 2rem 1rem; } .jt-title { font-size: 1.8rem; } .jt-sub { font-size: 1rem; } .jt-h2 { font-size: 1.4rem; } .jt-row { grid-template-columns: minmax(0, 1fr) 110px; } .jt-row .jt-last { grid-column: 1 / -1; } .jt-row.jt-head .jt-last { display: none; } }
+  </style>
+  <div class="jt">
+    <div class="jt-hero">
+      <% if (offerOn) { %><span class="jt-badge">Included in your free year</span><% } %>
+      <h1 class="jt-title">Companies track you. Track them back.</h1>
+      <p class="jt-sub">Your own applicant tracking system. Every job you apply for in one place, and it updates itself from your email.</p>
+      <div class="jt-cta">
+        <a href="/candidate-signup" class="btn btn-primary btn-large"><%= offerOn ? 'Start my free year' : 'Get verified' %></a>
+        <a href="/candidate-landing" class="btn btn-secondary btn-large">See everything included</a>
+      </div>
+      <p class="jt-note"><%= offerOn ? 'U.S. tech professionals. No card needed.' : 'U.S. tech professionals only for now.' %></p>
+    </div>
+
+    <div class="jt-example" aria-label="Example tracker">
+      <div class="jt-example-tag">Example</div>
+      <div class="jt-row jt-head"><div>Company / role</div><div>Status</div><div class="jt-last">Last activity</div></div>
+      <div class="jt-row"><div>Acme Corp<small>Support Engineer</small></div><div><span class="jt-status on">Interviewing</span></div><div class="jt-last">2 days ago</div></div>
+      <div class="jt-row"><div>Globex<small>Cloud Administrator</small></div><div><span class="jt-status">Applied</span></div><div class="jt-last">9 days ago</div></div>
+      <div class="jt-row"><div>Initech<small>Security Analyst</small></div><div><span class="jt-status">Applied</span></div><div class="jt-last">16 days ago<br><span class="jt-quiet">No reply in 16 days</span></div></div>
+      <div class="jt-auto"><div><strong>Updated automatically</strong> &middot; Acme Corp <span>&rarr; Interviewing</span></div><div>Undo</div></div>
+    </div>
+
+    <div class="jt-section">
+      <h2 class="jt-h2">How it works</h2>
+      <div class="jt-steps">
+        <div class="jt-step"><b>1</b><h3>Get your PreCheckd email</h3><p>Use it on your applications. Replies land in your PreCheckd Mail, not your personal inbox.</p></div>
+        <div class="jt-step"><b>2</b><h3>Apply as usual</h3><p>Add a job by hand, or let the emails add it for you.</p></div>
+        <div class="jt-step"><b>3</b><h3>Watch it update</h3><p>Confirmations, interview requests and rejections move your tracker. Not sure? We ask first. Don't like a change? Undo it.</p></div>
+      </div>
+    </div>
+
+    <div class="jt-section">
+      <h2 class="jt-h2">What's in it</h2>
+      <div class="jt-gets">
+        <div class="jt-get"><h3>Updates itself</h3><p>Clear confirmation, interview and rejection emails add or change an entry for you, listed with an Undo.</p></div>
+        <div class="jt-get"><h3>One place for everything</h3><p>Company, role, status, dates, the posting link, the resume you used and your notes. Search any of it.</p></div>
+        <div class="jt-get"><h3>Flags the silence</h3><p>Applications with no reply after 14 days are marked, so you know when to follow up.</p></div>
+        <div class="jt-get"><h3>Its own inbox</h3><p>Your PreCheckd address keeps job hunting out of your personal email.</p></div>
+        <div class="jt-get"><h3>Your call, always</h3><p>Every change is yours to confirm, edit or undo.</p></div>
+        <div class="jt-get"><h3>Yours to take</h3><p>Export everything as a CSV whenever you want.</p></div>
+      </div>
+    </div>
+
+    <div class="jt-section">
+      <h2 class="jt-h2">Questions</h2>
+      <div class="jt-faq">
+        <details><summary>Do I have to use the PreCheckd email?</summary><p>No. You can add every job by hand. The address just lets the tracker fill itself in.</p></details>
+        <details><summary>Does it read my personal email?</summary><p>No. It only sees mail sent to your PreCheckd address.</p></details>
+        <% if (offerOn) { %>
+        <details><summary>What does it cost?</summary><p>It's included in your free year, with no card. After that, membership is <%= monthly %> a month or <%= annual %> a year, and only if you add a card. If you don't, your membership just ends and nothing is charged. We email you before it ends.</p></details>
+        <% } else { %>
+        <details><summary>What does it cost?</summary><p>It's part of membership: <%= monthly %> a month or <%= annual %> a year, plus a one-time $79 verification fee.</p></details>
+        <% } %>
+      </div>
+    </div>
+
+    <div class="jt-final">
+      <h2><%= offerOn ? 'Claim your free year' : 'Get verified' %></h2>
+      <p>Your tracker, your own email, and a verified profile recruiters can trust.</p>
+      <a href="/candidate-signup" class="btn btn-primary btn-large"><%= offerOn ? 'Start my free year' : 'Get verified' %></a>
+    </div>
+  </div>
