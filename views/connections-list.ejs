@@ -294,9 +294,9 @@
   <% if (entries.length === 0) { %>
     <div class="conn-empty">
       <% if (tab === 'saved') { %>
-        Nothing saved yet. Tap Save on a recruiter's profile to keep them here without sending a request. <a href="/recruiter-search">Browse recruiters</a>
+        <% if (typeof hasPublicRecruiters !== 'undefined' && hasPublicRecruiters) { %>Nothing saved yet. Tap Save on a recruiter's profile to keep them here without sending a request. <a href="/recruiter-search">Browse recruiters</a><% } else { %>Nothing saved yet.<% } %>
       <% } else if (isCandidate) { %>
-        No connections yet. <a href="/recruiter-search">Browse recruiters</a> to get started.
+        <% if (typeof hasPublicRecruiters !== 'undefined' && hasPublicRecruiters) { %>No connections yet. <a href="/recruiter-search">Browse recruiters</a> to get started.<% } else { %>No connections yet. Know a recruiter? <a href="/candidate/<%= loggedInCandidateSlug %>/share">Send them your profile</a>.<% } %>
       <% } else { %>
         No connections yet. <a href="/candidate-search">Find candidates</a> to get started.
       <% } %>

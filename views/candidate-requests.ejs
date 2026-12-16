@@ -29,7 +29,7 @@
   };
 %>
 <% if (waitingOnYou.length === 0 && waitingOnThem.length === 0) { %>
-  <div class="rq-empty">Nothing waiting. <a href="/recruiter-search">Browse recruiters</a> to send a request, or see who you're connected with on the Connections tab.</div>
+  <div class="rq-empty"><% if (typeof hasPublicRecruiters !== 'undefined' && hasPublicRecruiters) { %>Nothing waiting. <a href="/recruiter-search">Browse recruiters</a> to send a request, or see who you're connected with on the Connections tab.<% } else { %>Nothing waiting. Know a recruiter? <a href="/candidate/<%= loggedInCandidateSlug %>/share">Send them your profile</a>.<% } %></div>
 <% } %>
 
 <% if (waitingOnYou.length > 0) { %>

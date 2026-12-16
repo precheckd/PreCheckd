@@ -415,7 +415,7 @@
         <div class="logo-tagline">Fixing hiring one verification at a time</div>
       </div>
     </a>
-    <% if ((typeof loggedInRecruiterSlug !== 'undefined' && loggedInRecruiterSlug && !(typeof commandCenterIsClaimAccount !== 'undefined' && commandCenterIsClaimAccount) && !(typeof commandCenterIsViewer !== 'undefined' && commandCenterIsViewer)) || (typeof loggedInCandidateSlug !== 'undefined' && loggedInCandidateSlug)) { %>
+    <% if ((typeof loggedInRecruiterSlug !== 'undefined' && loggedInRecruiterSlug && !(typeof commandCenterIsClaimAccount !== 'undefined' && commandCenterIsClaimAccount) && !(typeof commandCenterIsViewer !== 'undefined' && commandCenterIsViewer)) || (typeof loggedInCandidateSlug !== 'undefined' && loggedInCandidateSlug && typeof hasPublicRecruiters !== 'undefined' && hasPublicRecruiters)) { %>
       <% const hdrIsCandidate = typeof loggedInCandidateSlug !== 'undefined' && loggedInCandidateSlug; %>
       <form class="hdr-search" action="<%= hdrIsCandidate ? '/recruiter-search' : '/candidate-search' %>" method="get" role="search">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>

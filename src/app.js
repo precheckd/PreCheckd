@@ -102,6 +102,7 @@ app.use(async (req, res, next) => {
   res.locals.loggedInRecruiterSlug = null;
   res.locals.loggedInCandidateSlug = null;
   res.locals.hasPublicJobs = false;
+  res.locals.hasPublicRecruiters = false;
   res.locals.returnToJob = null;
   res.locals.navPhotoUrl = null;
   res.locals.navInitials = '';
@@ -120,6 +121,7 @@ app.use(async (req, res, next) => {
   res.locals.commandCenterIsViewer = false;
   // The Jobs button and "Browse jobs" links only show once a job is open (60-second cache).
   if (req.method === 'GET') res.locals.hasPublicJobs = await require('./services/publicJobs').hasAny();
+  if (req.method === 'GET') res.locals.hasPublicRecruiters = await require('./services/publicRecruiters').enough();
 
   // Set below if a suspended recruiter's session turns up — handled after
   // the try/catch so it doesn't short-circuit the candidate-session check
