@@ -202,7 +202,7 @@
     <p class="hero-subtitle">Every recruiter on PreCheckd has been checked for identity, phone, email and company. Prove your skills with tests, then apply knowing a real person is on the other end.</p>
     <div class="hero-actions">
         <a href="/candidate-signup" class="btn btn-primary btn-large">Get verified</a>
-        <a href="/jobs" class="btn btn-secondary btn-large">Browse jobs</a>
+        <% if (typeof hasPublicJobs !== 'undefined' && hasPublicJobs) { %><a href="/jobs" class="btn btn-secondary btn-large">Browse jobs</a><% } %>
       </div>
     <p class="hero-note">Browsing jobs is free. U.S. job seekers only for now.</p>
   </div>
@@ -289,7 +289,7 @@
       <p class="final-cta-text">Create your profile and see exactly who is on the other end of every conversation.</p>
       <div class="hero-actions">
         <a href="/candidate-signup" class="btn btn-primary btn-large">Get verified</a>
-        <a href="/jobs" class="btn btn-secondary btn-large">Browse jobs</a>
+        <% if (typeof hasPublicJobs !== 'undefined' && hasPublicJobs) { %><a href="/jobs" class="btn btn-secondary btn-large">Browse jobs</a><% } %>
       </div>
     </div>
   </div>

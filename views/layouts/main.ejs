@@ -469,7 +469,7 @@
             %>
             <a href="<%= navHomeHref %>" class="nav-btn-outline<%= navPath === navHomeHref ? ' is-active' : '' %>">Home</a>
             <% if (navLoggedInCandidate) { %>
-              <a href="/jobs" class="nav-btn-outline<%= navOn('/jobs') %>">Jobs</a>
+              <% if (typeof hasPublicJobs !== 'undefined' && hasPublicJobs) { %><a href="/jobs" class="nav-btn-outline<%= navOn('/jobs') %>">Jobs</a><% } %>
             <% } else { %>
               <a href="/recruiter-jobs/new" class="nav-btn-outline<%= navOn('/recruiter-jobs/new') %>">+ Post Job</a>
               <a href="/recruiter-jobs" class="nav-btn-outline<%= (navPath === '/recruiter-jobs' || (navPath.startsWith('/recruiter-jobs/') && !navPath.startsWith('/recruiter-jobs/new'))) ? ' is-active' : '' %>">My Jobs</a>
