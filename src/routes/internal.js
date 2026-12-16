@@ -1045,10 +1045,44 @@ router.get('/people/:type(candidate|recruiter)/:id', async (req, res) => {
     const doc = await (type === 'candidate' ? Candidate : Recruiter).findById(req.params.id).catch(() => null);
     if (!doc) return res.status(404).send('Account not found.');
     const items = type === 'candidate' ? await staffNotes.candidateTimeline(doc._id) : staffNotes.asItems(await staffNotes.forSubject('recruiter', doc._id));
-    res.render('internal-person', { type, doc, items, conductCount: items.filter((i) => i.kind === 'conduct').length, kinds: staffNotes.KINDS, outcomes: staffNotes.OUTCOMES, noteMsg: noteFlash(req.query.note), noteSaved: req.query.note === 'saved' });
+    let membershipTools = null;
+    if (type === 'candidate') {
+      const ext = require('../services/memberExtension');
+      const now = new Date();
+      const e = ext.eligibility(doc, now);
+      const b = doc.billing || {};
+      membershipTools = {
+        ok: e.ok, kind: e.kind || null, reason: e.ok ? '' : ext.REASONS[e.reason],
+        from: e.ok ? e.from : null, previews: ext.previews(doc, now), choices: ext.MONTH_CHOICES,
+        history: (b.extensions || []).slice().reverse(),
+        msg: { done: 'Time added.', notified: 'Time added and the person was emailed.' }[req.query.ext] || (ext.REASONS[req.query.ext] || ''), msgOk: ['done', 'notified'].includes(req.query.ext),
+        checklist: {
+          signupDone: require('../services/verificationReady').isReady(doc).ready,
+          bio: Boolean(doc.bio && String(doc.bio).trim()),
+          video: Boolean(doc.introVideoUrl),
+          tests: await SkillResult.countDocuments({ candidateId: doc._id, status: 'completed' })
+        }
+      };
+    }
+    res.render('internal-person', { membershipTools, type, doc, items, conductCount: items.filter((i) => i.kind === 'conduct').length, kinds: staffNotes.KINDS, outcomes: staffNotes.OUTCOMES, noteMsg: noteFlash(req.query.note), noteSaved: req.query.note === 'saved' });
   } catch (error) {
     console.error('Error loading person page:', error);
     res.status(500).send('Server error');
+  }
+});
+
+// Staff adds free time to a candidate's membership (services/memberExtension.js). Candidates only.
+router.post('/people/candidate/:id/extend', async (req, res) => {
+  const back = (code) => res.redirect(`/people/candidate/${req.params.id}?ext=${code}#membership`);
+  try {
+    const candidate = await Candidate.findById(req.params.id).catch(() => null);
+    if (!candidate) return res.status(404).send('Account not found.');
+    const r = await require('../services/memberExtension').extend({ candidate, months: req.body.months, reason: req.body.reason, notify: req.body.notify === 'on' });
+    return back(r.notified ? 'notified' : 'done');
+  } catch (error) {
+    if (error && error.code && require('../services/memberExtension').REASONS[error.code]) return back(error.code);
+    console.error('Error adding free time:', error);
+    return back('failed');
   }
 });
 

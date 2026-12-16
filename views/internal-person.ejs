@@ -29,5 +29,57 @@
       </form>
     <% } %>
   </div>
+  <% if (type === 'candidate' && typeof membershipTools !== 'undefined' && membershipTools) { %>
+  <style>
+    .mt-box { background: #2A4249; border: 1px solid #3F5C65; border-radius: 10px; padding: 1rem 1.2rem; margin: 1.2rem 0; }
+    .mt-box h2 { font-size: 1.05rem; margin: 0 0 0.5rem; }
+    .mt-box .mt-row { display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: center; margin-top: 0.6rem; }
+    .mt-box select, .mt-box input[type=text] { background: #1F363C; color: #F2F4F3; border: 1px solid #4A6F7B; border-radius: 6px; padding: 0.45rem 0.6rem; font-family: inherit; }
+    .mt-box input[type=text] { flex: 1; min-width: 220px; }
+    .mt-box button { background: #1B7F4B; color: #fff; border: 0; border-radius: 6px; padding: 0.5rem 1rem; font-weight: 600; cursor: pointer; font-family: inherit; }
+    .mt-ok { color: #4ADE80; } .mt-no { color: #8FA6AC; } .mt-msg { margin: 0 0 0.6rem; font-weight: 600; }
+    .mt-hist { font-size: 0.85rem; color: #C7D1CF; margin-top: 0.7rem; padding-left: 1.1rem; }
+  </style>
+  <div class="mt-box" id="membership">
+    <h2>Membership time</h2>
+    <% if (membershipTools.msg) { %><p class="mt-msg <%= membershipTools.msgOk ? 'mt-ok' : '' %>" style="<%= membershipTools.msgOk ? '' : 'color:#FFB3B3;' %>"><%= membershipTools.msg %></p><% } %>
+    <% const fmt = (d) => new Date(d).toLocaleDateString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric', year: 'numeric' }); %>
+    <% if (membershipTools.ok) { %>
+      <p class="pp-sub" style="margin:0;"><%= membershipTools.kind === 'free_year' ? 'In the free year, which ends' : 'Paid through' %> <strong><%= fmt(membershipTools.from) %></strong>.</p>
+      <form method="POST" action="/people/candidate/<%= doc._id %>/extend" id="mt-form">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <div class="mt-row">
+          <select name="months" id="mt-months">
+            <% membershipTools.previews.forEach(function (p) { %><option value="<%= p.months %>" data-to="<%= fmt(p.to) %>"<%= p.ok ? '' : ' disabled' %>>Add <%= p.months %> month<%= p.months === 1 ? '' : 's' %> (until <%= fmt(p.to) %>)</option><% }); %>
+          </select>
+          <input type="text" name="reason" maxlength="300" placeholder="Reason (required): beta tester, support issue..." required>
+        </div>
+        <div class="mt-row">
+          <label style="font-size:0.9rem;"><input type="checkbox" name="notify" checked> Email them that time was added</label>
+          <button type="submit">Add time</button>
+        </div>
+      </form>
+      <script>
+        document.getElementById('mt-form').addEventListener('submit', function (e) {
+          var s = document.getElementById('mt-months'); var o = s.options[s.selectedIndex];
+          if (!confirm('Add ' + o.value + ' month(s)? New end date: ' + o.getAttribute('data-to') + '.')) e.preventDefault();
+        });
+      </script>
+    <% } else { %>
+      <p class="mt-no" style="margin:0;"><%= membershipTools.reason %></p>
+    <% } %>
+    <% if (membershipTools.history.length) { %>
+      <ul class="mt-hist">
+        <% membershipTools.history.forEach(function (h) { %><li><%= fmt(h.at) %>: +<%= h.months %> month<%= h.months === 1 ? '' : 's' %> (<%= fmt(h.from) %> to <%= fmt(h.to) %>). <%= h.reason %></li><% }); %>
+      </ul>
+    <% } %>
+    <p class="pp-sub" style="margin:0.9rem 0 0;font-size:0.88rem;">Beta checklist:
+      <span class="<%= membershipTools.checklist.signupDone ? 'mt-ok' : 'mt-no' %>"><%= membershipTools.checklist.signupDone ? '&#10003;' : '&#9675;' %> signup finished</span> &middot;
+      <span class="<%= membershipTools.checklist.bio ? 'mt-ok' : 'mt-no' %>"><%= membershipTools.checklist.bio ? '&#10003;' : '&#9675;' %> bio</span> &middot;
+      <span class="<%= membershipTools.checklist.video ? 'mt-ok' : 'mt-no' %>"><%= membershipTools.checklist.video ? '&#10003;' : '&#9675;' %> intro video</span> &middot;
+      <span class="<%= membershipTools.checklist.tests ? 'mt-ok' : 'mt-no' %>"><%= membershipTools.checklist.tests ? '&#10003; ' + membershipTools.checklist.tests + ' skill test' + (membershipTools.checklist.tests === 1 ? '' : 's') + ' taken' : '&#9675; no skill test yet' %></span>
+    </p>
+  </div>
+  <% } %>
   <%- include('partials/internal-notes-panel', { subjectType: type, subjectId: String(doc._id), caseId: '', items, redirectTo: '/people/' + type + '/' + doc._id, kinds, outcomes, noteMsg, noteSaved, csrfToken, heading: 'Running notes (staff only)' }) %>
 </div></div>

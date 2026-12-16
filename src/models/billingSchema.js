@@ -65,6 +65,17 @@ const billingSchema = new mongoose.Schema({
     remind30At: { type: Date, default: null },
     remind7At: { type: Date, default: null }
   },
+  // Candidates only: free time added by staff (customer service, beta testers). Newest last; see services/memberExtension.js.
+  extensions: {
+    type: [{
+      at: { type: Date, default: Date.now },
+      months: { type: Number, default: 0 },
+      from: { type: Date, default: null },
+      to: { type: Date, default: null },
+      reason: { type: String, default: '' }
+    }],
+    default: []
+  },
   // Recruiters only: the step-up posting tier (10 or 25 open postings, monthly or yearly) as a separate subscription; the
   // plan includes 5. `quantity` is how many postings it adds beyond the 5 (the old per-slot plan used it directly).
   slots: {

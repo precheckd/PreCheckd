@@ -923,6 +923,22 @@ async function sendHireGiftReminderEmail(candidate, { endsAt, daysLeft }) {
 }
 
 // The free first year is about to end. Nothing is charged unless they add a card; with no card the membership just ends.
+
+// Staff added free time to a candidate's membership (services/memberExtension.js).
+async function sendMembershipExtendedEmail(candidate, { months, endsAt }) {
+  const date = new Date(endsAt).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'America/New_York' });
+  const url = `${process.env.APP_BASE_URL}/candidate-billing`;
+  const body = `<p style="margin:0 0 14px;">Hi ${weeklyEscape(properName(candidate.firstName))},</p>
+    <p style="margin:0 0 14px;">Good news: we added ${months} month${months === 1 ? '' : 's'} to your PreCheckd membership. It now runs free until <strong>${date}</strong>.</p>
+    <p style="margin:0 0 6px;">You do not need to do anything.</p>
+    ${weeklyButton(url, 'See my membership')}`;
+  return sendEmail({
+    from: 'Kent at PreCheckd <noreply@precheckd.com>', replyTo: THIRD_PARTY_REPLY_TO(), to: candidate.email,
+    subject: 'We added time to your PreCheckd membership',
+    html: brandShell({ bodyHtml: body, footerHtml: 'You get this email because you have a PreCheckd membership.' })
+  });
+}
+
 async function sendFreeYearReminderEmail(candidate, { endsAt, daysLeft }) {
   const base = process.env.APP_BASE_URL;
   const plans = require('./billingPlans').PLANS;
@@ -1111,6 +1127,7 @@ module.exports = {
   sendHireAckEmail,
   sendHireGiftReminderEmail,
   sendFreeYearReminderEmail,
+  sendMembershipExtendedEmail,
   sendOutcomeReminderEmail,
   sendCheckInEmail,
   sendExtensionDecisionEmail,
