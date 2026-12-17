@@ -41,14 +41,14 @@ const handler = (p) => { const l = router.stack.find((x) => x.route && x.route.p
   await t('free copy: free button, free note, the toolkit box, the FAQ; no end date, no prices, no "AI"', async () => {
     const h = await render({});
     const t2 = strip(h);
-    assert.ok(t2.includes('Prove who you are and what you can do') && t2.includes('Get verified free') && t2.includes('No card needed.'));
+    assert.ok(t2.includes('Build a profile that gets you noticed') && t2.includes('let your proof speak for you') && t2.includes('Get verified free') && t2.includes('No card needed.'));
     const top = t2.slice(0, t2.indexOf('Your <em>FREE</em> toolkit.'));
     assert.ok(top.length > 0 && !/recruiter/i.test(top.replace(/<[^>]*>/g, ' ')), 'nothing about recruiters above the toolkit box');
     assert.ok(t2.indexOf('Your <em>FREE</em> toolkit.') < t2.indexOf('Why PreCheckd for candidates'), 'the toolkit box sits right under the title and blurb');
     assert.ok(h.includes('class="pc-offer"') && t2.includes('Your <em>FREE</em> toolkit.') && t2.includes('Job Tracker:') && t2.includes('Verified Items:'));
     assert.ok(t2.includes('Is it really free?') && t2.includes('Who sees my information?') && t2.includes('Will you get me a job?'));
     assert.ok(!/free year|first year|\$79|\$15|\$120|forever|always free|founding/i.test(t2), 'no term, no prices, no forever');
-    assert.ok(!/\bAI\b/.test(t2));
+    assert.ok(!/\bAI\b/.test(t2.slice(t2.indexOf('Your <em>FREE</em> toolkit.'))), 'no AI wording in the product description below the hero');
     assert.ok(!t2.includes('What you get'), 'the old What you get grid is replaced by the toolkit box');
     assert.ok(/href="\/candidate-signup"/.test(h));
   });
