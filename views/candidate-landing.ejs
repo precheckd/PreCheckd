@@ -21,7 +21,7 @@
 
     .hero-section {
       text-align: center;
-      margin-bottom: 1.5rem;
+      margin-bottom: 2.25rem;
     }
 
     .hero-title {
@@ -42,6 +42,7 @@
     .section {
       margin-bottom: 4rem;
     }
+    .section.toolkit-section { padding-top: 0; }
 
     .section-title {
       font-size: 2rem;
@@ -205,8 +206,8 @@
     <p class="hero-subtitle">Resumes are dead. AI writes them and AI rejects them. Verify who you are and what you can do, and let your proof speak for you.</p>
   </div>
 
-  <div class="section">
-    <%- include('partials/toolkit-offer', { heading: 'Sick of resumes that go nowhere? Job hunting wearing you thin? Recruiters ignoring you? <em>We can help.</em>', textHeading: true, href: '/candidate-signup', button: free ? 'Get your free candidate toolkit' : 'Get your candidate toolkit', fine: free ? 'No card needed.' : 'U.S. job seekers only for now.', label: free ? 'Free for candidates' : 'Your toolkit' }) %>
+  <div class="section toolkit-section">
+    <%- include('partials/toolkit-offer', { heading: '<span class="pc-line">Sick of resumes that go nowhere?</span><span class="pc-line">Job hunting wearing you thin?</span><span class="pc-line">Recruiters ignoring you?</span><em>We can help.</em>', textHeading: true, href: '/candidate-signup', button: free ? 'Get your free candidate toolkit' : 'Get your candidate toolkit', fine: free ? 'No card needed.' : 'U.S. job seekers only for now.', label: free ? 'Free for candidates' : 'Your toolkit' }) %>
   </div>
 
   <div class="section">
