@@ -54,7 +54,7 @@ t('before billing, the cost answer shows no prices', () => {
 t('at launch, every price in the cost answer is in the chat assistant\'s launch block', () => {
   const cost = getAnswers({ billingLive: true }).find((x) => x.id === 'cost').paras.join(' ');
   const prices = cost.match(/\$\d[\d,]*/g);
-  assert.ok(prices.length >= 8);
+  assert.ok(prices.length >= 6);
   prices.forEach((p) => assert.ok(launch.includes(p), p + ' missing from chatKnowledge.md LAUNCH block'));
 });
 t('answer text is escaped, not injected', () => {

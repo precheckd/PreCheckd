@@ -97,11 +97,11 @@ Who can join:
 ## 9. Pricing
 
 ### CURRENT (ACTIVE until billing goes live)
-- Recruiters and verified candidates pay a membership; exact prices are shown on the signup page before paying. The first 250 recruiters are Founders, with a lower yearly rate locked in while the membership stays active.
+- Candidates are free: say "free for candidates" with no card needed. Never say it is free forever or always free, and never say whether candidates will or won't be charged later (if asked, say it is free right now). Recruiters pay a membership; exact prices are shown on the signup page before paying. The first 250 recruiters are Founders, with a lower yearly rate locked in while the membership stays active.
 - For anything else on pricing, point to the signup page or hello@precheckd.com.
 
 ### LAUNCH (NOT ACTIVE until billing goes live; swap this in then)
-- Candidates: the first 1,000 get their first year free with no card and no verification fee ("Founding Candidates"); check the signup page for spots left. After the year, a membership is $15 per month or $120 per year, and only if the candidate adds a card; with no card it simply ends and nothing is charged. Later candidates pay a one-time $79 verification fee, then $15 per month or $120 per year, with a card at signup. The verification fee is non-refundable once the ID check runs.
+- Candidates: free, no card needed. Same rule: never say forever or always, and do not quote any candidate price.
 - Recruiters: no setup fee. Membership is $249 per month or $1,999 per year, including 5 open job postings at a time and 3 test credits per month.
 - More open postings (all plans, including Founders): up to 10 open for +$79/month or +$600/year; up to 25 open for +$199/month or +$1,599/year; more than 25, contact us.
 - More test credits: not sold; recruiters request more from the billing page and staff add them by hand. Credits never expire.

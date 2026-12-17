@@ -92,7 +92,7 @@
         <details><summary>Do I have to use the PreCheckd email?</summary><p>No. You can add every job by hand. The address just lets the tracker fill itself in.</p></details>
         <details><summary>Does it read my personal email?</summary><p>No. It only sees mail sent to your PreCheckd address.</p></details>
         <% if (offerOn) { %>
-        <details><summary>What does it cost?</summary><p>It's included in your free year, with no card. After that, membership is <%= monthly %> a month or <%= annual %> a year, and only if you add a card. If you don't, your membership just ends and nothing is charged. We email you before it ends.</p></details>
+        <details><summary>What does it cost?</summary><p>It's free for candidates, with no card needed.</p></details>
         <% } else { %>
         <details><summary>What does it cost?</summary><p>It's part of membership: <%= monthly %> a month or <%= annual %> a year, plus a one-time $79 verification fee.</p></details>
         <% } %>
@@ -101,7 +101,7 @@
 
     </div>
 
-    <aside class="jt-offer" aria-label="<%= offerOn ? 'Free first year for candidates' : 'Get verified' %>">
+    <aside class="jt-offer" aria-label="<%= offerOn ? 'Free for candidates' : 'Get verified' %>">
       <h2><%= offerOn ? 'Your FREE toolkit' : 'Your toolkit' %></h2>
       <ul class="jt-offer-list">
         <li>&#9989; <strong>Verified profile:</strong> ID, jobs and degree that recruiters can see</li>
@@ -110,15 +110,15 @@
         <li>&#9989; <strong>Your own email address</strong> for job hunting</li>
         <li>&#9989; <strong>Job tracker</strong> that fills itself in</li>
       </ul>
-      <a href="/candidate-signup" class="btn btn-primary btn-large"><%= offerOn ? 'Claim your free year' : 'Get verified' %></a>
+      <a href="/candidate-signup" class="btn btn-primary btn-large"><%= offerOn ? 'Get verified free' : 'Get verified' %></a>
       <p class="jt-offer-fine"><%= offerOn ? 'No card needed.' : 'U.S. tech professionals only for now.' %></p>
       <a href="/candidate-landing" class="jt-offer-more">See everything included</a>
     </aside>
     </div>
 
     <div class="jt-final">
-      <h2><%= offerOn ? 'Claim your free year' : 'Get verified' %></h2>
+      <h2>Get verified</h2>
       <p>Your tracker, your own email, and a verified profile recruiters can trust.</p>
-      <a href="/candidate-signup" class="btn btn-primary btn-large"><%= offerOn ? 'Start my free year' : 'Get verified' %></a>
+      <a href="/candidate-signup" class="btn btn-primary btn-large"><%= offerOn ? 'Get verified free' : 'Get verified' %></a>
     </div>
   </div>

@@ -66,11 +66,11 @@ router.get('/free-year', async (req, res) => {
   let counts = [];
   try { counts = (await getTickerItems()).filter((i) => i.key === 'joined' || i.key === 'candidates'); }
   catch (e) { counts = []; }
-  const offerOn = plans.candidateFreeYearOn() && (spotsLeft === null || spotsLeft > 0);
+  const offerOn = plans.candidatesFree(spotsLeft);
   res.render('free-year', {
-    pageTitle: offerOn ? 'PreCheckd - Your first year free for tech professionals' : 'PreCheckd - Prove who you are and what you can do',
+    pageTitle: offerOn ? 'PreCheckd - Free for tech professionals' : 'PreCheckd - Prove who you are and what you can do',
     metaDescription: offerOn
-      ? 'Get your ID verified, earn skill levels from real tests and keep your applications organized. The first 1,000 tech professionals get their first year free, no card needed.'
+      ? 'Get your ID verified, earn skill levels from real tests and keep your applications organized. Free for tech professionals, no card needed.'
       : 'Get your ID verified, earn skill levels from real tests and keep your applications organized, all in one place for tech professionals.',
     canonicalUrl: canon('/free-year'),
     offerOn, spotsLeft, size: plans.FOUNDING_CANDIDATES, counts, video: require('../content/freeYear').video,
@@ -85,7 +85,7 @@ router.get('/job-tracker', async (req, res) => {
   let spotsLeft = null;
   try { spotsLeft = await require('../services/candidateBilling').foundingSpotsLeft(); }
   catch (e) { console.error('Could not count founding candidate spots for /job-tracker:', e.message); }
-  const offerOn = plans.candidateFreeYearOn() && (spotsLeft === null || spotsLeft > 0);
+  const offerOn = plans.candidatesFree(spotsLeft);
   res.render('job-tracker', {
     pageTitle: 'PreCheckd - A job application tracker that updates itself',
     metaDescription: 'Track every job you apply for in one place. Use your own PreCheckd email on applications and your tracker updates itself from confirmations, interview requests and rejections.',

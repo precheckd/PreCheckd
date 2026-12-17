@@ -1,6 +1,7 @@
 // Run: RESEND_API_KEY=re_test node tests/job-tracker-page.test.js
 // The /job-tracker page: it renders with the offer on and off, it describes only what the tracker really does, the example is
 // labeled as an example, public copy never says "AI", the pricing wording matches /free-year, and it is in the sitemap.
+process.env.BILLING_ENABLED = 'true'; // the tests below are about the paid state; billing-off has its own test
 process.env.RESEND_API_KEY = process.env.RESEND_API_KEY || 're_test';
 const assert = require('assert');
 const ejs = require('ejs');
@@ -43,27 +44,35 @@ async function hit(env) {
     assert.strictEqual(r.view, 'job-tracker');        // a database error never takes the page down
   });
 
+  await t('with billing switched off the page says free even when the founding spots are gone', async () => {
+    const prev = process.env.BILLING_ENABLED; process.env.BILLING_ENABLED = 'false';
+    try {
+      candidateBilling.foundingSpotsLeft = async () => 0;
+      assert.strictEqual((await hit()).locals.offerOn, true);
+    } finally { process.env.BILLING_ENABLED = prev; }
+  });
+
   await t('offer on: the hook, the example (labeled), the three steps and the free-year pricing wording', async () => {
     const h = await render({});
     assert.ok(h.includes('Hundreds of applications?') && h.includes('Sick of keeping them all straight?') && h.includes('We do it for you'));
     assert.ok(!h.includes('jt-sub"'), 'no sentence under the title');
     assert.ok(!h.includes('How it works'), 'no How it works title');
-    assert.ok(/<aside class="jt-offer"[\s\S]*Claim your free year[\s\S]*href="\/candidate-signup"/.test(h), 'signup advert sits in a side panel');
+    assert.ok(/<aside class="jt-offer"[\s\S]*Get verified free[\s\S]*href="\/candidate-signup"/.test(h), 'signup advert sits in a side panel');
     assert.ok(h.indexOf('class="jt-main"') < h.indexOf('<aside class="jt-offer"'), 'panel is beside the page, after the main column in the markup');
     assert.ok(h.indexOf('</h1>') < h.indexOf('Get your new email') && h.indexOf('Get your new email') < h.indexOf('href="/candidate-signup"'), 'steps sit right under the headline, before the buttons');
     assert.ok(h.indexOf('<b>1</b>') < h.indexOf('<b>2</b>') && h.indexOf('<b>2</b>') < h.indexOf('<b>3</b>'), 'steps read 1, 2, 3');
     assert.ok(!h.includes('jt-badge"'), 'no pill over the title');
-    assert.ok(h.includes('Start my free year') && h.includes('No card needed'));
+    assert.ok(h.includes('Get verified free') && h.includes('No card needed'));
     assert.ok(/class="jt-example-tag">Example</.test(h));
     assert.ok(h.includes('Get your new email') && h.includes('Use your new email') && h.includes('Watch it work'));
-    assert.ok(h.includes('and only if you add a card. If you don\'t, your membership just ends and nothing is charged. We email you before it ends.'));
+    assert.ok(h.includes("It's free for candidates, with no card needed.") && !/free year|first year|\$79|\$15|\$120/i.test(h.replace(/<style[\s\S]*?<\/style>/g, '')), 'free copy, no term, no prices');
     assert.ok(h.includes('href="/candidate-signup"') && h.includes('href="/candidate-landing"'));
   });
 
   await t('offer off: no free-year promises, cost includes the $79 fee, button says Get verified', async () => {
     const h = await render({ offerOn: false });
-    assert.ok(!h.includes('Included in your free year') && !h.includes('Start my free year') && !h.includes('No card needed'));
-    assert.ok(!/FREE toolkit|Claim your free year/.test(h), 'offer-off: the side panel makes no free promises');
+    assert.ok(!h.includes('Get verified free') && !h.includes('No card needed'));
+    assert.ok(!/FREE toolkit|Get verified free/.test(h), 'offer-off: the side panel makes no free promises');
     assert.ok(h.includes('Get verified') && h.includes('$79 verification fee') && h.includes('$15 a month or $120 a year'));
   });
 

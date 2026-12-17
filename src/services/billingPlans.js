@@ -32,6 +32,12 @@ function candidateFreeYearOn() {
   return v !== 'off' && v !== 'false' && v !== '0';
 }
 
+// Is it free for candidates right now? True when billing is switched off (BILLING_ENABLED not true: nobody is charged or
+// blocked), or while the founding free-year offer is open. The public pages use this to say "free" with no end date.
+function candidatesFree(spotsLeft = null) {
+  return !require('../config/billing').enabled() || (candidateFreeYearOn() && (spotsLeft === null || spotsLeft > 0));
+}
+
 // Four steps, 1,000 recruiters in all. Steps 1-2 are the FOUNDERS (first 250): $349 a year, locked for as long as they stay
 // subscribed. Step 1 is INVITE ONLY (Kent, Nov 21): the first 100 get a free first MONTH (a Stripe trial, card on file) and a
 // free YEAR added when their third job goes live (Dec 15; services/freeYear.js), only through a personal invite code, so
@@ -148,4 +154,4 @@ function chooseCandidatePlan({ interval, foundingSpotsLeft, alreadyFounding, had
   return { plan, founding, feeDue, freeYear };
 }
 
-module.exports = { FREE_YEAR_DAYS, FIRST_MONTH_DAYS, CREDITS_PER_PACK, MAX_PACKS_AT_ONCE, SLOT_TIERS, tierOfPriceKey, PLANS, WAVES, FOUNDING_CANDIDATES, CANDIDATE_FREE_DAYS, candidateFreeYearOn, chooseCandidatePlan, RESERVE_MINUTES, BASE_OPEN_POSTINGS, waveStatus, choosePlan, ensurePrice, ensureCoupon, clearCache, waveCents };
+module.exports = { FREE_YEAR_DAYS, FIRST_MONTH_DAYS, CREDITS_PER_PACK, MAX_PACKS_AT_ONCE, SLOT_TIERS, tierOfPriceKey, PLANS, WAVES, FOUNDING_CANDIDATES, CANDIDATE_FREE_DAYS, candidateFreeYearOn, candidatesFree, chooseCandidatePlan, RESERVE_MINUTES, BASE_OPEN_POSTINGS, waveStatus, choosePlan, ensurePrice, ensureCoupon, clearCache, waveCents };

@@ -12,12 +12,12 @@ const FEEDBACK_LINE = 'When a recruiter passes on you, or closes a job without c
 function costParagraphs(billingLive) {
   if (!billingLive) {
     return [
-      'Browsing jobs is free. Recruiters and verified candidates pay a membership. The first 250 recruiters are Founders, with a lower yearly rate locked in while the membership stays active.',
+      'Candidates are free, and browsing jobs is free. Recruiters pay a membership. The first 250 recruiters are Founders, with a lower yearly rate locked in while the membership stays active.',
       'Exact prices are shown on the signup page before you pay. Questions: hello@precheckd.com.'
     ];
   }
   return [
-    'Browsing jobs is free. The first 1,000 candidates get their first year free with no card and no $79 verification fee; check the signup page to see if spots are left. After that year, membership is $15 a month or $120 a year, and only if you add a card. With no card, it simply ends and nothing is charged. Later candidates pay a one-time $79 verification fee (non-refundable once the ID check runs), then $15 a month or $120 a year, with a card at signup.',
+    'Candidates are free, and browsing jobs is free.',
     'Recruiters pay $249 a month or $1,999 a year. That includes 5 open job postings at a time and 3 test credits a month. Need more open postings? Add 10 total for $79 a month ($600 a year) or 25 total for $199 a month ($1,599 a year); for more than 25, contact us. Need more test credits? Just ask from your billing page and we will add them.',
     'The first 250 recruiters are Founders: a lower yearly rate, locked in while the membership stays active. The next 750 get Early Access, a reduced first year that then renews at the standard price. Spots left are shown on the recruiter signup page.'
   ];
@@ -27,18 +27,16 @@ function getAnswers({ billingLive = false } = {}) {
   return [
     {
       id: 'why-paying',
-      q: 'Why am I paying?',
+      q: 'Is it really free?',
       featured: true,
       open: true,
       paras: [
-        'We know times are tough, especially for people looking for a job. So you should know exactly where your money goes.',
-        'Most job sites charge you and give you nothing you can check. Here, the money pays for things you can see.',
+        'Yes. Candidates are free, and no card is needed.',
         'Recruiters go through an identity check, so you know a real person is behind the job. Your skills are proven by tests instead of claimed on a resume. And ' + FEEDBACK_LINE.charAt(0).toLowerCase() + FEEDBACK_LINE.slice(1) + ' No more silence.',
         'Messages are scanned for scams, bad actors get removed, and a scam checker shows how old a sender\'s domain is and whether we\'ve had reports about that address.',
-        'Browsing jobs is free. Verifying, testing and applying are what the membership covers. Our motto is trust, but verify.'
+        'Our motto is trust, but verify.'
       ],
-      links: [{ href: '#cost', label: 'See the prices' }],
-      video: { file: 'ask-why-paying', poster: true }
+      links: [{ href: '#cost', label: 'How pricing works' }]
     },
     {
       id: 'what-is',
@@ -137,7 +135,7 @@ function getAnswers({ billingLive = false } = {}) {
       q: 'I\'m a recruiter. What do I get?',
       paras: [
         'You can search candidates by verified skills and levels, post jobs, and ask a connected candidate to take a test. Candidates see that you are an identity-verified recruiter.',
-        'In return, you close out every job you post, and you tell each applicant you pass on an area to work on. That is what candidates are paying to get here.'
+        'In return, you close out every job you post, and you tell each applicant you pass on an area to work on. That is what candidates get here.'
       ],
       links: [{ href: '/recruiter-landing', label: 'For recruiters' }],
       video: null

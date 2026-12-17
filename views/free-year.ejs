@@ -1,4 +1,4 @@
-<%# page title: PreCheckd - Your first year free for tech professionals %>
+<%# page title: PreCheckd - Free for tech professionals %>
   <style>
     .fy { max-width: 1000px; margin: 0 auto; padding: 3.5rem 1.5rem; }
     .fy-hero { text-align: center; margin-bottom: 3rem; }
@@ -36,18 +36,18 @@
   </style>
   <div class="fy">
     <div class="fy-hero">
-      <% if (offerOn) { %><span class="fy-badge">Founding Candidate offer: first year free</span><% } %>
-      <h1 class="fy-title">Prove who you are and what you can do.<%= offerOn ? ' Free for a year.' : '' %></h1>
+      <% if (offerOn) { %><span class="fy-badge">Free for candidates</span><% } %>
+      <h1 class="fy-title">Prove who you are and what you can do.<%= offerOn ? ' It\'s free.' : '' %></h1>
       <p class="fy-sub">For tech professionals. Get your ID verified, earn skill levels from real tests, and keep every application organized in one place.<%= offerOn ? ' No card needed.' : '' %></p>
       <% if (counts && counts.length) { %>
         <div class="fy-counts"><% counts.forEach(function (c) { %><span><strong><%= c.value.toLocaleString('en-US') %></strong> <%= c.label %></span><% }); %></div>
       <% } %>
       <div class="fy-cta">
-        <a href="/candidate-signup" class="btn btn-primary btn-large"><%= offerOn ? 'Start my free year' : 'Get verified' %></a>
+        <a href="/candidate-signup" class="btn btn-primary btn-large"><%= offerOn ? 'Get verified free' : 'Get verified' %></a>
         <a href="/candidate-landing" class="btn btn-secondary btn-large">See everything included</a>
       </div>
       <% if (offerOn) { %>
-        <p class="fy-note">U.S. tech professionals. No $79 verification fee.</p>
+        <p class="fy-note">U.S. tech professionals.</p>
       <% } else { %>
         <p class="fy-note">The free founding spots are taken. U.S. tech professionals only for now.</p>
       <% } %>
@@ -85,7 +85,7 @@
     <div class="fy-section">
       <h2 class="fy-h2">How it works</h2>
       <div class="fy-steps">
-        <div class="fy-step"><b>01</b><h3>Sign up</h3><p><%= offerOn ? 'Start your free year. No card needed.' : 'Create your account.' %></p></div>
+        <div class="fy-step"><b>01</b><h3>Sign up</h3><p><%= offerOn ? 'Create your free account. No card needed.' : 'Create your account.' %></p></div>
         <div class="fy-step"><b>02</b><h3>Get verified</h3><p>Confirm your email and phone, then check your ID.</p></div>
         <div class="fy-step"><b>03</b><h3>Prove your skills</h3><p>Take the tests that match your work and build a profile that shows your level.</p></div>
       </div>
@@ -95,20 +95,19 @@
       <h2 class="fy-h2">Questions</h2>
       <div class="fy-faq">
         <% if (offerOn) { %>
-        <details><summary>Is it really free?</summary><p>Yes. The first <%= size.toLocaleString('en-US') %> founding candidates get their first year free, with no card and no $79 verification fee.</p></details>
-        <details><summary>What happens after the year?</summary><p>Keeping your membership is <%= monthly %> a month or <%= annual %> a year, and only if you add a card. If you don't, your membership just ends and nothing is charged. We email you before it ends.</p></details>
+        <details><summary>Is it really free?</summary><p>Yes. PreCheckd is free for candidates, and no card is needed.</p></details>
         <% } else { %>
         <details><summary>What does it cost?</summary><p>Membership is <%= monthly %> a month or <%= annual %> a year, plus a one-time $79 verification fee. The first <%= size.toLocaleString('en-US') %> founding candidates got their first year free.</p></details>
         <% } %>
         <details><summary>Who sees my information?</summary><p>Your contact details are shared only when you apply or accept a connection request. You choose which test results and sections of your profile page anyone can see.</p></details>
         <details><summary>Is it only for tech?</summary><p>The skill tests are built around tech roles, so that is who it is for. U.S. job seekers only for now.</p></details>
-        <details><summary>Will you get me a job?</summary><p>No. PreCheckd helps you prove who you are and what you can do, and connects you with verified recruiters. Jobs from verified recruiters appear as they post, and browsing them is always free.</p></details>
+        <details><summary>Will you get me a job?</summary><p>No. PreCheckd helps you prove who you are and what you can do, and connects you with verified recruiters. Jobs from verified recruiters appear as they post, and browsing them is free.</p></details>
       </div>
     </div>
 
     <div class="fy-final">
-      <h2><%= offerOn ? 'Claim your free year' : 'Get verified' %></h2>
+      <h2>Get verified</h2>
       <p>Prove who you are and what you can do, once.</p>
-      <a href="/candidate-signup" class="btn btn-primary btn-large"><%= offerOn ? 'Start my free year' : 'Get verified' %></a>
+      <a href="/candidate-signup" class="btn btn-primary btn-large"><%= offerOn ? 'Get verified free' : 'Get verified' %></a>
     </div>
   </div>

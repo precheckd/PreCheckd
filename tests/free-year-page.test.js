@@ -1,6 +1,7 @@
 // Run: node tests/free-year-page.test.js
 // The /free-year offer page: the route fills in real numbers, the page reads right with the offer on, closed, with and without
 // a video and counts, it makes no promises it cannot keep, and it is in the sitemap.
+process.env.BILLING_ENABLED = 'true'; // the tests below are about the paid state; billing-off has its own test
 process.env.RESEND_API_KEY = process.env.RESEND_API_KEY || 're_test';
 const assert = require('assert');
 const ejs = require('ejs');
@@ -47,12 +48,20 @@ async function hit(env) {
     candidateBilling.foundingSpotsLeft = async () => 500;
     assert.strictEqual((await hit('off')).locals.offerOn, false);
   });
+  await t('with billing switched off the page says free no matter how many founding spots are left', async () => {
+    const prev = process.env.BILLING_ENABLED; process.env.BILLING_ENABLED = 'false';
+    try {
+      candidateBilling.foundingSpotsLeft = async () => 0;
+      assert.strictEqual((await hit()).locals.offerOn, true);
+      assert.strictEqual((await hit('off')).locals.offerOn, true);
+    } finally { process.env.BILLING_ENABLED = prev; }
+  });
   await t('if the spot count cannot be read the page still works and just leaves the number out', async () => {
     candidateBilling.foundingSpotsLeft = async () => { throw new Error('db down'); };
     const r = await hit();
     assert.strictEqual(r.locals.spotsLeft, null); assert.strictEqual(r.locals.offerOn, true);
     const html = await render({ spotsLeft: null });
-    assert.ok(!/founding spots left/.test(html) && /Start my free year/.test(html));
+    assert.ok(!/founding spots left/.test(html) && /Get verified free/.test(html));
   });
   await t('counts show once they are big enough', async () => {
     candidateBilling.foundingSpotsLeft = async () => 800;
@@ -66,15 +75,14 @@ async function hit(env) {
 
   await t('offer on: the free year, no card, spots left and the after-the-year rule are all stated', async () => {
     const html = await render({});
-    assert.ok(/Free for a year/.test(html) && /No card needed/.test(html));
+    assert.ok(/It(&#39;|')s free/.test(html) && /No card needed/.test(html) && !/free year|first year|\$79|\$15/i.test(html), 'free copy with no term, no price');
     assert.ok(!/founding spots left/.test(html), 'no public spots counter');
-    assert.ok(/only if you add a card/.test(html) && /nothing is charged/.test(html));
     assert.ok(/href="\/candidate-signup"/.test(html));
-    assert.ok(/Start my free year/.test(html));
+    assert.ok(/Get verified free/.test(html));
   });
   await t('offer closed: no free-year claims and the paid price is shown', async () => {
     const html = await render({ offerOn: false, spotsLeft: 0 });
-    assert.ok(!/Free for a year/.test(html) && !/No card needed/.test(html) && !/Start my free year/.test(html));
+    assert.ok(!/Free for a year/.test(html) && !/No card needed/.test(html) && !/Get verified free/.test(html));
     assert.ok(/free founding spots are taken/.test(html) && /\$79 verification fee/.test(html) && /\$15 a month or \$120 a year/.test(html));
     assert.ok(/Get verified/.test(html));
   });
