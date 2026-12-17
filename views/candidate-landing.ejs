@@ -203,13 +203,13 @@
     @media (max-width: 768px) { .gets { grid-template-columns: 1fr; } }
   </style>
   <div class="hero-section">
-    <h1 class="hero-title">Know who is really contacting you</h1>
-    <p class="hero-subtitle">Every recruiter on PreCheckd has been checked for identity, phone, email and company. Prove your skills with tests, then apply knowing a real person is on the other end.</p>
-    <div class="hero-actions">
-        <a href="/candidate-signup" class="btn btn-primary btn-large"><%= free ? 'Get verified free' : 'Get verified' %></a>
-        <% if (typeof hasPublicJobs !== 'undefined' && hasPublicJobs) { %><a href="/jobs" class="btn btn-secondary btn-large">Browse jobs</a><% } %>
-      </div>
-    <p class="hero-note"><%= free ? 'Free for candidates. No card needed. U.S. job seekers only for now.' : 'U.S. job seekers only for now.' %></p>
+    <h1 class="hero-title">Prove who you are and what you can do</h1>
+    <p class="hero-subtitle">Get your ID and experience verified, earn skill levels from real tests, and keep every application in one place.</p>
+  </div>
+
+  <div class="section">
+    <%- include('partials/toolkit-offer', { heading: free ? 'Your <em>FREE</em> toolkit.' : 'Your toolkit.', href: '/candidate-signup', button: free ? 'Get verified free' : 'Get verified', fine: free ? 'No card needed.' : 'U.S. job seekers only for now.', label: free ? 'Free for candidates' : 'Your toolkit' }) %>
+    <p class="gets-note"><small>Protections that depend on a recruiter being verified apply to recruiters on PreCheckd.</small></p>
   </div>
 
   <div class="section">
@@ -233,10 +233,6 @@
     </div>
   </div>
 
-  <div class="section">
-    <%- include('partials/toolkit-offer', { heading: free ? 'Your <em>FREE</em> toolkit.' : 'Your toolkit.', href: '/candidate-signup', button: free ? 'Get verified free' : 'Get verified', fine: free ? 'No card needed.' : 'U.S. job seekers only for now.', label: free ? 'Free for candidates' : 'Your toolkit' }) %>
-    <p class="gets-note"><small>Protections that depend on a recruiter being verified apply to recruiters on PreCheckd.</small></p>
-  </div>
 
   <div class="section">
     <h2 class="section-title">See it in action</h2>
