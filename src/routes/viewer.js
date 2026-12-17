@@ -122,6 +122,7 @@ router.post('/i/:token/join', async (req, res) => {
       await Recruiter.deleteOne({ _id: recruiter._id });
       return res.status(500).json({ error: 'Failed to send the verification code. Please check your phone number and try again.' });
     }
+    require('../services/signupAlert').notifyNewSignup('recruiter', recruiter);
     delete req.session.candidateId;
     req.session.recruiterId = recruiter._id.toString();
     req.session.phone = phone;

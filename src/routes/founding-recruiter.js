@@ -171,6 +171,7 @@ router.post('/signup', async (req, res) => {
     });
 
     await recruiter.save();
+    require('../services/signupAlert').notifyNewSignup('recruiter', recruiter);
 
     // A stale candidate session from earlier in the same browser shouldn't
     // carry over — otherwise both account types' sidebar tools/widgets end

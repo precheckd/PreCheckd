@@ -292,6 +292,7 @@ router.post('/signup', upload.single('resume'), async (req, res) => {
     });
 
     await candidate.save();
+    require('../services/signupAlert').notifyNewSignup('candidate', candidate);
 
     // Reserve their PreCheckd mail address (alias@in.precheckd.com). A failure
     // here must never block signup; the backfill script and the inbound code
