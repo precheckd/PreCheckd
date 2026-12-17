@@ -48,6 +48,8 @@ async function hit(env) {
     assert.ok(h.includes('Hundreds of applications?') && h.includes('Sick of keeping them all straight?') && h.includes('We do it for you'));
     assert.ok(!h.includes('jt-sub"'), 'no sentence under the title');
     assert.ok(!h.includes('How it works'), 'no How it works title');
+    assert.ok(/<aside class="jt-offer"[\s\S]*Claim your free year[\s\S]*href="\/candidate-signup"/.test(h), 'signup advert sits in a side panel');
+    assert.ok(h.indexOf('class="jt-main"') < h.indexOf('<aside class="jt-offer"'), 'panel is beside the page, after the main column in the markup');
     assert.ok(h.indexOf('</h1>') < h.indexOf('Get your new email') && h.indexOf('Get your new email') < h.indexOf('href="/candidate-signup"'), 'steps sit right under the headline, before the buttons');
     assert.ok(h.indexOf('<b>1</b>') < h.indexOf('<b>2</b>') && h.indexOf('<b>2</b>') < h.indexOf('<b>3</b>'), 'steps read 1, 2, 3');
     assert.ok(!h.includes('jt-badge"'), 'no pill over the title');
@@ -61,6 +63,7 @@ async function hit(env) {
   await t('offer off: no free-year promises, cost includes the $79 fee, button says Get verified', async () => {
     const h = await render({ offerOn: false });
     assert.ok(!h.includes('Included in your free year') && !h.includes('Start my free year') && !h.includes('No card needed'));
+    assert.ok(!/FREE toolkit|Claim your free year/.test(h), 'offer-off: the side panel makes no free promises');
     assert.ok(h.includes('Get verified') && h.includes('$79 verification fee') && h.includes('$15 a month or $120 a year'));
   });
 
