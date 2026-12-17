@@ -9,7 +9,6 @@ const STATIC_PATHS = [
   '/',
   '/recruiter-landing',
   '/candidate-landing',
-  '/free-year',
   '/job-tracker',
   '/founding-recruiter',
   '/candidate-signup',

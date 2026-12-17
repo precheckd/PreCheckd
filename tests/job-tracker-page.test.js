@@ -1,6 +1,6 @@
 // Run: RESEND_API_KEY=re_test node tests/job-tracker-page.test.js
 // The /job-tracker page: it renders with the offer on and off, it describes only what the tracker really does, the example is
-// labeled as an example, public copy never says "AI", the pricing wording matches /free-year, and it is in the sitemap.
+// labeled as an example, public copy never says "AI", the wording matches the candidate page, and it is in the sitemap.
 process.env.BILLING_ENABLED = 'true'; // the tests below are about the paid state; billing-off has its own test
 process.env.RESEND_API_KEY = process.env.RESEND_API_KEY || 're_test';
 const assert = require('assert');
@@ -52,7 +52,7 @@ async function hit(env) {
     } finally { process.env.BILLING_ENABLED = prev; }
   });
 
-  await t('offer on: the hook, the example (labeled), the three steps and the free-year pricing wording', async () => {
+  await t('offer on: the hook, the example (labeled), the three steps and the free wording', async () => {
     const h = await render({});
     assert.ok(h.includes('Hundreds of applications?') && h.includes('Sick of keeping them all straight?') && h.includes('We do it for you'));
     assert.ok(!h.includes('jt-sub"'), 'no sentence under the title');

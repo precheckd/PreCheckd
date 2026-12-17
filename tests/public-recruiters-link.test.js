@@ -52,7 +52,7 @@ const view = (f) => path.join(__dirname, '../views', f);
     assert(/loggedInCandidateSlug && typeof hasPublicRecruiters !== 'undefined' && hasPublicRecruiters/.test(layout), 'header search gated for candidates');
   });
   await t('landing copy no longer promises job browsing', () => {
-    for (const f of ['candidate-landing.ejs', 'free-year.ejs', 'home.ejs']) {
+    for (const f of ['candidate-landing.ejs', 'home.ejs']) {
       const src = fs.readFileSync(view(f), 'utf8');
       assert(!/Browsing jobs is free/.test(src) && !/Browse jobs from verified recruiters/.test(src), f);
     }

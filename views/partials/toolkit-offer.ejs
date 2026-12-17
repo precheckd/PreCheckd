@@ -1,0 +1,34 @@
+<%# The toolkit advert box (the checker page, the candidate page). Locals: heading (HTML), href, button, fine (may be ''), label. %>
+<style>
+  .pc-offer { background: linear-gradient(180deg, #1F4A37 0%, #24404A 70%); border: 2px solid #2ECC71; border-radius: 14px; padding: 1.5rem 1.6rem 1.7rem; margin: 0 0 1.25rem; box-shadow: 0 0 0 4px rgba(46, 204, 113, 0.12); }
+  .pc-offer h2 { margin: 0 0 1rem; font-size: 1.7rem; line-height: 1.2; }
+  .pc-offer h2 em { font-style: normal; color: #4ADE80; }
+  .pc-offer-list { list-style: none; margin: 0 0 1.2rem; padding: 0; }
+  .pc-offer-list li { margin: 0 0 0.8rem; line-height: 1.45; font-size: 1.02rem; }
+  .pc-offer-list li strong { color: #F2F4F3; }
+  .pc-offer .btn { display: block; text-align: center; font-size: 1.15rem; padding: 1rem 1.2rem; }
+  .pc-offer-fine { margin: 0.6rem 0 0; text-align: center; color: #C7D1CF; font-size: 0.85rem; }
+  @media (min-width: 980px) {
+    .pc-offer { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-areas: "h l" "c l"; grid-template-rows: auto 1fr; column-gap: 2.5rem; align-items: start; }
+    .pc-offer h2 { grid-area: h; font-size: 2rem; margin-bottom: 1.2rem; }
+    .pc-offer-list { grid-area: l; margin: 0; display: grid; grid-template-columns: 1fr 1fr; column-gap: 1.5rem; }
+    .pc-offer-cta { grid-area: c; align-self: start; }
+  }
+</style>
+<aside class="pc-offer" aria-label="<%= label %>">
+  <h2><%- heading %></h2>
+  <ul class="pc-offer-list">
+    <li>&#9989; <strong>Verified Items:</strong> get your work history, education and certificates verified to prove they're real</li>
+    <li>&#9989; <strong>Skill Tests:</strong> unlock tests that prove the skills on your resume</li>
+    <li>&#9989; <strong>References:</strong> ask anyone you've worked with for a reference and keep them ready for recruiters</li>
+    <li>&#9989; <strong>Video Pre-Interview:</strong> get your first interview out of the way on video and let recruiters see who you are</li>
+    <li>&#9989; <strong>Personalized Recruiting Profile:</strong> show off your verified jobs, education, certificates and skills, and let recruiters read your references and watch your video</li>
+    <li>&#9989; <strong>Dedicated Email Address:</strong> your own PreCheckd address, so job hunting stays out of your personal inbox</li>
+    <li>&#9989; <strong>Job Tracker:</strong> keep every application in one place, and it updates itself from your recruiter emails</li>
+    <li>&#9989; <strong>Your Info Stays Yours:</strong> everything is private and shared only when, and with whom, you choose</li>
+  </ul>
+  <div class="pc-offer-cta">
+    <a href="<%= href %>" class="btn btn-primary"><%= button %></a>
+    <% if (fine) { %><p class="pc-offer-fine"><%= fine %></p><% } %>
+  </div>
+</aside>

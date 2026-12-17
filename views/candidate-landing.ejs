@@ -1,4 +1,5 @@
 <%# page title: PreCheckd - For Job Seekers %>
+<% const free = locals.free === true; %>
   <style>
     * {
       margin: 0;
@@ -193,6 +194,10 @@
     .get::before { counter-increment: get; content: counter(get); position: absolute; left: 1.25rem; top: 1.4rem; width: 1.9rem; height: 1.9rem; border-radius: 50%; background: #1F4A37; border: 1px solid #4ADE80; color: #4ADE80; font-weight: 700; display: flex; align-items: center; justify-content: center; }
     .get h3 { font-size: 1.1rem; font-weight: 600; color: #F2F4F3; margin-bottom: 0.35rem; }
     .get p { color: #C7D1CF; line-height: 1.6; font-size: 0.95rem; }
+    .lp-faq { max-width: 760px; margin: 0 auto; }
+    .lp-faq details { background: #2A4750; border: 1px solid #3B5860; border-radius: 10px; padding: 1rem 1.25rem; margin-bottom: 0.75rem; }
+    .lp-faq summary { cursor: pointer; font-weight: 600; color: #F2F4F3; }
+    .lp-faq details p { color: #C7D1CF; line-height: 1.6; margin-top: 0.7rem; }
     .gets-note { color: #C7D1CF; text-align: center; margin-top: 1.5rem; line-height: 1.6; }
     .gets-note small { display: block; color: #8FA6AC; font-size: 0.85rem; margin-top: 0.4rem; }
     @media (max-width: 768px) { .gets { grid-template-columns: 1fr; } }
@@ -201,10 +206,10 @@
     <h1 class="hero-title">Know who is really contacting you</h1>
     <p class="hero-subtitle">Every recruiter on PreCheckd has been checked for identity, phone, email and company. Prove your skills with tests, then apply knowing a real person is on the other end.</p>
     <div class="hero-actions">
-        <a href="/candidate-signup" class="btn btn-primary btn-large">Get verified</a>
+        <a href="/candidate-signup" class="btn btn-primary btn-large"><%= free ? 'Get verified free' : 'Get verified' %></a>
         <% if (typeof hasPublicJobs !== 'undefined' && hasPublicJobs) { %><a href="/jobs" class="btn btn-secondary btn-large">Browse jobs</a><% } %>
       </div>
-    <p class="hero-note">U.S. job seekers only for now.</p>
+    <p class="hero-note"><%= free ? 'Free for candidates. No card needed. U.S. job seekers only for now.' : 'U.S. job seekers only for now.' %></p>
   </div>
 
   <div class="section">
@@ -229,22 +234,8 @@
   </div>
 
   <div class="section">
-    <h2 class="section-title">What you get</h2>
-    <p class="hero-subtitle" style="text-align:center;margin-bottom:2rem;">Your free account gets you verified, organized and in front of verified recruiters. Here is what is included from day one.</p>
-    <div class="gets">
-      <div class="get"><h3>A verified profile</h3><p>We check your government ID and selfie, plus your email and phone. Recruiters see a verified person, not just a resume.</p></div>
-      <div class="get"><h3>Verified experience</h3><p>We contact your employers and schools to confirm your jobs and degrees. You decide who we contact.</p></div>
-      <div class="get"><h3>Skill levels from real tests</h3><p>Take skill tests and earn a level recruiters can trust. You get 3 test credits a month and choose which results recruiters see.</p></div>
-      <div class="get"><h3>A page you can send anyone</h3><p>One link shows your verified identity, certifications, degrees and experience. You choose what it shows.</p></div>
-      <div class="get"><h3>A Certificate of Verification</h3><p>Download a PDF with your resume and a verified summary of your status. It has a clickable link and QR code to your verification page and stays valid for 60 days. Regenerate it any time.</p></div>
-      <div class="get"><h3>Your own PreCheckd email</h3><p>Your personal inbox stays private, and every message that reaches this address is scanned for spam, scams and malware.</p></div>
-      <div class="get"><h3>A job tracker that keeps up with you</h3><p>Emails from employers land in that inbox. We read them and update your tracker for you, show you what changed, and you can undo anything.</p></div>
-      <div class="get"><h3>Verified recruiters on PreCheckd</h3><p>Every recruiter on PreCheckd is ID-checked before they can contact you. Your contact details are shared only when you apply or accept a connection.</p></div>
-      <div class="get"><h3>Video answers</h3><p>Record a short intro and answers to five common interview questions. Re-record any time. Recruiters see them only when you apply or approve their request.</p></div>
-      <div class="get"><h3>Feedback from recruiters on PreCheckd</h3><p>When a recruiter on PreCheckd passes on you or closes a job without choosing you, they pick an area for you to work on, and you see it.</p></div>
-    </div>
-    <p class="gets-note">Verification, tests and applying are free for candidates.
-      <small>Protections that depend on a recruiter being verified apply to recruiters on PreCheckd.</small></p>
+    <%- include('partials/toolkit-offer', { heading: free ? 'Your <em>FREE</em> toolkit.' : 'Your toolkit.', href: '/candidate-signup', button: free ? 'Get verified free' : 'Get verified', fine: free ? 'No card needed.' : 'U.S. job seekers only for now.', label: free ? 'Free for candidates' : 'Your toolkit' }) %>
+    <p class="gets-note"><small>Protections that depend on a recruiter being verified apply to recruiters on PreCheckd.</small></p>
   </div>
 
   <div class="section">
@@ -284,11 +275,21 @@
   </div>
 
   <div class="section">
+    <h2 class="section-title">Questions</h2>
+    <div class="lp-faq">
+      <% if (free) { %><details><summary>Is it really free?</summary><p>Yes. PreCheckd is free for candidates, and no card is needed.</p></details><% } %>
+      <details><summary>Who sees my information?</summary><p>Your contact details are shared only when you apply or accept a connection request. You choose which test results and sections of your profile page anyone can see.</p></details>
+      <details><summary>Is it only for tech?</summary><p>The skill tests are built around tech roles, so that is who it is for. U.S. job seekers only for now.</p></details>
+      <details><summary>Will you get me a job?</summary><p>No. PreCheckd helps you prove who you are and what you can do, and connects you with verified recruiters. Jobs from verified recruiters appear as they post, and browsing them is free.</p></details>
+    </div>
+  </div>
+
+  <div class="section">
     <div class="final-cta-section">
       <h2 class="final-cta-title">Ready to get started?</h2>
       <p class="final-cta-text">Create your profile and see exactly who is on the other end of every conversation.</p>
       <div class="hero-actions">
-        <a href="/candidate-signup" class="btn btn-primary btn-large">Get verified</a>
+        <a href="/candidate-signup" class="btn btn-primary btn-large"><%= free ? 'Get verified free' : 'Get verified' %></a>
         <% if (typeof hasPublicJobs !== 'undefined' && hasPublicJobs) { %><a href="/jobs" class="btn btn-secondary btn-large">Browse jobs</a><% } %>
       </div>
     </div>

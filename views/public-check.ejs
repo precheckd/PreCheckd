@@ -38,20 +38,6 @@
   @media (max-width: 640px) { .pc-form { flex-direction: column; } .pc-form input { flex: none; } }
   .pc-report { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
   .pc-report-hint { color: #9FB4BA; font-size: 0.85rem; }
-  .pc-offer { background: linear-gradient(180deg, #1F4A37 0%, #24404A 70%); border: 2px solid #2ECC71; border-radius: 14px; padding: 1.5rem 1.6rem 1.7rem; margin: 0 0 1.25rem; box-shadow: 0 0 0 4px rgba(46, 204, 113, 0.12); }
-  .pc-offer h2 { margin: 0 0 1rem; font-size: 1.7rem; line-height: 1.2; }
-  .pc-offer h2 em { font-style: normal; color: #4ADE80; }
-  .pc-offer-list { list-style: none; margin: 0 0 1.2rem; padding: 0; }
-  .pc-offer-list li { margin: 0 0 0.8rem; line-height: 1.45; font-size: 1.02rem; }
-  .pc-offer-list li strong { color: #F2F4F3; }
-  .pc-offer .btn { display: block; text-align: center; font-size: 1.15rem; padding: 1rem 1.2rem; }
-  .pc-offer-fine { margin: 0.6rem 0 0; text-align: center; color: #C7D1CF; font-size: 0.85rem; }
-  @media (min-width: 980px) {
-    .pc-offer { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-areas: "h l" "c l"; grid-template-rows: auto 1fr; column-gap: 2.5rem; align-items: start; }
-    .pc-offer h2 { grid-area: h; font-size: 2rem; margin-bottom: 1.2rem; }
-    .pc-offer-list { grid-area: l; margin: 0; display: grid; grid-template-columns: 1fr 1fr; column-gap: 1.5rem; }
-    .pc-offer-cta { grid-area: c; align-self: start; }
-  }
 </style>
 <div class="legal-page pc-wide">
   <h1 class="page-title">Is this recruiter real?</h1>
@@ -69,23 +55,7 @@
     <div class="lk-btns" id="public-check-lookup"></div>
   </div>
 
-  <aside class="pc-offer" aria-label="Free for candidates">
-    <h2>Like the checker? Here's the rest of your <em>FREE</em> toolkit.</h2>
-    <ul class="pc-offer-list">
-      <li>&#9989; <strong>Verified Items:</strong> get your work history, education and certificates verified to prove they're real</li>
-      <li>&#9989; <strong>Skill Tests:</strong> unlock tests that prove the skills on your resume</li>
-      <li>&#9989; <strong>References:</strong> ask anyone you've worked with for a reference and keep them ready for recruiters</li>
-      <li>&#9989; <strong>Video Pre-Interview:</strong> get your first interview out of the way on video and let recruiters see who you are</li>
-      <li>&#9989; <strong>Personalized Recruiting Profile:</strong> show off your verified jobs, education, certificates and skills, and let recruiters read your references and watch your video</li>
-      <li>&#9989; <strong>Dedicated Email Address:</strong> your own PreCheckd address, so job hunting stays out of your personal inbox</li>
-      <li>&#9989; <strong>Job Tracker:</strong> keep every application in one place, and it updates itself from your recruiter emails</li>
-      <li>&#9989; <strong>Your Info Stays Yours:</strong> everything is private and shared only when, and with whom, you choose</li>
-    </ul>
-    <div class="pc-offer-cta">
-      <a href="/free-year?src=checker" class="btn btn-primary">Get verified free</a>
-      <p class="pc-offer-fine">No card needed.</p>
-    </div>
-  </aside>
+  <%- include('partials/toolkit-offer', { heading: 'Like the checker? Here\'s the rest of your <em>FREE</em> toolkit.', href: '/candidate-landing?src=checker', button: 'Get verified free', fine: 'No card needed.', label: 'Free for candidates' }) %>
   <div class="content-card">
     <h2>Signs of a fake recruiter</h2>
     <ul>
@@ -114,7 +84,7 @@
   <div class="content-card">
     <h2>Why PreCheckd exists</h2>
     <p>Checking every email shouldn't be your job. On PreCheckd, a recruiter can't contact you until we've verified their identity, phone, email and company, so you know who is really writing to you.</p>
-    <p><a href="/free-year?src=checker-bottom" class="btn btn-primary">Get verified free</a></p>
+    <p><a href="/candidate-landing?src=checker-bottom" class="btn btn-primary">Get verified free</a></p>
   </div>
 </div>
 <script src="/js/sender-lookup.js"></script>
