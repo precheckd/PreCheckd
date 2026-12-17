@@ -1040,6 +1040,25 @@ router.get('/notes', async (req, res) => {
   }
 });
 
+// Every candidate and recruiter in one list (services/peopleList.js). Staff tests and fraud-report stubs are hidden unless asked for.
+router.get('/people', async (req, res) => {
+  try {
+    const pl = require('../services/peopleList');
+    const f = {
+      q: String(req.query.q || '').slice(0, 100),
+      kind: pl.KINDS.includes(req.query.kind) ? req.query.kind : 'all',
+      status: pl.STATUSES.includes(req.query.status) ? req.query.status : 'all',
+      source: String(req.query.source || '').slice(0, 60),
+      showHidden: req.query.hidden === 'show',
+      page: req.query.page,
+    };
+    res.render('internal-people', { f, result: await pl.listPeople(f), newMembersHelpers: require('../services/newMembers') });
+  } catch (error) {
+    console.error('Error loading people list:', error);
+    res.status(500).send('Server error');
+  }
+});
+
 // One account's page: who they are, any conduct flag, and the whole timeline.
 router.get('/people/:type(candidate|recruiter)/:id', async (req, res) => {
   try {

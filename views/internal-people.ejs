@@ -1,0 +1,77 @@
+<style>
+  .pp-outer { flex: 1; background: #1F363C; min-height: 100vh; }
+  .pp-wrap { max-width: 1100px; margin: 0 auto; padding: 2rem 1.5rem 4rem; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  .pp-wrap h1 { color: #F2F4F3; font-size: 1.6rem; margin-bottom: 0.4rem; }
+  .pp-back { color: #4ADE80; font-size: 0.9rem; text-decoration: none; display: inline-block; margin-bottom: 1rem; }
+  .pp-sub { color: #C7D1CF; font-size: 0.9rem; margin-bottom: 1rem; line-height: 1.5; }
+  .pp-form { display: flex; flex-wrap: wrap; gap: 0.6rem; background: #F7F9F8; border-radius: 10px; padding: 0.9rem; margin-bottom: 1rem; align-items: center; }
+  .pp-form input, .pp-form select { padding: 0.5rem 0.6rem; border: 1px solid #DCE4E2; border-radius: 6px; font-size: 0.92rem; color: #1F363C; background: #fff; }
+  .pp-form input[name=q] { flex: 1 1 220px; }
+  .pp-form label.pp-chk { color: #1F363C; font-size: 0.88rem; display: flex; gap: 0.35rem; align-items: center; }
+  .pp-form button { background: #1F7A4C; color: #fff; border: 0; border-radius: 6px; padding: 0.5rem 1rem; font-size: 0.92rem; cursor: pointer; }
+  .pp-card { background: #F7F9F8; border-radius: 10px; overflow: hidden; }
+  .pp-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; color: #1F363C; }
+  .pp-table th { text-align: left; padding: 0.6rem 0.8rem; color: #7A8B91; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; border-bottom: 1px solid #DCE4E2; }
+  .pp-table td { padding: 0.6rem 0.8rem; border-bottom: 1px solid #E6ECEA; vertical-align: top; }
+  .pp-table tr:last-child td { border-bottom: 0; }
+  .pp-table a { color: #1F363C; font-weight: 600; text-decoration: none; }
+  .pp-table a:hover { color: #1F7A4C; }
+  .pp-sm { color: #7A8B91; font-size: 0.82rem; }
+  .pp-pill { display: inline-block; font-size: 0.7rem; font-weight: 700; border-radius: 999px; padding: 0.1rem 0.5rem; margin-left: 0.3rem; text-transform: uppercase; }
+  .pp-new { background: #DDF5E7; color: #1B8A4B; } .pp-stalled { background: #FDE2E2; color: #B91C1C; }
+  .pp-test, .pp-claim, .pp-viewer { background: #E7ECEB; color: #4A5D63; }
+  .pp-steps { color: #7A8B91; font-size: 0.78rem; margin-top: 0.15rem; } .pp-steps .pp-done { color: #1B8A4B; font-weight: 600; }
+  .pp-pager { display: flex; gap: 1rem; align-items: center; margin-top: 1rem; color: #C7D1CF; font-size: 0.9rem; }
+  .pp-pager a { color: #4ADE80; text-decoration: none; }
+  @media (max-width: 760px) { .pp-table .pp-hide-m { display: none; } }
+</style>
+<%
+  const qs = (over) => { const p = Object.assign({ q: f.q, kind: f.kind, status: f.status, source: f.source, hidden: f.showHidden ? 'show' : '' }, over); return '/people?' + Object.keys(p).filter((k) => p[k] && p[k] !== 'all').map((k) => encodeURIComponent(k) + '=' + encodeURIComponent(p[k])).join('&'); };
+%>
+<div class="pp-outer"><div class="pp-wrap">
+  <a class="pp-back" href="/">&larr; Dashboard</a>
+  <h1>People</h1>
+  <p class="pp-sub"><%= result.total %> shown (<%= result.counts.candidates %> candidates, <%= result.counts.recruiters %> recruiters), newest first.
+    <% if (!f.showHidden && result.hiddenCount) { %><%= result.hiddenCount %> staff test or fraud-report stub account<%= result.hiddenCount === 1 ? ' is' : 's are' %> hidden. <a href="<%= qs({ hidden: 'show' }) %>" style="color:#4ADE80;">Show them</a><% } %>
+    <% if (f.showHidden) { %>Staff tests and fraud-report stubs are included and labeled. <a href="<%= qs({ hidden: '' }) %>" style="color:#4ADE80;">Hide them</a><% } %></p>
+  <form class="pp-form" method="get" action="/people">
+    <input type="text" name="q" value="<%= f.q %>" placeholder="Search name, email or company">
+    <select name="kind"><% [['all','Everyone'],['candidate','Candidates'],['recruiter','Recruiters']].forEach(([v, l]) => { %><option value="<%= v %>" <%= f.kind === v ? 'selected' : '' %>><%= l %></option><% }) %></select>
+    <select name="status"><% [['all','Any status'],['finished','Finished signup'],['stalled','Stalled'],['member','Has a membership']].forEach(([v, l]) => { %><option value="<%= v %>" <%= f.status === v ? 'selected' : '' %>><%= l %></option><% }) %></select>
+    <input type="text" name="source" value="<%= f.source %>" placeholder="Source tag or untagged" style="flex:0 1 170px;">
+    <label class="pp-chk"><input type="checkbox" name="hidden" value="show" <%= f.showHidden ? 'checked' : '' %>> Include tests and stubs</label>
+    <button type="submit">Filter</button>
+  </form>
+  <div class="pp-card">
+    <% if (!result.rows.length) { %><p class="pp-sub" style="padding:1rem;color:#7A8B91;">Nobody matches.</p><% } else { %>
+    <table class="pp-table">
+      <tr><th>Person</th><th class="pp-hide-m">Joined (ET)</th><th>Where they got to</th><th class="pp-hide-m">Source</th></tr>
+      <% result.rows.forEach((r) => { %>
+      <tr>
+        <td>
+          <a href="<%= r.link %>"><%= r.name %></a> <span class="pp-sm">(<%= r.kind %>)</span>
+          <% if (r.label !== 'standard') { %><span class="pp-pill pp-<%= r.label %>"><%= r.label === 'claim' ? 'fraud-report stub' : r.label === 'test' ? 'staff test' : r.label %></span><% } %>
+          <% if (r.label === 'test' || r.label === 'claim') { %><% } else if (r.isNew) { %><span class="pp-pill pp-new">New</span><% } else if (r.stalled) { %><span class="pp-pill pp-stalled">Stalled</span><% } %>
+          <div class="pp-sm"><%= r.email %><% if (r.company) { %> &middot; <%= r.company %><% } %></div>
+        </td>
+        <td class="pp-hide-m"><%= newMembersHelpers.fmtWhen(r.createdAt) %><div class="pp-sm"><%= newMembersHelpers.ago(r.createdAt) %></div></td>
+        <td>
+          <%= r.stage %>
+          <div class="pp-steps"><% r.steps.forEach((s) => { %><span class="<%= s.done ? 'pp-done' : '' %>"><%= s.done ? '✓' : '○' %> <%= s.label %></span> &nbsp;<% }) %></div>
+        </td>
+        <td class="pp-hide-m"><%= r.source || 'untagged' %></td>
+      </tr>
+      <% }) %>
+    </table>
+    <% } %>
+  </div>
+  <% if (result.pages > 1) { %>
+  <div class="pp-pager">
+    <% if (result.page > 1) { %><a href="<%= qs({ page: result.page - 1 }) %>">&larr; Newer</a><% } %>
+    <span>Page <%= result.page %> of <%= result.pages %></span>
+    <% if (result.page < result.pages) { %><a href="<%= qs({ page: result.page + 1 }) %>">Older &rarr;</a><% } %>
+  </div>
+  <% } %>
+  <% if (result.truncated) { %><p class="pp-sub">Showing the newest 5,000 of each kind.</p><% } %>
+</div>
+</div>
