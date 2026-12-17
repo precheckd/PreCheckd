@@ -21,7 +21,7 @@
 
     .hero-section {
       text-align: center;
-      margin-bottom: 4rem;
+      margin-bottom: 1.5rem;
     }
 
     .hero-title {
@@ -36,7 +36,7 @@
       color: #C7D1CF;
       line-height: 1.6;
       max-width: 700px;
-      margin: 0 auto 2rem;
+      margin: 0 auto;
     }
 
     .section {
@@ -198,8 +198,6 @@
     .lp-faq details { background: #2A4750; border: 1px solid #3B5860; border-radius: 10px; padding: 1rem 1.25rem; margin-bottom: 0.75rem; }
     .lp-faq summary { cursor: pointer; font-weight: 600; color: #F2F4F3; }
     .lp-faq details p { color: #C7D1CF; line-height: 1.6; margin-top: 0.7rem; }
-    .gets-note { color: #C7D1CF; text-align: center; margin-top: 1.5rem; line-height: 1.6; }
-    .gets-note small { display: block; color: #8FA6AC; font-size: 0.85rem; margin-top: 0.4rem; }
     @media (max-width: 768px) { .gets { grid-template-columns: 1fr; } }
   </style>
   <div class="hero-section">
@@ -208,8 +206,7 @@
   </div>
 
   <div class="section">
-    <%- include('partials/toolkit-offer', { heading: free ? 'Your <em>FREE</em> toolkit.' : 'Your toolkit.', href: '/candidate-signup', button: free ? 'Get verified free' : 'Get verified', fine: free ? 'No card needed.' : 'U.S. job seekers only for now.', label: free ? 'Free for candidates' : 'Your toolkit' }) %>
-    <p class="gets-note"><small>Protections that depend on a recruiter being verified apply to recruiters on PreCheckd.</small></p>
+    <%- include('partials/toolkit-offer', { heading: free ? 'Your <em>FREE</em> toolkit.' : 'Your toolkit.', href: '/candidate-signup', button: free ? 'Get verified free' : 'Get verified', fine: free ? 'No card needed.' : 'U.S. job seekers only for now.', label: free ? 'Free for candidates' : 'Your toolkit', pitch: 'Sick of resumes that go nowhere? Want to make job hunting easier? Want to stand out to recruiters? We got your back. Get your toolkit and tell the world that you have been PreCheckd.' }) %>
   </div>
 
   <div class="section">
