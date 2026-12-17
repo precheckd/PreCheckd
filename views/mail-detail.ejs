@@ -267,6 +267,8 @@
   <div class="mail-detail-container">
     <a href="/mail" class="back-link">&larr; Back to Mail</a>
 
+    <% if (askVerify.justSent) { %><div class="notice ok">Done. We sent them one invitation to get verified. We didn't share your name.</div><% } %>
+    <% if (askVerify.error) { %><div class="notice err"><%= askVerify.error %></div><% } %>
     <% if (replySent) { %>
       <div class="notice ok"><%= replyDemo ? 'This is a sample message, so nothing was actually sent.' : 'Your reply was sent from your PreCheckd address.' %></div>
     <% } %>
@@ -361,6 +363,11 @@
                 <div class="sender-badge verified">&#10003; Verified PreCheckd recruiter<%= m.recruiterName ? ': ' + m.recruiterName : '' %></div>
               <% } else { %>
                 <div class="sender-badge unverified"><strong>Not a verified PreCheckd recruiter.</strong> We could not confirm who sent this. Be careful with links, attachments and requests for personal information.</div>
+                <% if (askVerify.sentAt) { %>
+                  <div class="mail-footnote" style="margin:0.5rem 0">You asked this sender to get verified.</div>
+                <% } else if (askVerify.can) { %>
+                  <form method="post" action="/mail/<%= message._id %>/ask-verify" style="margin:0.5rem 0"><button type="submit" class="btn">Ask them to get verified</button> <span class="mail-footnote">We email them one invitation. Your name isn't shared.</span></form>
+                <% } %>
               <% } %>
             <% } %>
 

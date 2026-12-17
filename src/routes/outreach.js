@@ -92,6 +92,35 @@ router.post('/m/:token', async (req, res) => {
   }
 });
 
+// The opt-out page for a "get verified" invitation a candidate asked us to send. GET changes nothing (mail scanners
+// open links); the button POSTs, and so does a mail app's one-click unsubscribe.
+const VerifyInvite = require('../models/VerifyInvite');
+const verifyInvite = require('../services/verifyInvite');
+const { readVerifyToken } = require('../utils/outreachToken');
+
+router.get('/v/:token', async (req, res) => {
+  try {
+    const id = readVerifyToken(req.params.token);
+    const doc = id ? await VerifyInvite.findById(id) : null;
+    if (!doc) return renderChoice(res, null, 'invalid');
+    return renderChoice(res, null, 'choose', { who: '', kind: 'verify' });
+  } catch (error) {
+    console.error('Error loading verify invite choice:', error);
+    return res.status(500).send('Server error');
+  }
+});
+
+router.post('/v/:token', async (req, res) => {
+  try {
+    const id = readVerifyToken(req.params.token);
+    if (!id || !(await verifyInvite.stopEmails(id))) return renderChoice(res, null, 'invalid');
+    return renderChoice(res, null, 'done', { message: 'Done. We will not send this address any more emails like this.', kind: 'verify' });
+  } catch (error) {
+    console.error('Error saving verify invite choice:', error);
+    return res.status(500).send('Server error');
+  }
+});
+
 // The recruiter side now lives in Mail (/mail/new and /mail/sent); the old address still works.
 router.get('/', (req, res) => res.redirect('/mail/new'));
 

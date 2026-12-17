@@ -14,6 +14,7 @@ const OutreachMessage = require('../models/OutreachMessage');
 const { ensureMailAlias } = require('../utils/mailAlias');
 const outreach = require('../services/outreach');
 const candidateCompose = require('../services/candidateCompose');
+const verifyInvite = require('../services/verifyInvite');
 const { buildThreads, threadOf } = require('../utils/mailThreads');
 const { sendReply, replyTarget, isNoReply, DAILY_REPLY_CAP, MAX_REPLY_CHARS } = require('../services/mailReply');
 
@@ -482,6 +483,12 @@ async function renderMessage(req, res, clicked, { error = null, draft = '', stat
     message,
     items: thread.map((m) => ({ m, warnings: m.direction === 'in' ? warningsFor(m.textBody) : [] })),
     canReply: Boolean(target) && !isNoReply(target),
+    askVerify: {
+      can: req.ns === 'candidate' && verifyInvite.available() && !message.verifyInviteSentAt && !verifyInvite.ineligible(message, null),
+      sentAt: message.verifyInviteSentAt || null,
+      justSent: req.query.asked === '1',
+      error: verifyInvite.ERRORS[req.query.askerr] || null
+    },
     replyError: error,
     replySent: req.query.sent === '1',
     replyDemo: req.query.demo === '1',
@@ -581,6 +588,24 @@ router.post('/:id/report', async (req, res) => {
     res.redirect('/mail?reported=1');
   } catch (error) {
     console.error('Error reporting mail message:', error);
+    res.status(500).send('Server error');
+  }
+});
+
+// POST /mail/:id/ask-verify — the member asks a sender we could not verify to get verified: one short invitation goes
+// to that sender (never automatic; see services/verifyInvite.js for every limit). Nothing about the recipient comes from the request.
+router.post('/:id/ask-verify', async (req, res) => {
+  try {
+    if (req.ns !== 'candidate') return res.status(404).send('Not found.');
+    const message = await findMine(req, { deletedAt: null });
+    if (!message) return res.status(404).send('Message not found.');
+    const candidate = await Candidate.findById(req.ownerId);
+    const result = await verifyInvite.sendInvite({ message, candidate });
+    const back = `/mail/${message._id}`;
+    if (result.error) return res.redirect(`${back}?askerr=${encodeURIComponent(result.error)}`);
+    return res.redirect(`${back}?asked=1`);
+  } catch (error) {
+    console.error('Error asking a sender to get verified:', error);
     res.status(500).send('Server error');
   }
 });

@@ -10,7 +10,7 @@ const t = async (n, f) => { try { await f(); console.log('ok -', n); } catch (e)
 const calls = [];
 const M = (n) => require(`../src/models/${n}`);
 const names = ['Application', 'CreditRequest', 'FinalistTest', 'JobApplication', 'JobInvite', 'JobNotice', 'SkillRequest', 'SkillResult', 'TestRequest',
-  'ProfileView', 'SavedRecruiter', 'JobPosting', 'JobDraft', 'OutreachMessage', 'OutreachBlock', 'BillingEvent', 'FeedItem', 'InboundEmail', 'MailAlias',
+  'ProfileView', 'SavedRecruiter', 'VerifyInvite', 'JobPosting', 'JobDraft', 'OutreachMessage', 'OutreachBlock', 'BillingEvent', 'FeedItem', 'InboundEmail', 'MailAlias',
   'MailBlock', 'MailMessage', 'MailReport', 'Notification', 'PageView', 'RelationshipNote', 'VerificationCase', 'Reference', 'ReferenceRequest', 'ProfileInvite', 'CatalogRequest', 'FraudReport', 'FoundingInvite', 'Message', 'ConnectionRequest', 'StaffNote'];
 let msgs = [];
 const connId = new mongoose.Types.ObjectId();

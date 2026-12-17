@@ -32,6 +32,11 @@ const mailMessageSchema = new mongoose.Schema({
   // How many different people have reported this sender to PreCheckd (set when
   // the mail arrives; only candidate mail). The message is still delivered.
   senderReportCount: { type: Number, default: 0 },
+  // Candidate mail only: the mail passed sender authentication (SPF/DKIM), so its From address is real. Only these
+  // senders can be invited to get verified.
+  authenticated: { type: Boolean, default: false },
+  // Set when the member pressed "Ask them to get verified" and we sent that sender an invitation.
+  verifyInviteSentAt: { type: Date, default: null },
   senderReported: { type: Boolean, default: false },
   // Flagged mail (the mail provider's spam verdict) is kept out of the main
   // list and shown in a collapsed group.

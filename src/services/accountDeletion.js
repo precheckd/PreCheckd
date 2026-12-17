@@ -17,7 +17,7 @@ const CANDIDATE_OWNED = [
   ['Application', 'candidateId'], ['CreditRequest', 'candidateId'], ['FinalistTest', 'candidateId'],
   ['JobApplication', 'candidateId'], ['JobInvite', 'candidateId'], ['JobNotice', 'candidateId'],
   ['SkillRequest', 'candidateId'], ['SkillResult', 'candidateId'], ['TestRequest', 'candidateId'],
-  ['ProfileView', 'candidateId'], ['SavedRecruiter', 'candidateId'],
+  ['ProfileView', 'candidateId'], ['SavedRecruiter', 'candidateId'], ['VerifyInvite', 'candidateId'],
 ];
 const RECRUITER_OWNED = [
   ['JobPosting', 'recruiterId'], ['JobDraft', 'recruiterId'], ['JobApplication', 'recruiterId'], ['JobInvite', 'recruiterId'],

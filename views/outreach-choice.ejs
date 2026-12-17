@@ -12,7 +12,12 @@
 <div class="oc-wrap">
   <div class="oc-card">
     <% const member = typeof kind !== 'undefined' && kind === 'member'; %>
-    <% if (state === 'choose') { %>
+    <% const isVerify = typeof kind !== 'undefined' && kind === 'verify'; %>
+    <% if (state === 'choose' && isVerify) { %>
+      <h1>Stop these emails?</h1>
+      <p>A PreCheckd candidate asked us to invite you to get verified. If you don't want emails like this, press the button and we will not send you another.</p>
+      <form method="POST" class="oc-opt"><button class="oc-btn" type="submit">Stop emails like this</button></form>
+    <% } else if (state === 'choose') { %>
       <h1>Email from <%= who %></h1>
       <p><%= who %> sent you a message through PreCheckd<%= member ? ', where members are identity-verified' : '' %>. Pick what you want. Nothing happens until you press a button.</p>
       <form method="POST" class="oc-opt"><input type="hidden" name="choice" value="not_interested"><p><strong>Not interested.</strong> This <%= member ? 'member' : 'recruiter' %> will not email you again.</p><button class="oc-btn" type="submit">Not interested</button></form>

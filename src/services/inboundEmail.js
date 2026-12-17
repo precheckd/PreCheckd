@@ -233,6 +233,7 @@ async function storeMessage({ emailId, full, aliasRow, sender, senderCheck, recr
         originalFromName: original ? (original.fromName || null) : null,
         ...(suggestion ? { suggestion } : {}),
         senderCheck,
+        authenticated: Boolean(authenticated),
         recruiterName,
         senderReportCount: reports ? reports.people : 0,
         senderReported: Boolean(reports && (reports.reported || reports.domainReported)),
