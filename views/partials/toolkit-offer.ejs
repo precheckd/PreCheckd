@@ -7,6 +7,7 @@
   .pc-offer-list li { margin: 0 0 0.8rem; line-height: 1.45; font-size: 1.02rem; color: #F2F4F3; }
   .pc-offer-list li strong { color: #F2F4F3; }
   .pc-offer .btn { display: block; text-align: center; font-size: 1.15rem; padding: 1rem 1.2rem; }
+  .pc-offer h2.pc-offer-h2-text { font-size: 1.45rem; font-weight: 600; line-height: 1.45; }
   .pc-offer-pitch { margin: 0 0 1.2rem; color: #F2F4F3; font-size: 1.05rem; line-height: 1.5; }
   .pc-offer-left { display: contents; }
   .pc-offer-fine { margin: 0.7rem 0 0; text-align: center; color: #F2F4F3; font-size: 1.05rem; font-weight: 700; }
@@ -14,12 +15,13 @@
     .pc-offer { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: 2.5rem; align-items: center; }
     .pc-offer-left { display: block; }
     .pc-offer h2 { font-size: 2rem; margin-bottom: 1rem; }
+    .pc-offer h2.pc-offer-h2-text { font-size: 1.6rem; margin-bottom: 1.3rem; }
     .pc-offer-list { margin: 0; display: grid; grid-template-columns: 1fr 1fr; column-gap: 1.5rem; }
   }
 </style>
 <aside class="pc-offer" aria-label="<%= label %>">
   <div class="pc-offer-left">
-    <h2><%- heading %></h2>
+    <h2<%- locals.textHeading ? ' class="pc-offer-h2-text"' : '' %>><%- heading %></h2>
     <% if (locals.pitch) { %><p class="pc-offer-pitch"><%= pitch %></p><% } %>
     <div class="pc-offer-cta pc-offer-cta-left">
       <a href="<%= href %>" class="btn btn-primary"><%= button %></a>
