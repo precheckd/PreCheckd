@@ -15,9 +15,10 @@
   .pc-offer-fine { margin: 0.7rem 0 0; text-align: center; color: #F2F4F3; font-size: 1.05rem; font-weight: 700; }
   @media (min-width: 980px) {
     .pc-offer { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: 2.5rem; align-items: center; }
-    .pc-offer-left { display: block; }
+    .pc-offer-left { display: flex; flex-direction: column; justify-content: center; align-self: stretch; }
     .pc-offer h2 { font-size: 2rem; margin-bottom: 1rem; }
-    .pc-offer h2.pc-offer-h2-text { font-size: 1.6rem; margin-bottom: 1.3rem; }
+    .pc-offer h2.pc-offer-h2-text { font-size: 1.6rem; margin-bottom: 1.5rem; flex: 1; display: flex; flex-direction: column; justify-content: space-evenly; }
+    .pc-offer h2.pc-offer-h2-text .pc-line, .pc-offer h2.pc-offer-h2-text em { margin: 0; }
     .pc-offer-list { margin: 0; display: grid; grid-template-columns: 1fr 1fr; column-gap: 1.5rem; }
   }
 </style>
