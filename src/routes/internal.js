@@ -16,20 +16,6 @@ const { getDailyPageViews } = require('../services/googleAnalyticsService');
 
 const SIGNUP_CHART_DAYS = 30;
 
-// Builds a full, zero-filled array of the last `days` calendar days (today
-// inclusive) in YYYY-MM-DD order, so a day with zero signups still shows a
-// bar/point instead of silently skipping — a gap in the x-axis reads as
-// "we have no data for that day," which would be wrong.
-function buildDateRange(days) {
-  const dates = [];
-  for (let i = days - 1; i >= 0; i -= 1) {
-    const d = new Date();
-    d.setDate(d.getDate() - i);
-    dates.push(d.toISOString().slice(0, 10));
-  }
-  return dates;
-}
-
 function countsByDate(aggregateResult, dateRange) {
   const lookup = {};
   aggregateResult.forEach((row) => { lookup[row._id] = row.count; });
@@ -208,21 +194,13 @@ router.use(requireInternalAuth);
 // Landing dashboard — links out to each internal tool
 router.get('/', async (req, res) => {
   try {
-    const dateRange = buildDateRange(SIGNUP_CHART_DAYS);
-    const since = new Date(Date.now() - SIGNUP_CHART_DAYS * 24 * 60 * 60 * 1000);
-    const dailyGroupStage = {
-      $group: {
-        _id: { $dateToString: { format: '%Y-%m-%d', date: '$createdAt' } },
-        count: { $sum: 1 },
-      },
-    };
+    const dateRange = require('../services/newMembers').lastDays(SIGNUP_CHART_DAYS);
 
     const [
       candidateCount,
       flaggedCount,
       disputeThreads,
-      recruiterSignupsByDay,
-      candidateSignupsByDay,
+      signups,
       pageViewsByDay,
     ] = await Promise.all([
       // Only people who finished signing up (see services/verificationReady.js); the rest are in the New members panel.
@@ -252,14 +230,8 @@ router.get('/', async (req, res) => {
         { $match: { latestSenderType: 'recruiter' } },
         { $count: 'total' }
       ]),
-      Recruiter.aggregate([
-        { $match: { createdAt: { $gte: since } } },
-        dailyGroupStage,
-      ]),
-      Candidate.aggregate([
-        { $match: { createdAt: { $gte: since } } },
-        dailyGroupStage,
-      ]),
+      // Same rules as the New members panel and the People page: no staff tests, no fraud-report stubs, Eastern days.
+      require('../services/newMembers').signupSeries({ days: SIGNUP_CHART_DAYS }),
       // Returns null (not an empty series) until GA4 is actually wired up —
       // the dashboard/view treats null as "not connected yet" vs. a real
       // all-zero traffic day, so it never looks like the site has no visitors.
@@ -311,11 +283,7 @@ router.get('/', async (req, res) => {
       candidateCount,
       flaggedCount: flaggedCount[0]?.total || 0,
       disputeAttentionCount: disputeThreads[0]?.total || 0,
-      signupChart: {
-        labels: dateRange,
-        recruiters: countsByDate(recruiterSignupsByDay, dateRange),
-        candidates: countsByDate(candidateSignupsByDay, dateRange),
-      },
+      signupChart: { labels: signups.labels, recruiters: signups.recruiters, candidates: signups.candidates },
       trafficChart: pageViewsByDay ? { labels: dateRange, views: countsByDate(pageViewsByDay, dateRange) } : null,
     });
   } catch (error) {

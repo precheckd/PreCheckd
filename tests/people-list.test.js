@@ -82,5 +82,20 @@ const load = (cands, recs, opts = {}) => pl.listPeople(opts, { now: NOW, Candida
     assert.ok(dash.includes("href: '/people'"));
   });
 
+  await t('the signups chart counts only what New members counts, in Eastern days', async () => {
+    // 11pm Eastern Dec 16 is already Dec 17 in UTC; it must land on Dec 16.
+    const lateEt = new Date('2026-12-17T04:00:00Z');
+    const cands = [cand({ createdAt: new Date('2026-12-11T23:02:00Z') }), cand({ _id: 'c9', email: 'kent@precheckd.com', createdAt: hoursAgo(5) })];
+    const recs = [rec({ createdAt: lateEt }), rec({ _id: 'r2', email: 'x@precheckd.com', createdAt: hoursAgo(30) })];
+    let recFilter = null;
+    const Recruiter = { find(f) { recFilter = f; return { select() { return this; }, limit() { return this; }, lean: async () => recs }; } };
+    const s = await nm.signupSeries({ now: NOW, days: 30, Candidate: fakeModel(cands), Recruiter, ignore: IGN });
+    assert.strictEqual(s.labels.length, 30); assert.strictEqual(s.labels[29], '2026-12-17');
+    assert.strictEqual(s.candidates.reduce((a, b) => a + b, 0), 1, 'the staff test candidate is not counted');
+    assert.strictEqual(s.recruiters.reduce((a, b) => a + b, 0), 1, 'the staff test recruiter is not counted');
+    assert.strictEqual(s.recruiters[s.labels.indexOf('2026-12-16')], 1, 'a late-evening Eastern signup stays on its Eastern day');
+    assert.strictEqual(recFilter.accountTier.$ne, 'unverified_claim', 'fraud-report stubs are left out');
+  });
+
   console.log(`\n${n} passed`);
 })().catch((e) => { console.error('FAIL', e); process.exit(1); });

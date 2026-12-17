@@ -92,6 +92,35 @@ async function listNewMembers({ now = new Date(), days = 30, limit = 25, Candida
   return { rows: rows.slice(0, limit), summary: summarize(rows), days };
 }
 
+// Eastern calendar day (YYYY-MM-DD) for a date. Pure.
+const etDay = (d) => new Date(d).toLocaleDateString('en-CA', { timeZone: TZ });
+
+// Pure: the last `days` Eastern calendar days ending today, oldest first, so a day with no signups still gets a bar.
+function lastDays(days, now = new Date()) {
+  const out = [];
+  for (let i = days - 1; i >= 0; i -= 1) out.push(etDay(new Date(new Date(now).getTime() - i * DAY)));
+  return out;
+}
+
+// Signups per day for the admin chart. Counts the same accounts the New members panel and the People page show:
+// staff test accounts and fraud-report stubs are left out, and days are Eastern.
+async function signupSeries({ now = new Date(), days = 30, Candidate, Recruiter, ignore = ignoreList() } = {}) {
+  const C = Candidate || require('../models/Candidate');
+  const R = Recruiter || require('../models/Recruiter');
+  const since = new Date(new Date(now).getTime() - (days + 1) * DAY);
+  const [cands, recs] = await Promise.all([
+    C.find({ createdAt: { $gte: since } }).select('email createdAt').limit(5000).lean(),
+    R.find({ createdAt: { $gte: since }, accountTier: { $ne: 'unverified_claim' } }).select('email createdAt').limit(5000).lean(),
+  ]);
+  const labels = lastDays(days, now);
+  const tally = (docs) => {
+    const by = {};
+    docs.filter((d) => !isIgnored(d.email, ignore)).forEach((d) => { const k = etDay(d.createdAt); by[k] = (by[k] || 0) + 1; });
+    return labels.map((k) => by[k] || 0);
+  };
+  return { labels, candidates: tally(cands), recruiters: tally(recs) };
+}
+
 const fmtWhen = (d) => new Date(d).toLocaleString('en-US', { timeZone: TZ, month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 
 // "3 hours ago", "2 days ago". Pure.
@@ -148,4 +177,4 @@ async function runNewMembersDigest({ now = new Date(), send, claim, list } = {})
   return { sent: 1, summary: data.summary };
 }
 
-module.exports = { describeMember, summarize, listNewMembers, ignoreList, isIgnored, fmtWhen, ago, buildDigest, runNewMembersDigest, DAY };
+module.exports = { etDay, lastDays, signupSeries, describeMember, summarize, listNewMembers, ignoreList, isIgnored, fmtWhen, ago, buildDigest, runNewMembersDigest, DAY };
