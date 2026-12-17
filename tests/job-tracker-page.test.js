@@ -47,7 +47,9 @@ async function hit(env) {
     const h = await render({});
     assert.ok(h.includes('Hundreds of applications.') && h.includes('No one can keep all this straight.') && h.includes('We can.'));
     assert.ok(!h.includes('jt-sub"'), 'no sentence under the title');
-    assert.ok(h.indexOf('How it works') < h.indexOf('class="jt-example-tag"'), 'How it works comes right after the title block');
+    assert.ok(!h.includes('How it works'), 'no How it works title');
+    assert.ok(h.indexOf('</h1>') < h.indexOf('Get your PreCheckd email') && h.indexOf('Get your PreCheckd email') < h.indexOf('href="/candidate-signup"'), 'steps sit right under the headline, before the buttons');
+    assert.ok(h.indexOf('<b>1</b>') < h.indexOf('<b>2</b>') && h.indexOf('<b>2</b>') < h.indexOf('<b>3</b>'), 'steps read 1, 2, 3');
     assert.ok(h.includes('Included in your free year') && h.includes('Start my free year') && h.includes('No card needed'));
     assert.ok(/class="jt-example-tag">Example</.test(h));
     assert.ok(h.includes('Get your PreCheckd email') && h.includes('Apply as usual') && h.includes('Watch it update'));
