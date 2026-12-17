@@ -45,7 +45,7 @@ async function hit(env) {
 
   await t('offer on: the hook, the example (labeled), the three steps and the free-year pricing wording', async () => {
     const h = await render({});
-    assert.ok(h.includes('Companies track you. Track them back.'));
+    assert.ok(h.includes('Hundreds of applications.') && h.includes('No one can track all this.') && h.includes('We can.'));
     assert.ok(h.includes('Your own applicant tracking system'));
     assert.ok(h.includes('Included in your free year') && h.includes('Start my free year') && h.includes('No card needed'));
     assert.ok(/class="jt-example-tag">Example</.test(h));
