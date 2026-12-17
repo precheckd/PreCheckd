@@ -45,7 +45,7 @@ async function hit(env) {
 
   await t('offer on: the hook, the example (labeled), the three steps and the free-year pricing wording', async () => {
     const h = await render({});
-    assert.ok(h.includes('Hundreds of applications.') && h.includes('No one can keep all this straight.') && h.includes('We can.'));
+    assert.ok(h.includes('Hundreds of applications?') && h.includes('Sick of keeping them all straight?') && h.includes('We do it for you'));
     assert.ok(!h.includes('jt-sub"'), 'no sentence under the title');
     assert.ok(!h.includes('How it works'), 'no How it works title');
     assert.ok(h.indexOf('</h1>') < h.indexOf('Get your new email') && h.indexOf('Get your new email') < h.indexOf('href="/candidate-signup"'), 'steps sit right under the headline, before the buttons');
