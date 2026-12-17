@@ -43,7 +43,7 @@ async function t(name, fn) { try { await fn(); n++; console.log('ok  ' + name); 
     const on = await ejs.renderFile(file, { ...base, hasPublicJobs: true });
     const btn = /<a href="\/jobs" class="btn btn-secondary btn-large">Browse jobs<\/a>/g;
     assert.strictEqual((off.match(btn) || []).length, 0);
-    assert.strictEqual((on.match(btn) || []).length, 2);
+    assert.strictEqual((on.match(btn) || []).length, 1); // the final call-to-action; the top of the page is the title and the toolkit box
   });
   console.log(`\n${n - failed} passed, ${failed} failed`);
   process.exit(failed ? 1 : 0);
