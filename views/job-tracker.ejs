@@ -43,21 +43,11 @@
     <div class="jt-hero">
       <% if (offerOn) { %><span class="jt-badge">Included in your free year</span><% } %>
       <h1 class="jt-title">Hundreds of applications.<br>No one can keep all this straight.<br><span class="jt-yes">We can.</span></h1>
-      <p class="jt-sub">Your own applicant tracking system. Every job you apply for in one place, and it updates itself from your email.</p>
       <div class="jt-cta">
         <a href="/candidate-signup" class="btn btn-primary btn-large"><%= offerOn ? 'Start my free year' : 'Get verified' %></a>
         <a href="/candidate-landing" class="btn btn-secondary btn-large">See everything included</a>
       </div>
       <p class="jt-note"><%= offerOn ? 'U.S. tech professionals. No card needed.' : 'U.S. tech professionals only for now.' %></p>
-    </div>
-
-    <div class="jt-example" aria-label="Example tracker">
-      <div class="jt-example-tag">Example</div>
-      <div class="jt-row jt-head"><div>Company / role</div><div>Status</div><div class="jt-last">Last activity</div></div>
-      <div class="jt-row"><div>Acme Corp<small>Support Engineer</small></div><div><span class="jt-status on">Interviewing</span></div><div class="jt-last">2 days ago</div></div>
-      <div class="jt-row"><div>Globex<small>Cloud Administrator</small></div><div><span class="jt-status">Applied</span></div><div class="jt-last">9 days ago</div></div>
-      <div class="jt-row"><div>Initech<small>Security Analyst</small></div><div><span class="jt-status">Applied</span></div><div class="jt-last">16 days ago<br><span class="jt-quiet">No reply in 16 days</span></div></div>
-      <div class="jt-auto"><div><strong>Updated automatically</strong> &middot; Acme Corp <span>&rarr; Interviewing</span></div><div>Undo</div></div>
     </div>
 
     <div class="jt-section">
@@ -67,6 +57,15 @@
         <div class="jt-step"><b>2</b><h3>Apply as usual</h3><p>Add a job by hand, or let the emails add it for you.</p></div>
         <div class="jt-step"><b>3</b><h3>Watch it update</h3><p>Confirmations, interview requests and rejections move your tracker. Not sure? We ask first. Don't like a change? Undo it.</p></div>
       </div>
+    </div>
+
+    <div class="jt-example" aria-label="Example tracker">
+      <div class="jt-example-tag">Example</div>
+      <div class="jt-row jt-head"><div>Company / role</div><div>Status</div><div class="jt-last">Last activity</div></div>
+      <div class="jt-row"><div>Acme Corp<small>Support Engineer</small></div><div><span class="jt-status on">Interviewing</span></div><div class="jt-last">2 days ago</div></div>
+      <div class="jt-row"><div>Globex<small>Cloud Administrator</small></div><div><span class="jt-status">Applied</span></div><div class="jt-last">9 days ago</div></div>
+      <div class="jt-row"><div>Initech<small>Security Analyst</small></div><div><span class="jt-status">Applied</span></div><div class="jt-last">16 days ago<br><span class="jt-quiet">No reply in 16 days</span></div></div>
+      <div class="jt-auto"><div><strong>Updated automatically</strong> &middot; Acme Corp <span>&rarr; Interviewing</span></div><div>Undo</div></div>
     </div>
 
     <div class="jt-section">
