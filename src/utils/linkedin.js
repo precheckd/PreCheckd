@@ -18,4 +18,12 @@ function fromBody(body) {
   if (!url) return { error: 'Add your LinkedIn profile address (linkedin.com/in/yourname), or tick "I don\'t have LinkedIn".' };
   return { url, none: false };
 }
-module.exports = { clean, fromBody };
+
+// A plain LinkedIn people-search link for recruiters at a company. The candidate clicks it and searches in their own
+// LinkedIn; PreCheckd does not call LinkedIn, scrape it, or message anyone. null when there is no company to search.
+function recruiterSearchUrl(company) {
+  const name = String(company || '').replace(/[\u0000-\u001f"<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80);
+  if (!name || /^not provided$/i.test(name)) return null;
+  return 'https://www.linkedin.com/search/results/people/?keywords=' + encodeURIComponent('recruiter ' + name) + '&origin=GLOBAL_SEARCH_HEADER';
+}
+module.exports = { clean, fromBody, recruiterSearchUrl };

@@ -53,6 +53,7 @@
     <div class="te-card">
       <h1><%= app.company %></h1>
       <div class="te-sub"><%= app.roleTitle || 'No role entered' %></div>
+      <% if (locals.recruiterSearch) { %><p style="margin:0.9rem 0 0;"><a class="btn" href="<%= recruiterSearch %>" target="_blank" rel="noopener noreferrer">Find recruiters at <%= app.company %> on LinkedIn</a></p><% } %>
     </div>
 
     <div class="te-card">

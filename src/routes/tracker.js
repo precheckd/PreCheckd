@@ -334,6 +334,7 @@ async function renderEntry(req, res, app, { error = null, status = 200 } = {}) {
   return res.status(status).render('tracker-entry', {
     pageTitle: `${app.company} | Application tracker`,
     app,
+    recruiterSearch: require('../utils/linkedin').recruiterSearchUrl(app.company),
     STATUSES,
     STATUS_LABELS,
     history,
