@@ -3,6 +3,8 @@ const router = express.Router();
 const Recruiter = require('../models/Recruiter');
 const Candidate = require('../models/Candidate');
 const { getTickerItems } = require('../services/siteStats');
+const { faqJsonLd } = require('../utils/faq');
+const faqs = require('../content/faqs');
 const BASE = () => (process.env.PUBLIC_BASE_URL || 'https://precheckd.com').replace(/\/$/, '');
 const canon = (p) => BASE() + p;
 
@@ -70,12 +72,14 @@ router.get('/job-tracker', async (req, res) => {
   try { spotsLeft = await require('../services/candidateBilling').foundingSpotsLeft(); }
   catch (e) { console.error('Could not count founding candidate spots for /job-tracker:', e.message); }
   const offerOn = plans.candidatesFree(spotsLeft);
+  const faq = faqs.tracker({ offerOn, monthly: '$' + plans.PLANS.candidate_monthly.cents / 100, annual: '$' + plans.PLANS.candidate_annual.cents / 100 });
   res.render('job-tracker', {
     pageTitle: 'PreCheckd - A job application tracker that updates itself',
     metaDescription: 'Track every job you apply for in one place. Use your own PreCheckd email on applications and your tracker updates itself from confirmations, interview requests and rejections.',
     canonicalUrl: canon('/job-tracker'),
     offerOn, size: plans.FOUNDING_CANDIDATES,
     monthly: '$' + plans.PLANS.candidate_monthly.cents / 100, annual: '$' + plans.PLANS.candidate_annual.cents / 100,
+    faq, headExtra: faqJsonLd(faq),
   });
 });
 
@@ -159,6 +163,7 @@ router.get('/resources', (req, res) => {
     canonicalUrl: canon('/resources'),
     guides: resources.GUIDES.map(withPath),
     extras: resources.EXTRAS,
+    faq: faqs.HUB, headExtra: faqJsonLd(faqs.HUB),
   });
 });
 
@@ -180,7 +185,7 @@ router.get('/resources/:slug', (req, res, next) => {
     pageTitle: guide.title + ' | PreCheckd',
     metaDescription: guide.description,
     canonicalUrl: url,
-    headExtra: '<script type="application/ld+json">' + ld + '</script>',
+    headExtra: '<script type="application/ld+json">' + ld + '</script>' + faqJsonLd(guide.faq),
     guide,
     related: (guide.related || []).map(resources.bySlug).filter(Boolean).map(withPath),
   });

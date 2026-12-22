@@ -1,0 +1,11 @@
+<%# Visible question-and-answer list. Pass faq: [{ q, a }] and optionally heading. The route adds the matching FAQPage markup. %>
+<% const h = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); %>
+<% if (typeof faq !== 'undefined' && faq && faq.length) { %>
+<div class="content-card faq-card">
+  <h2><%- h((typeof heading !== 'undefined' && heading) ? heading : 'Quick answers') %></h2>
+  <% faq.forEach(function (f) { %>
+    <h3><%- h(f.q) %></h3>
+    <p><%- h(f.a) %></p>
+  <% }); %>
+</div>
+<% } %>

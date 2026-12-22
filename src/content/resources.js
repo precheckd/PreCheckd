@@ -47,6 +47,11 @@ const GUIDES = [
       },
     ],
     related: ['recruiter-and-job-offer-scam-red-flags', 'is-this-company-really-hiring'],
+    faq: [
+      { q: 'What is a ghost job?', a: 'A ghost job is a posting the company is not actively trying to fill. It may be left up to collect resumes, to look busy, or because nobody took it down after the role was filled or cancelled.' },
+      { q: 'How can I tell if a job posting is real?', a: 'Search for the job on the company\'s own careers page, check for recent news about layoffs or a hiring freeze, and ask the recruiter whether the role is open and funded right now.' },
+      { q: 'Does a missing salary range mean a job is fake?', a: 'Not by itself. Some states and cities require a pay range, so a missing one is one more thing to weigh, not proof that the posting is fake.' },
+    ],
   },
   {
     slug: 'recruiter-and-job-offer-scam-red-flags',
@@ -95,6 +100,11 @@ const GUIDES = [
       },
     ],
     related: ['how-to-verify-a-job-offer', 'spot-a-fake-or-ghost-job-posting'],
+    faq: [
+      { q: 'What are the most common signs of a fake recruiter?', a: 'They ask you to pay for equipment, training or software, interview only over a chat app, offer a job with no real interview, write from a free or look-alike email domain, or ask for sensitive details like a Social Security number or bank information early.' },
+      { q: 'Will a real employer ever ask me to pay to get hired?', a: 'No. Real employers don\'t ask you to pay for equipment, training, background checks or software, and they don\'t send a check and ask you to send some of it back.' },
+      { q: 'What should I do if I already shared money or personal details?', a: 'Stop replying and report it to the FTC at reportfraud.ftc.gov and to the FBI\'s Internet Crime Complaint Center at ic3.gov. If you shared bank or card details, contact your bank right away.' },
+    ],
   },
   {
     slug: 'how-to-verify-a-job-offer',
@@ -129,6 +139,10 @@ const GUIDES = [
       },
     ],
     related: ['recruiter-and-job-offer-scam-red-flags', 'is-this-company-really-hiring'],
+    faq: [
+      { q: 'How do I verify a job offer is real?', a: 'Find the company\'s own website and confirm the job is listed on its careers page, call the company\'s main number from that site (not a number in the message) to ask whether the recruiter works there, and look the recruiter up on LinkedIn.' },
+      { q: 'Is it safe to share my Social Security number before I accept an offer?', a: 'Be careful. A request for a Social Security number, bank details or a copy of your ID before any real hiring step is a warning sign. Employers do need some of these once you have accepted, but confirm the company and the offer first.' },
+    ],
   },
   {
     slug: 'is-this-company-really-hiring',
@@ -174,6 +188,10 @@ const GUIDES = [
       },
     ],
     related: ['spot-a-fake-or-ghost-job-posting', 'how-to-verify-a-job-offer'],
+    faq: [
+      { q: 'How can I tell if a company is really hiring?', a: 'Check whether the job is on the company\'s own careers page, look for recent news about layoffs or a hiring freeze, and ask the recruiter directly whether the role is open and funded.' },
+      { q: 'What should I ask a recruiter about a role?', a: 'Ask whether the role is open and funded right now, and what the timeline is. A real recruiter can answer both.' },
+    ],
   },
 ];
 

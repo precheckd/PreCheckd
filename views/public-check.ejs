@@ -81,6 +81,8 @@
     <p>You can report it to the FTC at <a href="https://reportfraud.ftc.gov" rel="noopener noreferrer" target="_blank">reportfraud.ftc.gov</a> and to the FBI's Internet Crime Complaint Center at <a href="https://www.ic3.gov" rel="noopener noreferrer" target="_blank">ic3.gov</a>. If you've sent money or bank details, contact your bank right away. You can also <a href="/fraud">report the sender to PreCheckd</a>.</p>
   </div>
 
+  <%- include('partials/faq', { faq: (typeof faq !== 'undefined' ? faq : []), heading: (typeof faqHeading !== 'undefined' ? faqHeading : '') }) %>
+
   <div class="content-card">
     <h2>Why PreCheckd exists</h2>
     <p>Checking every email shouldn't be your job. On PreCheckd, a recruiter can't contact you until we've verified their identity, phone, email and company, so you know who is really writing to you.</p>

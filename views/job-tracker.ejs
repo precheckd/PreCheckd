@@ -89,13 +89,10 @@
     <div class="jt-section">
       <h2 class="jt-h2">Questions</h2>
       <div class="jt-faq">
-        <details><summary>Do I have to use the PreCheckd email?</summary><p>No. You can add every job by hand. The address just lets the tracker fill itself in.</p></details>
-        <details><summary>Does it read my personal email?</summary><p>No. It only sees mail sent to your PreCheckd address.</p></details>
-        <% if (offerOn) { %>
-        <details><summary>What does it cost?</summary><p>It's free for candidates, with no card needed.</p></details>
-        <% } else { %>
-        <details><summary>What does it cost?</summary><p>It's part of membership: <%= monthly %> a month or <%= annual %> a year, plus a one-time $79 verification fee.</p></details>
-        <% } %>
+        <% const h = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); %>
+        <% (typeof faq !== 'undefined' ? faq : []).forEach(function (f) { %>
+        <details><summary><%- h(f.q) %></summary><p><%- h(f.a) %></p></details>
+        <% }); %>
       </div>
     </div>
 

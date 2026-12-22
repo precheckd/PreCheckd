@@ -23,6 +23,8 @@
     <% }); %>
   </div>
 
+  <%- include('partials/faq', { faq: guide.faq || [], heading: 'Common questions' }) %>
+
   <% if (related.length) { %>
   <div class="content-card">
     <h2>Related guides</h2>

@@ -1,6 +1,8 @@
 const express = require('express');
 const router = express.Router();
 const publicCheck = require('../services/publicCheck');
+const { faqJsonLd } = require('../utils/faq');
+const faqs = require('../content/faqs');
 
 const BASE = () => (process.env.PUBLIC_BASE_URL || 'https://precheckd.com').replace(/\/$/, '');
 
@@ -10,6 +12,8 @@ router.get('/is-this-recruiter-real', (req, res) => {
     pageTitle: 'Is This Recruiter Real? Check a Recruiter Email | PreCheckd',
     metaDescription: 'Got a job email from a recruiter you don\'t know? Check how old their email domain is, see whether they are verified on PreCheckd, and learn the signs of a fake recruiter.',
     canonicalUrl: BASE() + '/is-this-recruiter-real',
+    faq: faqs.CHECKER, faqHeading: 'Questions about fake recruiters',
+    headExtra: faqJsonLd(faqs.CHECKER),
   });
 });
 

@@ -12,8 +12,11 @@ const seo = require('../src/services/seo');
 const router = require('../src/routes/index');
 let n = 0;
 async function t(name, fn) { await fn(); n++; console.log('ok  ' + name); }
-const render = (locals) => ejs.renderFile(path.join(__dirname, '../views/job-tracker.ejs'),
-  Object.assign({ offerOn: true, size: 1000, monthly: '$15', annual: '$120' }, locals));
+const faqs = require('../src/content/faqs');
+const render = (locals) => {
+  const l = Object.assign({ offerOn: true, size: 1000, monthly: '$15', annual: '$120' }, locals);
+  return ejs.renderFile(path.join(__dirname, '../views/job-tracker.ejs'), Object.assign({ faq: faqs.tracker(l) }, l));
+};
 
 async function hit(env) {
   const layer = router.stack.find((l) => l.route && l.route.path === '/job-tracker' && l.route.methods.get);
