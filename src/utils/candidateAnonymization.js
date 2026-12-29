@@ -10,6 +10,9 @@
 // yes/no verification badges. Bio is free-text and easy to identify someone
 // from, so it's hidden entirely until a connection exists.
 const { activeCerts } = require('../utils/certExpiry');
+const { jobTag, educationTag, certTag } = require('./verificationTags');
+
+const plain = (e) => (e && typeof e.toObject === 'function' ? e.toObject() : e);
 
 function getAnonymizedCandidateView(candidate) {
   return {
@@ -22,22 +25,26 @@ function getAnonymizedCandidateView(candidate) {
       employerName: null,
       startDate: job.startDate,
       endDate: job.endDate,
-      verified: job.verified
+      verified: job.verified,
+      tag: jobTag(job)
     })),
     educationHistory: (candidate.educationHistory || []).map((edu) => ({
       degree: edu.degree,
       schoolName: null,
       graduationDate: edu.graduationDate,
-      verified: edu.verified
+      verified: edu.verified,
+      tag: educationTag(edu)
     })),
     certifications: activeCerts(candidate.certifications).map((cert) => ({
       name: cert.name,
-      verified: cert.verified
+      verified: cert.verified,
+      tag: certTag(cert)
     })),
     verification: {
       emailVerified: Boolean(candidate.emailVerifiedAt),
       phoneVerified: Boolean(candidate.isPhoneVerified),
-      identityVerified: Boolean(candidate.isIdentityVerified)
+      identityVerified: Boolean(candidate.isIdentityVerified),
+      faceVerified: Boolean(candidate.facialRecognitionVerifiedAt)
     },
     email: null,
     phone: null
@@ -60,13 +67,14 @@ function getFullCandidateView(candidate, sharedContact) {
     displayName: `${candidate.firstName} ${candidate.lastName}`,
     photoUrl: candidate.profilePhotoUrl,
     bio: candidate.bio,
-    workHistory: candidate.workHistory || [],
-    educationHistory: candidate.educationHistory || [],
-    certifications: activeCerts(candidate.certifications),
+    workHistory: (candidate.workHistory || []).map((job) => ({ ...plain(job), tag: jobTag(job) })),
+    educationHistory: (candidate.educationHistory || []).map((edu) => ({ ...plain(edu), tag: educationTag(edu) })),
+    certifications: activeCerts(candidate.certifications).map((cert) => ({ ...plain(cert), tag: certTag(cert) })),
     verification: {
       emailVerified: Boolean(candidate.emailVerifiedAt),
       phoneVerified: Boolean(candidate.isPhoneVerified),
-      identityVerified: Boolean(candidate.isIdentityVerified)
+      identityVerified: Boolean(candidate.isIdentityVerified),
+      faceVerified: Boolean(candidate.facialRecognitionVerifiedAt)
     },
     email: sharedContact ? sharedContact.email : null,
     phone: sharedContact ? sharedContact.phone : null

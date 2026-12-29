@@ -167,9 +167,10 @@
               <input type="hidden" name="_csrf" value="<%= csrfToken %>">
               <input type="hidden" name="category" value="workHistory">
               <input type="hidden" name="index" value="<%= index %>">
-              <button type="submit" class="toggle-btn <%= job.verified ? 'is-verified' : 'is-pending' %>"<%- (locked && !job.verified) ? ' disabled style="opacity:0.45;cursor:not-allowed;" title="Not finished signing up"' : '' %>>
-                <%= job.verified ? '✓ Verified — click to undo' : 'Mark Verified' %>
+              <button type="submit" name="via" value="source" class="toggle-btn <%= job.verified ? 'is-verified' : 'is-pending' %>"<%- (locked && !job.verified) ? ' disabled style="opacity:0.45;cursor:not-allowed;" title="Not finished signing up"' : '' %>>
+                <%= job.verified ? '✓ Verified' + (job.verifiedVia === 'source' ? ' with employer' : job.verifiedVia === 'documents' ? ' by documents' : '') + ' — click to undo' : 'Verified with employer' %>
               </button>
+              <% if (!locked && !job.verified) { %><button type="submit" name="via" value="documents" class="toggle-btn is-pending">Documents only</button><% } %>
             </form>
             <% if (!locked && !job.verified && job.contactChoice !== 'hold') { %>
             <details class="case-start"><summary>Start verification case</summary>
@@ -206,9 +207,11 @@
               <input type="hidden" name="_csrf" value="<%= csrfToken %>">
               <input type="hidden" name="category" value="educationHistory">
               <input type="hidden" name="index" value="<%= index %>">
-              <button type="submit" class="toggle-btn <%= edu.verified ? 'is-verified' : 'is-pending' %>"<%- (locked && !edu.verified) ? ' disabled style="opacity:0.45;cursor:not-allowed;" title="Not finished signing up"' : '' %>>
-                <%= edu.verified ? '✓ Verified — click to undo' : 'Mark Verified' %>
+              <button type="submit" name="via" value="source" class="toggle-btn <%= edu.verified ? 'is-verified' : 'is-pending' %>"<%- (locked && !edu.verified) ? ' disabled style="opacity:0.45;cursor:not-allowed;" title="Not finished signing up"' : '' %>>
+                <%= edu.verified ? '✓ Verified' + (edu.verifiedVia === 'source' ? ' with school' : edu.verifiedVia === 'documents' ? ' by documents' : '') + ' — click to undo' : 'Verified with school' %>
               </button>
+              <% if (!locked && !edu.verified) { %><button type="submit" name="via" value="documents" class="toggle-btn is-pending">Documents only</button><% } %>
+              <% if (!edu.verified && (!locked || edu.enrollmentVerifiedAt)) { %><button type="submit" name="via" value="enrolled" class="toggle-btn <%= edu.enrollmentVerifiedAt ? 'is-verified' : 'is-pending' %>"><%= edu.enrollmentVerifiedAt ? '✓ Enrollment verified — click to undo' : 'Enrolled, not finished' %></button><% } %>
             </form>
             <% if (!locked && !edu.verified) { %>
             <details class="case-start"><summary>Start verification case</summary>

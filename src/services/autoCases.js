@@ -57,7 +57,7 @@ async function startReadyCases({ now = new Date(), Candidate, VerificationCase, 
     let firstStarted = true;
     let failed = false;
     for (const { category, index, entry } of entriesNewestFirst(cand, now)) {
-      if (entry.verified) { result.skipped += 1; continue; }
+      if (entry.verified || entry.enrollmentVerifiedAt) { result.skipped += 1; continue; }
       if (category === 'workHistory' && entry.contactChoice === 'hold') { result.skipped += 1; continue; }
       const [, detailKey, subjectKey] = CATEGORIES.find((x) => x[0] === category);
       const had = await V.exists({ candidateId: cand._id, category, subject: entry[subjectKey], detail: entry[detailKey] || '' });

@@ -675,6 +675,8 @@
                 </div>
                 <% if (edu.verified) { %>
                   <span class="detail-status status-verified">✓ Verified</span>
+                <% } else if (edu.enrollmentVerifiedAt) { %>
+                  <span class="detail-status status-verified">✓ Enrollment verified, in progress</span>
                 <% } else { %>
                   <span class="detail-status status-pending">Pending</span>
                 <% } %>

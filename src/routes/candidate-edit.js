@@ -60,7 +60,9 @@ function mergeEntries(newEntries, existingEntries, matchFields, requiredFields) 
       return {
         ...e,
         verified: false,
-        verifiedAt: null
+        verifiedAt: null,
+        verifiedVia: null,
+        enrollmentVerifiedAt: null
       };
     });
 }
@@ -71,7 +73,8 @@ function mergeEntries(newEntries, existingEntries, matchFields, requiredFields) 
 function mergeEducation(submitted, existing) {
   const existingForMerge = (existing || []).map((e) => ({
     schoolName: e.schoolName, degree: e.degree, graduationDate: e.graduationDate,
-    verified: e.verified, verifiedAt: e.verifiedAt, level: e.level || guessLevel(e.degree) || null,
+    verified: e.verified, verifiedAt: e.verifiedAt, verifiedVia: e.verifiedVia || null, enrollmentVerifiedAt: e.enrollmentVerifiedAt || null,
+    level: e.level || guessLevel(e.degree) || null,
   }));
   const submittedClean = (submitted || []).map((e) => ({
     ...e, level: EDUCATION_LEVEL_CODES.includes(e.level) ? e.level : null,

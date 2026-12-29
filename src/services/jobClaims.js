@@ -81,6 +81,9 @@ function guardSubmitted(submitted, saved) {
       ...base,
       verified: keep ? Boolean(keep.verified) : false,
       verifiedAt: keep ? keep.verifiedAt || null : null,
+      verifiedVia: keep ? keep.verifiedVia || null : null,
+      // The end date was part of what the employer confirmed, so it cannot be changed under a verified job.
+      endDate: keep && keep.verified ? keep.endDate || null : base.endDate,
       contactChoice: keep ? keep.contactChoice || null : null,
       manager: keep ? keep.manager || {} : {},
       claims: keep ? keep.claims || [] : []

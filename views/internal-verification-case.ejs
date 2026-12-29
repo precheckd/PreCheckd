@@ -133,10 +133,11 @@
   <div class="vc-card">
     <h2>Close the case</h2>
     <div class="vc-row">
-      <form method="POST" action="/verification-cases/<%= c._id %>/verified"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="vc-btn solid" type="submit">Verified: mark the profile entry verified</button></form>
+      <form method="POST" action="/verification-cases/<%= c._id %>/verified"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="via" value="source"><button class="vc-btn solid" type="submit">Verified: the <%= c.category === 'workHistory' ? 'employer' : 'school' %> confirmed it</button></form>
+      <form method="POST" action="/verification-cases/<%= c._id %>/verified"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="via" value="documents"><button class="vc-btn" type="submit">Verified by documents only</button></form>
       <form method="POST" action="/verification-cases/<%= c._id %>/unable"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="vc-btn warn" type="submit">Unable to verify</button></form>
     </div>
-    <p class="vc-sub" style="margin-top:0.6rem;">Either one messages the candidate. Unable to verify is neutral wording and never counts against them; if they reply afterwards the case reopens.</p>
+    <p class="vc-sub" style="margin-top:0.6rem;">Each one messages the candidate, and recruiters see how it was verified. Unable to verify is neutral wording and never counts against them; if they reply afterwards the case reopens.</p>
   </div>
   <% } %>
 

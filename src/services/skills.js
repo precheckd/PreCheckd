@@ -1,4 +1,5 @@
 // Candidate-facing skill rules: who can take what, what counts, what recruiters may see.
+const { monthLabel } = require('../utils/verificationTags');
 const SkillAssessment = require('../models/SkillAssessment');
 const SkillResult = require('../models/SkillResult');
 const Candidate = require('../models/Candidate');
@@ -152,7 +153,7 @@ async function recruiterView(candidate, opts = {}) {
   const hidden = new Set(candidate.hiddenSkillKeys || []);
   // Developing and Provisional results are never shown to recruiters; they still count as tested.
   const shown = all.filter((s) => !hidden.has(s.key) && SHOWABLE.has(s.level))
-    .map((s) => ({ key: s.key, label: s.label, level: s.level, grandmaster: !!s.grandmaster, needsRetake: s.stale,
+    .map((s) => ({ key: s.key, label: s.label, level: s.level, grandmaster: !!s.grandmaster, needsRetake: s.stale, testedOn: monthLabel(s.takenAt),
       tiers: candidate.showSkillBreakdown && s.tiers ? s.tiers : null }));
   let titles = (await titleResults(candidate._id)).filter((t) => t.showOnProfile)
     .map(({ result, resultId, showOnProfile, ...t }) => t);

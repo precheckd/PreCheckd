@@ -353,13 +353,14 @@ async function staffReply(c, body) {
 }
 
 // Marks the matching profile entry verified (matched by name and title, not position) and tells the candidate.
-async function resolve(c, outcome) {
+// via: 'source' (the employer or school confirmed it) or 'documents'. It decides the words recruiters see.
+async function resolve(c, outcome, via) {
   if (!['verified', 'unable'].includes(outcome)) throw fail('invalid');
   if (['verified', 'unable'].includes(c.status)) throw fail('closed', 'Already closed');
   const cand = await Candidate.findById(c.candidateId);
   if (outcome === 'verified' && cand) {
     const e = (cand[c.category] || []).find((x) => (isWork(c) ? x.employerName === c.subject && x.jobTitle === c.detail : x.schoolName === c.subject && x.degree === c.detail));
-    if (e) { e.verified = true; e.verifiedAt = new Date(); cand.markModified(c.category); await cand.save(); require('./updates').sweepCandidateLater(cand._id); }
+    if (e) { e.verified = true; e.verifiedAt = new Date(); e.verifiedVia = require('../utils/verificationTags').VIA.includes(via) ? via : null; if (!isWork(c)) e.enrollmentVerifiedAt = null; cand.markModified(c.category); await cand.save(); require('./updates').sweepCandidateLater(cand._id); }
     else logLine(c, 'Profile entry not found (edited since?): mark it verified by hand');
   }
   c.status = outcome; c.closedAt = new Date(); c.turn = null;

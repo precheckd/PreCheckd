@@ -966,7 +966,7 @@ router.post('/verification-cases/:id/:action', async (req, res) => {
         case 'reply': await vc.staffReply(c, req.body.body); return back('sent');
         case 'hold': await vc.setLegalHold(c, true, req.body.reason); return back('held');
         case 'release': await vc.setLegalHold(c, false); return back('released');
-        case 'verified': case 'unable': await vc.resolve(c, req.params.action); return back('closed');
+        case 'verified': case 'unable': await vc.resolve(c, req.params.action, req.body.via); return back('closed');
         default: return res.status(400).send('Unknown action.');
       }
     } catch (e) {
@@ -1145,9 +1145,18 @@ router.post('/verify/:candidateId/toggle', async (req, res) => {
     }
 
     // Marking something verified needs a finished signup. Undoing a verification is always allowed.
-    if (!entry.verified && !require('../services/verificationReady').isReady(candidate).ready) return res.redirect(`/verify/${candidate._id}?case=not_ready`);
-    entry.verified = !entry.verified;
-    entry.verifiedAt = entry.verified ? new Date() : null;
+    const enrolling = category === 'educationHistory' && req.body.via === 'enrolled';
+    if (!entry.verified && !(enrolling && entry.enrollmentVerifiedAt) && !require('../services/verificationReady').isReady(candidate).ready) return res.redirect(`/verify/${candidate._id}?case=not_ready`);
+    if (enrolling) {
+      // Confirmed as a student, not a graduate: the degree itself stays unverified. Pressing it again undoes it.
+      if (entry.verified) return res.redirect(`/verify/${candidate._id}`);
+      entry.enrollmentVerifiedAt = entry.enrollmentVerifiedAt ? null : new Date();
+    } else {
+      entry.verified = !entry.verified;
+      entry.verifiedAt = entry.verified ? new Date() : null;
+      if (category !== 'certifications') entry.verifiedVia = entry.verified && require('../utils/verificationTags').VIA.includes(req.body.via) ? req.body.via : null;
+      if (category === 'educationHistory') entry.enrollmentVerifiedAt = null;
+    }
 
     candidate.markModified(category);
     await candidate.save();

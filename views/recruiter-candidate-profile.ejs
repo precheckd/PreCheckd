@@ -1,4 +1,10 @@
 <style>
+  .vtag { display: inline-block; border-radius: 999px; padding: 0.1rem 0.6rem; font-size: 0.76rem; font-weight: 600; white-space: normal; }
+  .vtag-ok { background: #1E3A2E; border: 1px solid #4ADE80; color: #CFF5DD; }
+  .vtag-none { background: transparent; border: 1px solid #5B757E; color: #B9C7CA; }
+  .cprofile-checks { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.75rem; }
+  .cprofile-checks-note { color: #8FA6AC; font-size: 0.82rem; margin-top: 0.85rem; }
+  .detail-tag { margin-top: 0.4rem; }
   .cprofile-content {
     flex: 1;
     padding: 2rem 1.5rem;
@@ -178,6 +184,12 @@
     <% } %>
     <div>
       <div class="cprofile-name"><%= candidate.displayName %></div>
+      <% const idv = candidate.verification || {}; %>
+      <div class="cprofile-checks">
+        <% [['ID', idv.identityVerified], ['Face match', idv.faceVerified], ['Email', idv.emailVerified], ['Phone', idv.phoneVerified]].forEach(function (x) { %>
+          <%- include('partials/verify-tag', { t: x[1] ? { kind: 'ok', text: x[0] } : { kind: 'none', text: x[0] + ' not verified yet' } }) %>
+        <% }); %>
+      </div>
       <% if (hasBio) { %><p class="cprofile-bio"><%= candidate.bio %></p><% } %>
       <% if (candidate.email || candidate.phone) { %>
         <div class="contact-line">
@@ -189,6 +201,7 @@
       <p style="margin-top: 0.85rem;">
         <a href="/messages/compose?connectionRequestId=<%= requestId %>" style="color: #4ADE80; font-size: 0.9rem; font-weight: 600; text-decoration: none;">Send Message</a>
       </p>
+      <p class="cprofile-checks-note">Everything with a check was verified by PreCheckd.</p>
     </div>
   </div>
 
@@ -259,6 +272,7 @@
           <div class="detail-title"><%= job.jobTitle %></div>
           <div class="detail-sub"><%= job.employerName %></div>
           <div class="detail-dates"><%= job.startDate %> — <%= job.endDate || 'Present' %></div>
+          <div class="detail-tag"><%- include('partials/verify-tag', { t: job.tag || { kind: 'none', text: 'Not verified yet' } }) %></div>
           <% (job.claims || []).filter(function (cl) { return cl.confirmedAt; }).forEach(function (cl) { %>
             <div class="detail-sub" style="margin-top:0.35rem;">&#10003; <%= cl.text %> <span style="display:inline-block;margin-left:0.3rem;background:#1F4A37;border:1px solid #4ADE80;color:#CFF5DD;border-radius:999px;padding:0 0.5rem;font-size:0.75rem;">Confirmed by former manager<%= cl.personalEmail ? ' (personal email)' : '' %></span></div>
           <% }); %>
@@ -297,7 +311,8 @@
         <div class="detail-entry">
           <div class="detail-title"><%= edu.degree %></div>
           <div class="detail-sub"><%= edu.schoolName %></div>
-          <div class="detail-dates"><%= edu.graduationDate %></div>
+          <div class="detail-dates"><% if (edu.graduationDate) { %><%= edu.enrollmentVerifiedAt && !edu.verified ? 'Expected ' : '' %><%= edu.graduationDate %><% } %></div>
+          <div class="detail-tag"><%- include('partials/verify-tag', { t: edu.tag || { kind: 'none', text: 'Not verified yet' } }) %></div>
         </div>
       <% }); %>
     </div>
@@ -351,7 +366,7 @@
       <h3>Certifications</h3>
       <div>
         <% candidate.certifications.forEach(function(cert) { %>
-          <span class="cert-chip <%= cert.verified ? 'verified' : '' %>"><%= cert.name %></span>
+          <span class="cert-chip"><%= cert.name %> <%- include('partials/verify-tag', { t: cert.tag || { kind: 'none', text: 'Not verified yet' } }) %></span>
         <% }); %>
       </div>
     </div>

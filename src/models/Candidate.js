@@ -10,6 +10,8 @@ const workHistorySchema = new mongoose.Schema({
   endDate: { type: String, default: null }, // null means current
   verified: { type: Boolean, default: false },
   verifiedAt: { type: Date, default: null },
+  // How staff confirmed it (utils/verificationTags.js): the employer itself, or only the candidate's documents.
+  verifiedVia: { type: String, enum: [null, 'source', 'documents'], default: null },
   // Who can confirm this job, chosen by the candidate on the "who can confirm your jobs" page (services/jobContacts.js).
   // contactChoice: 'verify' (confirm title and dates), 'verify_reference' (also ask if they would be a reference) or
   // 'hold' (do not contact this employer yet). Null means not answered yet. Blank manager = verified by hand by staff.
@@ -46,6 +48,11 @@ const educationHistorySchema = new mongoose.Schema({
   graduationDate: { type: String, default: null }, // "YYYY-MM" — not always determinable from a resume
   verified: { type: Boolean, default: false },
   verifiedAt: { type: Date, default: null },
+  // How staff confirmed it (utils/verificationTags.js): the school itself, or only the candidate's documents.
+  verifiedVia: { type: String, enum: [null, 'source', 'documents'], default: null },
+  // The school confirmed they are enrolled but have not finished. Kept apart from verified on purpose, so a degree
+  // still in progress never passes for one they hold (apply gate, certificate, public page).
+  enrollmentVerifiedAt: { type: Date, default: null },
 }, { _id: false });
 
 // The level the apply gate will read for this entry, and a label for staff screens.
