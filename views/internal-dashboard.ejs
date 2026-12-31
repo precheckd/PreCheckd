@@ -58,7 +58,15 @@
   .nm-steps { display: flex; gap: 0.35rem; flex-wrap: wrap; margin-top: 0.15rem; }
   .nm-step { font-size: 0.75rem; padding: 0.1rem 0.5rem; border-radius: 999px; background: #EEF1F0; color: #7A8B91; }
   .nm-step.nm-done { background: rgba(46, 204, 113, 0.2); color: #1F7A4C; font-weight: 700; }
-  @media (max-width: 640px) { .nm-row { grid-template-columns: 1fr; } }
+  .nm-wrap { display: flex; align-items: center; gap: 0.6rem; margin-top: 0.5rem; }
+  .nm-wrap .nm-row { flex: 1; min-width: 0; margin-top: 0; }
+  .nm-wrap form { margin: 0; }
+  .nm-btn { background: #fff; color: #1F363C; border: 1px solid #C5D1CE; border-radius: 6px; padding: 0.4rem 0.75rem; font: inherit; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
+  .nm-btn:hover { border-color: #1F363C; }
+  .nm-dismissed { margin-top: 0.9rem; color: #7A8B91; font-size: 0.85rem; }
+  .nm-dismissed summary { cursor: pointer; }
+  .nm-dismissed .nm-wrap span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  @media (max-width: 640px) { .nm-wrap { flex-wrap: wrap; } .nm-wrap .nm-row { flex-basis: 100%; } .nm-row { grid-template-columns: 1fr; } }
 </style>
 
 <%
@@ -153,9 +161,10 @@
     <% if (newMembers.failed) { %>
       <p class="nm-empty">The member list could not load just now. Reload the page; if it keeps happening, check the server log.</p>
     <% } else if (!newMembers.rows.length) { %>
-      <p class="nm-empty">No new accounts in the last <%= newMembers.days || 30 %> days.</p>
+      <p class="nm-empty"><% if (newMembers.dismissed && newMembers.dismissed.length) { %>Nothing left to look at.<% } else { %>No new accounts in the last <%= newMembers.days || 30 %> days.<% } %></p>
     <% } else { %>
       <% newMembers.rows.forEach((m) => { %>
+        <div class="nm-wrap">
         <a class="nm-row <%= m.isNew ? 'nm-fresh' : (m.stalled ? 'nm-stalled' : '') %>" href="<%= m.link %>">
           <div>
             <div class="nm-name"><%= m.name %> <span class="nm-kind">(<%= m.kind %>)</span><% if (m.isNew) { %><span class="nm-flag nm-flag-new">New</span><% } else if (m.stalled) { %><span class="nm-flag nm-flag-stalled">Stalled</span><% } %></div>
@@ -172,7 +181,16 @@
             </div>
           </div>
         </a>
+        <% if (m.stalled) { %><form method="POST" action="/new-members/<%= m.kind %>/<%= m.id %>/dismiss"><input type="hidden" name="_csrf" value="<%= locals.csrfToken %>"><button class="nm-btn" type="submit" aria-label="Dismiss <%= m.name %>">Dismiss</button></form><% } %>
+        </div>
       <% }) %>
+    <% } %>
+    <% if (newMembers.dismissed && newMembers.dismissed.length) { %>
+      <details class="nm-dismissed"><summary><%= newMembers.dismissed.length %> dismissed</summary>
+        <% newMembers.dismissed.forEach((m) => { %>
+          <div class="nm-wrap"><span><a href="<%= m.link %>"><%= m.name %></a> &middot; <%= m.email %> &middot; <%= m.stage %></span><form method="POST" action="/new-members/<%= m.kind %>/<%= m.id %>/restore"><input type="hidden" name="_csrf" value="<%= locals.csrfToken %>"><button class="nm-btn" type="submit">Put back</button></form></div>
+        <% }) %>
+      </details>
     <% } %>
   </div>
 

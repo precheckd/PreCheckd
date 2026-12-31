@@ -1009,6 +1009,18 @@ router.get('/notes', async (req, res) => {
 });
 
 // Every candidate and recruiter in one list (services/peopleList.js). Staff tests and fraud-report stubs are hidden unless asked for.
+// Dismiss a stalled signup from the New members list, or put it back.
+router.post('/new-members/:type(candidate|recruiter)/:id/:action(dismiss|restore)', async (req, res) => {
+  try {
+    await require('../services/newMembers').setDismissed(req.params.type, req.params.id, req.params.action === 'dismiss');
+    res.redirect('/#new-members');
+  } catch (error) {
+    if (error && error.name === 'CastError') return res.status(404).send('Account not found.');
+    console.error('Error dismissing signup:', error);
+    res.status(500).send('Server error');
+  }
+});
+
 router.get('/people', async (req, res) => {
   try {
     const pl = require('../services/peopleList');

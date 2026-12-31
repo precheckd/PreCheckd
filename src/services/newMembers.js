@@ -40,6 +40,9 @@ function describeMember(kind, doc, now = new Date()) {
     { key: 'member', label: membership === 'Membership' ? 'Membership' : membership, done: memberNow },
   ];
   const complete = steps.every((s) => s.done);
+  // Dismissed by staff, and no further along than when it was dismissed.
+  const saved = doc.signupDismissedSteps;
+  const dismissed = !complete && typeof saved === 'number' && steps.filter((s) => s.done).length <= saved;
   const lastDone = [...steps].reverse().find((s) => s.done);
   const next = steps.find((s) => !s.done);
   const isNew = ageMs >= 0 && ageMs < DAY;
@@ -58,7 +61,8 @@ function describeMember(kind, doc, now = new Date()) {
     nextStep: next ? next.label : null,
     membership: memberNow ? membership : null,
     isNew,
-    stalled: !complete && ageMs >= DAY,
+    dismissed,
+    stalled: !complete && !dismissed && ageMs >= DAY,
     link: kind === 'candidate' ? `/verify/${doc._id}` : `/people/recruiter/${doc._id}`,
   };
 }
@@ -78,8 +82,8 @@ async function listNewMembers({ now = new Date(), days = 30, limit = 25, Candida
   const C = Candidate || require('../models/Candidate');
   const R = Recruiter || require('../models/Recruiter');
   const since = new Date(new Date(now).getTime() - days * DAY);
-  const candFields = 'firstName lastName email createdAt source emailVerifiedAt isPhoneVerified isIdentityVerified billing.status billing.candidateFreeYear.startedAt';
-  const recFields = 'firstName lastName email company createdAt source emailVerifiedAt isPhoneVerified isIdentityVerified facialRecognitionVerifiedAt billing.status billing.freeYear.startedAt';
+  const candFields = 'firstName lastName email createdAt source signupDismissedSteps emailVerifiedAt isPhoneVerified isIdentityVerified billing.status billing.candidateFreeYear.startedAt';
+  const recFields = 'firstName lastName email company createdAt source signupDismissedSteps emailVerifiedAt isPhoneVerified isIdentityVerified facialRecognitionVerifiedAt billing.status billing.freeYear.startedAt';
   const [cands, recs] = await Promise.all([
     C.find({ createdAt: { $gte: since } }).select(candFields).sort({ createdAt: -1 }).limit(500).lean(),
     R.find({ createdAt: { $gte: since }, accountTier: { $ne: 'unverified_claim' } }).select(recFields).sort({ createdAt: -1 }).limit(500).lean(),
@@ -89,7 +93,18 @@ async function listNewMembers({ now = new Date(), days = 30, limit = 25, Candida
     ...recs.map((d) => describeMember('recruiter', d, now)),
   ].filter((r) => !isIgnored(r.email, ignore));
   rows.sort((a, b) => b.createdAt - a.createdAt);
-  return { rows: rows.slice(0, limit), summary: summarize(rows), days };
+  return { rows: rows.filter((r) => !r.dismissed).slice(0, limit), dismissed: rows.filter((r) => r.dismissed), summary: summarize(rows), days };
+}
+
+// Staff: take a stalled signup off the list (and the 7am email), or put it back. The account itself is not touched.
+async function setDismissed(kind, id, on, { now = new Date(), Model } = {}) {
+  const M = Model || require(kind === 'candidate' ? '../models/Candidate' : '../models/Recruiter');
+  const doc = await M.findById(id);
+  if (!doc) return false;
+  const row = describeMember(kind, doc, now);
+  if (on && !row.stalled) return false;
+  await M.updateOne({ _id: doc._id }, { $set: { signupDismissedSteps: on ? row.steps.filter((s) => s.done).length : null } });
+  return true;
 }
 
 // Eastern calendar day (YYYY-MM-DD) for a date. Pure.
@@ -177,4 +192,4 @@ async function runNewMembersDigest({ now = new Date(), send, claim, list } = {})
   return { sent: 1, summary: data.summary };
 }
 
-module.exports = { etDay, lastDays, signupSeries, describeMember, summarize, listNewMembers, ignoreList, isIgnored, fmtWhen, ago, buildDigest, runNewMembersDigest, DAY };
+module.exports = { etDay, lastDays, signupSeries, describeMember, summarize, listNewMembers, setDismissed, ignoreList, isIgnored, fmtWhen, ago, buildDigest, runNewMembersDigest, DAY };

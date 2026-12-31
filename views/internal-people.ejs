@@ -51,7 +51,7 @@
         <td>
           <a href="<%= r.link %>"><%= r.name %></a> <span class="pp-sm">(<%= r.kind %>)</span>
           <% if (r.label !== 'standard') { %><span class="pp-pill pp-<%= r.label %>"><%= r.label === 'claim' ? 'fraud-report stub' : r.label === 'test' ? 'staff test' : r.label %></span><% } %>
-          <% if (r.label === 'test' || r.label === 'claim') { %><% } else if (r.isNew) { %><span class="pp-pill pp-new">New</span><% } else if (r.stalled) { %><span class="pp-pill pp-stalled">Stalled</span><% } %>
+          <% if (r.label === 'test' || r.label === 'claim') { %><% } else if (r.isNew) { %><span class="pp-pill pp-new">New</span><% } else if (r.stalled) { %><span class="pp-pill pp-stalled">Stalled</span><% } else if (r.dismissed) { %><span class="pp-pill">Dismissed</span><% } %>
           <div class="pp-sm"><%= r.email %><% if (r.company) { %> &middot; <%= r.company %><% } %></div>
         </td>
         <td class="pp-hide-m"><%= newMembersHelpers.fmtWhen(r.createdAt) %><div class="pp-sm"><%= newMembersHelpers.ago(r.createdAt) %></div></td>

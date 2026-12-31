@@ -44,8 +44,8 @@ function filterRows(rows, { q = '', kind = 'all', status = 'all', source = '', s
 async function listPeople(opts = {}, { now = new Date(), Candidate, Recruiter, ignore = nm.ignoreList() } = {}) {
   const C = Candidate || require('../models/Candidate');
   const R = Recruiter || require('../models/Recruiter');
-  const candFields = 'firstName lastName email createdAt source emailVerifiedAt isPhoneVerified isIdentityVerified billing.status billing.candidateFreeYear.startedAt';
-  const recFields = 'firstName lastName email company createdAt source accountTier emailVerifiedAt isPhoneVerified isIdentityVerified facialRecognitionVerifiedAt billing.status billing.freeYear.startedAt';
+  const candFields = 'firstName lastName email createdAt source signupDismissedSteps emailVerifiedAt isPhoneVerified isIdentityVerified billing.status billing.candidateFreeYear.startedAt';
+  const recFields = 'firstName lastName email company createdAt source signupDismissedSteps accountTier emailVerifiedAt isPhoneVerified isIdentityVerified facialRecognitionVerifiedAt billing.status billing.freeYear.startedAt';
   const [cands, recs] = await Promise.all([
     C.find({}).select(candFields).sort({ createdAt: -1 }).limit(FETCH_CAP).lean(),
     R.find({}).select(recFields).sort({ createdAt: -1 }).limit(FETCH_CAP).lean(),

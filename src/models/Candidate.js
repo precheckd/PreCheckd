@@ -549,6 +549,9 @@ const candidateSchema = new mongoose.Schema({
   source: { type: String, default: null },
   // How many work and school entries the automatic case start (services/autoCases.js) has already looked at.
   autoCasesCount: { type: Number, default: 0 },
+  // Staff dismissed this unfinished signup from the New members list when it had this many steps done. It shows again
+  // as soon as the person gets further (services/newMembers.js). null = not dismissed.
+  signupDismissedSteps: { type: Number, default: null },
   createdAt: {
     type: Date,
     default: Date.now
